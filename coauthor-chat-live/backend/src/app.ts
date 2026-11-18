@@ -1,6 +1,6 @@
-import express, { type ErrorRequestHandler } from 'express';
+import { createJsonApp, handleErrors, HttpError, parseBody } from 'ckeditor5-ai-samples-shared/backend/http';
+import type { ChatService } from './chat.js';
 import { chatRequestSchema, type User } from './types.js';
-import { ChatError, type ChatService } from './chat.js';
 
 /** What the page needs to start the editor. */
 export type PageConfig = {
@@ -12,13 +12,12 @@ export type PageConfig = {
 };
 
 export function createApp(chat: ChatService, pageConfig: PageConfig, signEditorToken: (user: User) => Promise<string>) {
-  const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  const app = createJsonApp();
 
   // The example trusts the person that the page names. Your application takes them from its sign-in.
   function findUser(id: unknown): User {
     const user = pageConfig.users.find(user => user.id === id);
-    if (!user) throw new ChatError(400, 'Unknown user');
+    if (!user) throw new HttpError(400, 'Unknown user');
     return user;
   }
 
@@ -40,24 +39,12 @@ export function createApp(chat: ChatService, pageConfig: PageConfig, signEditorT
   });
 
   app.post('/chat', async (req, res) => {
-    const parsed = chatRequestSchema.safeParse(req.body);
+    const request = parseBody(chatRequestSchema, req.body);
 
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid request', issues: parsed.error.issues });
-      return;
-    }
-
-    res.json(await chat.sendMessage(parsed.data, findUser(parsed.data.userId)));
+    res.json(await chat.sendMessage(request, findUser(request.userId)));
   });
-  const onError: ErrorRequestHandler = (error, _req, res, _next) => {
-    if (error instanceof ChatError) {
-      res.status(error.status).json({ error: error.message });
-      return;
-    }
 
-    // The details are in the terminal; the page gets a short message.
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
-  };
-  app.use(onError);
+  app.use(handleErrors);
+
   return app;
 }

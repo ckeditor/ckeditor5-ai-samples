@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createModel } from '../src/agent.js';
+import { createModel } from '../backend/model.js';
 
 test('each supported provider creates a model', () => {
   const cases = [

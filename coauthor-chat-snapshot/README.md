@@ -79,17 +79,20 @@ the changes that you applied or rejected show that way, and are not offered agai
 
 ## The files
 
-| File                                                                 | What it holds                                                                          |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [`editor/plugins.ts`](editor/plugins.ts)                             | The plugins that the browser editor and the editor bundle share                        |
-| [`editor/bundle.ts`](editor/bundle.ts)                               | The editor bundle that `npm run upload-bundle` builds and uploads                      |
-| [`frontend/src/editing-toolkit.ts`](frontend/src/editing-toolkit.ts) | Compare: the snapshot, the Proposed changes panel, and applying changes at once        |
-| [`frontend/src/chat/chat.ts`](frontend/src/chat/chat.ts)             | The chat: sends the snapshot, shows the reply and the changes                          |
-| [`backend/src/server.ts`](backend/src/server.ts)                     | Starts the example: reads `.env`, picks the model, serves the page                     |
-| [`backend/src/app.ts`](backend/src/app.ts)                           | The HTTP routes of the page: `/config`, `/chat` and the conversations                  |
-| [`backend/src/chat.ts`](backend/src/chat.ts)                         | One turn per message: open a session, run the agent, read the edits, close             |
-| [`backend/src/coauthor.ts`](backend/src/coauthor.ts)                 | The session on the snapshot: REST calls signed with your access key, the agent's tools |
-| [`backend/src/agent.ts`](backend/src/agent.ts)                       | The agent loop, and `lookupPolicyFacts`, a stand-in for the systems your agent reads   |
+| File                                                                          | What it holds                                                                        |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`editor/plugins.ts`](editor/plugins.ts)                                      | The plugins that the browser editor and the editor bundle share                      |
+| [`editor/bundle.ts`](editor/bundle.ts)                                        | The editor bundle that `npm run upload-bundle` builds and uploads                    |
+| [`frontend/src/chat.ts`](frontend/src/chat.ts)                                | The chat: sends the snapshot, shows the reply and the changes                        |
+| [`shared/frontend/editing-toolkit.ts`](../shared/frontend/editing-toolkit.ts) | Compare: the snapshot, the Proposed changes panel, and applying changes at once      |
+| [`backend/src/server.ts`](backend/src/server.ts)                              | Starts the example: reads `.env`, picks the model, serves the page                   |
+| [`backend/src/app.ts`](backend/src/app.ts)                                    | The HTTP routes of the page: `/config`, `/chat` and the conversations                |
+| [`backend/src/chat.ts`](backend/src/chat.ts)                                  | One turn per message: open a session, run the agent, read the edits, close           |
+| [`backend/src/coauthor.ts`](backend/src/coauthor.ts)                          | The session on the snapshot, and the tools that the agent gets                       |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                                | The agent loop, and `lookupPolicyFacts`, a stand-in for the systems your agent reads |
+
+The chat panel, the logs, the choice of the model, and the REST and MCP calls to Coauthor come from [`shared/`](../shared),
+which all the samples use. The files above hold what this sample does with them.
 
 The agent gets the tools that read, check and edit the document. The backend keeps `apply` and `finish` to itself, because the browser
 applies the result.

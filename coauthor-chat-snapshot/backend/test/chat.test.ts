@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { createApp } from '../src/app.js';
 import { createChat } from '../src/chat.js';
 import { runAgent } from '../src/agent.js';
-import { toSnapshotTarget, type DocumentSession } from '../src/coauthor.js';
+import type { DocumentSession } from '../src/coauthor.js';
 import type { ChatRequest } from '../src/types.js';
 
 const request: ChatRequest = {
@@ -189,30 +189,4 @@ test('an empty answer cannot silently complete', async () => {
   const model = new MockLanguageModelV4({ doGenerate: [reply('')] });
 
   await assert.rejects(runAgent(model, request, [], await createFakeSession().open(request)), /without an answer/);
-});
-
-test('the snapshot target carries the snapshot unchanged, and the threads and suggestions in the fields of an export', () => {
-  const target = toSnapshotTarget(request.snapshot, {
-    commentThreads: [{
-      threadId: 't1',
-      comments: [{ commentId: 'c1', authorId: 'u2', content: '<p>Why?</p>', createdAt: '2026-09-28T09:15:00.000Z' }],
-      context: { type: 'text', value: 'Text' },
-      resolvedAt: null,
-      unlinkedAt: null,
-    }],
-    suggestions: [{ id: 's1', type: 'deletion', authorId: 'u1', createdAt: '2026-10-08T18:20:57.107Z', data: null, attributes: {} }],
-  });
-
-  assert.deepEqual(target, {
-    snapshot: request.snapshot,
-    threads: [{
-      id: 't1', author_id: 'u2', created_at: '2026-09-28T09:15:00.000Z', context: { type: 'text', value: 'Text' },
-      resolved_at: null, resolved_by: null, unlinked_at: null,
-    }],
-    comments: [{ id: 'c1', thread_id: 't1', content: '<p>Why?</p>', user: { id: 'u2' }, created_at: '2026-09-28T09:15:00.000Z' }],
-    suggestions: [{
-      id: 's1', type: 'deletion', author_id: 'u1', created_at: '2026-10-08T18:20:57.107Z', has_comments: false, data: null,
-      attributes: {},
-    }],
-  });
 });

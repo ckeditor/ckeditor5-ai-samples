@@ -1,28 +1,24 @@
 import 'ckeditor5/ckeditor5.css';
 import 'ckeditor5-premium-features/ckeditor5-premium-features.css';
 
-import { Autoformat, Bold, CKEditorError, ClassicEditor, Italic, List } from 'ckeditor5';
+import { Autoformat, Bold, ClassicEditor, Italic, List } from 'ckeditor5';
 import { SourceEditingEnhanced } from 'ckeditor5-premium-features';
+import { showEditorErrors } from 'ckeditor5-ai-samples-shared/frontend/editor-errors';
+import { EDITING_TOOLKIT_PLUGINS, editingToolkitConfig } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
+import { createRadioGroup } from 'ckeditor5-ai-samples-shared/frontend/radio-group';
 import { COLLABORATION_PLUGINS, CONTENT_PLUGINS } from '../../editor/plugins.js';
-import { EDITING_TOOLKIT_PLUGINS, editingToolkitConfig } from './editing-toolkit.js';
-import { getPageConfig } from './api.js';
-import { createApplyModeSelector } from './apply-mode-selector.js';
-import { createChat } from './chat/chat.js';
+import { getPageConfig, type ApplyMode } from './api.js';
+import { createChat } from './chat.js';
 import { CommentsIntegration } from './comments.js';
 import { UsersIntegration } from './users.js';
 import { initialData } from './initialdata.js';
 
-import './styles.css';
+import 'ckeditor5-ai-samples-shared/frontend/styles.css';
 
 const { licenseKey } = await getPageConfig();
 
-// A license key that does not cover a feature of the editor, such as the Editing Toolkit, does not stop the editor from
-// starting. The editor turns read-only and reports the error on its own, so the page shows it too.
-window.addEventListener('error', ({ error }) => {
-  if (error instanceof CKEditorError && /license-key/.test(error.message.split(' ', 1)[0])) {
-    showEditorError(`The editor is read-only because of the license key: ${error.message}. Check LICENSE_KEY in .env.`);
-  }
-});
+// Shows a problem with the editor, such as a wrong value in `.env`, above the editor.
+const onEditorError = showEditorErrors(document.querySelector<HTMLElement>('.editor-pane')!);
 
 const editor = await ClassicEditor.create({
   attachTo: document.querySelector<HTMLElement>('#editor')!,
@@ -56,20 +52,18 @@ const editor = await ClassicEditor.create({
   // Lets you paste your own HTML into the document. The page has no real-time collaboration, which the option warns about.
   sourceEditingEnhanced: { allowCollaborationFeatures: true },
   initialData,
-}).catch(error => {
-  showEditorError(`The editor did not start: ${error instanceof Error ? error.message : String(error)}. ` +
-    'Check the values in .env, and the output of npm start.');
-  throw error;
+}).catch(onEditorError);
+
+// What happens with the agent's changes. The chat reads the choice when a message is sent.
+const applyMode = createRadioGroup<ApplyMode>(document.querySelector<HTMLElement>('#apply-mode')!, {
+  name: 'apply-mode',
+  legend: 'AI changes',
+  value: 'propose',
+  options: [
+    { value: 'propose', label: 'Propose', title: 'Review the AI changes before they reach the document' },
+    { value: 'apply', label: 'Apply', title: 'Apply the AI changes to the document at once' },
+    { value: 'suggest', label: 'Suggest', title: 'Add the AI changes to the document at once, as suggestions' },
+  ],
 });
 
-const applyMode = createApplyModeSelector(document.querySelector<HTMLElement>('#apply-mode')!);
-
 createChat(document.querySelector<HTMLElement>('#chat')!, editor, () => applyMode.value);
-
-// Shows a problem with the editor, such as a wrong value in `.env`, above the editor instead of only in the console.
-function showEditorError(text: string): void {
-  const message = document.createElement('p');
-  message.className = 'editor-error';
-  message.textContent = text;
-  document.querySelector('.editor-pane')!.prepend(message);
-}

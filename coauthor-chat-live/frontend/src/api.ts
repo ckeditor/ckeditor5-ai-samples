@@ -1,3 +1,6 @@
+import type { ConversationSummary } from 'ckeditor5-ai-samples-shared/frontend/chat/history';
+import { requestJson } from 'ckeditor5-ai-samples-shared/frontend/request';
+
 // Mirrors `backend/src/types.ts`.
 
 /** `suggest`: the agent's edits arrive as suggestions. `direct`: they change the text. */
@@ -24,8 +27,6 @@ export type ChatResponse = {
 
 export type ConversationTurn = Omit<ChatResponse, 'conversationId'>;
 
-export type ConversationSummary = { id: string; title: string };
-
 export type PageConfig = {
   licenseKey: string;
   webSocketUrl: string;
@@ -39,12 +40,8 @@ export function getPageConfig(): Promise<PageConfig> {
   return requestJson('/config');
 }
 
-export async function sendMessage(request: ChatRequest): Promise<ChatResponse> {
-  return requestJson('/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
-  });
+export function sendMessage(request: ChatRequest): Promise<ChatResponse> {
+  return requestJson('/chat', { method: 'POST', body: request });
 }
 
 export async function listConversations(userId: string): Promise<ConversationSummary[]> {
@@ -55,15 +52,4 @@ export async function listConversations(userId: string): Promise<ConversationSum
 
 export function getConversation(id: string, userId: string): Promise<{ id: string; turns: ConversationTurn[] }> {
   return requestJson(`/conversations/${encodeURIComponent(id)}?user=${encodeURIComponent(userId)}`);
-}
-
-async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(body?.error ?? `Request failed (HTTP ${response.status}).`);
-  }
-
-  return response.json();
 }

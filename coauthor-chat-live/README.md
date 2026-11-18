@@ -78,18 +78,21 @@ The reply does not carry the edits: they are in the document already. If the age
 
 ## The files
 
-| File                                                         | What it holds                                                                                         |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| [`editor/plugins.ts`](editor/plugins.ts)                     | The plugins that the browser editor and the editor bundle share                                       |
-| [`editor/bundle.ts`](editor/bundle.ts)                       | The editor bundle that `npm run upload-bundle` builds and uploads                                     |
-| [`frontend/src/main.ts`](frontend/src/main.ts)               | The editor, connected to the document in Cloud Services                                               |
-| [`frontend/src/chat/chat.ts`](frontend/src/chat/chat.ts)     | The chat: sends the message and the mode, shows the reply                                             |
-| [`backend/src/server.ts`](backend/src/server.ts)             | Starts the example: reads `.env`, picks the model, serves the page, names the document and the people |
-| [`backend/src/app.ts`](backend/src/app.ts)                   | The HTTP routes of the page: `/config`, `/token`, `/chat` and the conversations                       |
-| [`backend/src/editor-token.ts`](backend/src/editor-token.ts) | The token of the editor in the browser, for real-time collaboration                                   |
-| [`backend/src/chat.ts`](backend/src/chat.ts)                 | One turn per message: open a session, run the agent, apply its edits, close                           |
-| [`backend/src/coauthor.ts`](backend/src/coauthor.ts)         | The session on the live document: REST calls signed with your access key, the agent's tools           |
-| [`backend/src/agent.ts`](backend/src/agent.ts)               | The agent loop, and `lookupPolicyFacts`, a stand-in for the systems your agent reads                  |
+| File                                                                  | What it holds                                                                                         |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`editor/plugins.ts`](editor/plugins.ts)                              | The plugins that the browser editor and the editor bundle share                                       |
+| [`editor/bundle.ts`](editor/bundle.ts)                                | The editor bundle that `npm run upload-bundle` builds and uploads                                     |
+| [`frontend/src/main.ts`](frontend/src/main.ts)                        | The editor, connected to the document in Cloud Services                                               |
+| [`frontend/src/chat.ts`](frontend/src/chat.ts)                        | The chat: sends the message and the mode, shows the reply                                             |
+| [`backend/src/server.ts`](backend/src/server.ts)                      | Starts the example: reads `.env`, picks the model, serves the page, names the document and the people |
+| [`backend/src/app.ts`](backend/src/app.ts)                            | The HTTP routes of the page: `/config`, `/token`, `/chat` and the conversations                       |
+| [`backend/src/chat.ts`](backend/src/chat.ts)                          | One turn per message: open a session, run the agent, apply its edits, close                           |
+| [`backend/src/coauthor.ts`](backend/src/coauthor.ts)                  | The session on the live document, and the tools that the agent gets                                   |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                        | The agent loop, and `lookupPolicyFacts`, a stand-in for the systems your agent reads                  |
+| [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts) | The token of the editor in the browser, for real-time collaboration                                   |
+
+The chat panel, the logs, the choice of the model, and the REST and MCP calls to Coauthor come from [`shared/`](../shared),
+which all the samples use. The files above hold what this sample does with them.
 
 The agent gets the tools that read, check and edit the document. The backend keeps `apply` and `finish` to itself, and the agent cannot
 change the mode that the person picked. Coauthor refuses comments while a session holds unapplied edits, so the agent gets no tool that
@@ -103,7 +106,8 @@ writes comments.
 - **Your documents.** The example works on one document, `DOCUMENT_ID` in `backend/src/server.ts`. In your application, the browser
   names the document that the person has open, and the backend checks that the person may edit it.
 - **Your users.** The example has three people, `USERS` in `backend/src/server.ts`, and the page names one of them with `?user=`. In
-  your application, the backend takes the person from its sign-in, and `backend/src/editor-token.ts` signs the token for them.
+  your application, the backend takes the person from its sign-in, and `signEditorToken()` in
+  [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts) signs the token for them.
 - **Your systems.** Replace `lookupPolicyFacts` in `backend/src/agent.ts` with the tools that your agent already has.
 
 To start again from the example content, give `DOCUMENT_ID` a new value.

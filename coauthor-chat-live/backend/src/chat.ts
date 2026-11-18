@@ -1,12 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { ModelMessage } from 'ai';
+import { createConversationStore, logTurn, toModelMessages } from 'ckeditor5-ai-samples-shared/backend/conversations';
+import { errorDetails, logFlow } from 'ckeditor5-ai-samples-shared/backend/log';
 import type { DocumentSession } from './coauthor.js';
-import { errorDetails, flowContext, logFlow } from './log.js';
 import type { ChatRequest, ChatResponse, ConversationTurn, EditMode, User } from './types.js';
-
-export class ChatError extends Error {
-  constructor(public status: number, message: string) { super(message); }
-}
 
 // Passed in, so the tests can replace the Coauthor session and the agent with fakes.
 export type ChatDependencies = {
@@ -14,13 +11,16 @@ export type ChatDependencies = {
   runAgent: (request: ChatRequest, history: ModelMessage[], session: DocumentSession) => Promise<{ text: string }>;
 };
 
-type Conversation = { id: string; userId: string; title: string; turns: ConversationTurn[] };
+// What happened with the agent's edits, for the model in the next turns and for the terminal.
+const describeOutcome = (turn: ConversationTurn) => turn.edited ?
+  `Edits made in the document${turn.mode === 'suggest' ? ', as suggestions' : ''}.` :
+  'No document edits.';
 
 /**
  * The chat: one Coauthor session and one agent run per message. Each person has their own conversations, kept in memory.
  */
 export function createChat({ openDocumentSession, runAgent }: ChatDependencies) {
-  const conversations = new Map<string, Conversation>();
+  const conversations = createConversationStore<ConversationTurn>();
 
   // One turn: open a session on the document, run the agent, apply its edits, and close the session. The edits are in
   // the document when the reply goes out, so the reply does not carry them. If the agent fails, nothing is applied.
@@ -57,62 +57,19 @@ export function createChat({ openDocumentSession, runAgent }: ChatDependencies) 
 
   return {
     async sendMessage(request: ChatRequest, user: User): Promise<ChatResponse> {
+      const history = toModelMessages(conversations.turnsOf(request.conversationId, user.id), describeOutcome);
       const conversationId = request.conversationId ?? randomUUID();
-      const conversation = conversations.get(conversationId);
+      const turn = await logTurn(conversationId, () => runTurn(request, user, history), describeOutcome);
 
-      if (request.conversationId && conversation?.userId !== user.id) throw new ChatError(404, 'Conversation not found');
-
-      const history = toModelMessages(conversation?.turns ?? []);
-      const turn = await flowContext.run({ conversationId, requestId: randomUUID() }, async () => {
-        const started = performance.now();
-        try {
-          const result = await runTurn(request, user, history);
-          logFlow('Response to user', {
-            Reply: result.assistantMsg,
-            Outcome: result.processingError ?? (result.edited ? `Document edited (${result.mode})` : 'No document changes'),
-            'Elapsed (ms)': Math.round(performance.now() - started),
-          });
-          return result;
-        } catch (error) {
-          logFlow('Request failed', { Error: errorDetails(error) }, 'error');
-          throw error;
-        }
-      });
-
-      if (conversation) {
-        conversation.turns.push(turn);
-      } else {
-        conversations.set(conversationId, { id: conversationId, userId: user.id, title: request.userMsg, turns: [turn] });
-      }
+      conversations.add(conversationId, user.id, turn);
 
       return { conversationId, ...turn };
     },
 
-    listConversations: (user: User) => Array.from(conversations.values())
-      .filter(conversation => conversation.userId === user.id)
-      .map(({ id, title }) => ({ id, title })),
+    listConversations: (user: User) => conversations.list(user.id),
 
-    getConversation(id: string, user: User): { id: string; turns: ConversationTurn[] } {
-      const conversation = conversations.get(id);
-      if (conversation?.userId !== user.id) throw new ChatError(404, 'Conversation not found');
-      return { id, turns: conversation.turns };
-    },
+    getConversation: (id: string, user: User) => conversations.get(id, user.id),
   };
 }
 
 export type ChatService = ReturnType<typeof createChat>;
-
-// The earlier turns of the conversation, for the model. They hold the messages and what happened with the edits, but
-// no document HTML and no tool calls: the agent reads the current document with the tools.
-function toModelMessages(turns: readonly ConversationTurn[]): ModelMessage[] {
-  return turns.flatMap((turn): ModelMessage[] => {
-    const outcome = turn.processingError ?? (turn.edited ?
-      `Edits made in the document${turn.mode === 'suggest' ? ', as suggestions' : ''}.` :
-      'No document edits.');
-
-    return [
-      { role: 'user', content: turn.userMsg },
-      { role: 'assistant', content: `${turn.assistantMsg}\n\n[Backend processing outcome: ${outcome}]` },
-    ];
-  });
-}
