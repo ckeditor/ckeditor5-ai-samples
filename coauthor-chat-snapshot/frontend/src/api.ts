@@ -1,5 +1,7 @@
-import type { ReviewState, Snapshot } from './editing-toolkit.js';
-import type { CollaborationData } from './collaboration-data.js';
+import type { CollaborationData } from 'ckeditor5-ai-samples-shared/frontend/collaboration-data';
+import type { ReviewState, Snapshot } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
+import { requestJson } from 'ckeditor5-ai-samples-shared/frontend/request';
+import type { ConversationSummary } from 'ckeditor5-ai-samples-shared/frontend/chat/history';
 
 // Mirrors `backend/src/types.ts`.
 
@@ -35,8 +37,6 @@ export type ChatResponse = {
 
 export type ConversationTurn = Omit<ChatResponse, 'conversationId'>;
 
-export type ConversationSummary = { id: string; title: string };
-
 /** What the page needs from the backend to start the editor. */
 export function getPageConfig(): Promise<{ licenseKey: string }> {
   return requestJson('/config');
@@ -61,18 +61,4 @@ export function saveReview(conversationId: string, turnId: string, states: Revie
     method: 'PUT',
     body: { states },
   });
-}
-
-async function requestJson<T>(path: string, { method = 'GET', body }: { method?: string; body?: unknown } = {}): Promise<T> {
-  const response = await fetch(path, {
-    method,
-    ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(error?.error ?? `Request failed (HTTP ${response.status}).`);
-  }
-
-  return response.status === 204 ? undefined as T : response.json();
 }

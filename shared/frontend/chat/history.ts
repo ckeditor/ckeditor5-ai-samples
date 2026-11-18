@@ -1,4 +1,4 @@
-import type { ConversationSummary } from '../api.js';
+export type ConversationSummary = { id: string; title: string };
 
 export class ChatHistory {
   readonly element: HTMLElement;

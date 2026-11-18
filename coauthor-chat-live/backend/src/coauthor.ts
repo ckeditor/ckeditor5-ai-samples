@@ -1,14 +1,14 @@
-import { createMCPClient } from '@ai-sdk/mcp';
 import type { ToolSet } from 'ai';
-import { SignJWT } from 'jose';
-import { logFlow } from './log.js';
+import {
+  connectCoauthorMcp,
+  createCoauthorRequest,
+  signToolkitToken,
+  type CoauthorEnvironment,
+} from 'ckeditor5-ai-samples-shared/backend/coauthor-api';
+import { logFlow } from 'ckeditor5-ai-samples-shared/backend/log';
 import type { EditMode, User } from './types.js';
 
-export type CoauthorConfig = {
-  /** The address of Cloud Services, such as `https://your-organization.cke-cs.com`. */
-  url: string;
-  environmentId: string;
-  accessKey: string;
+export type CoauthorConfig = CoauthorEnvironment & {
   /** The document in Cloud Services that the sessions work on. */
   documentId: string;
 };
@@ -44,8 +44,6 @@ const DOCUMENT_TOOLS = [
   'insertBlocks',
 ];
 
-const INSTRUCTIONS_URI = 'editor://instructions';
-const TOKEN_LIFETIME_SECONDS = 60 * 60;
 const BACKEND_PERMISSIONS = ['sessions:open', 'sessions:read', 'sessions:apply', 'sessions:close'];
 
 /**
@@ -57,38 +55,11 @@ const BACKEND_PERMISSIONS = ['sessions:open', 'sessions:read', 'sessions:apply',
  * The backend calls the REST API of Coauthor with a backend token that it signs with the access key of its
  * environment. The agent calls the MCP tools with a session token, which works for its own session only.
  */
-export function createDocumentSessionOpener({ url, environmentId, accessKey, documentId }: CoauthorConfig) {
-  const environmentUrl = new URL(`/toolkit/v1/environments/${environmentId}`, url).href;
-  const key = new TextEncoder().encode(accessKey);
-
-  async function send<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
-    const response = await fetch(`${environmentUrl}${path}`, {
-      method,
-      headers: { Authorization: `Bearer ${await signBackendToken()}`, 'Content-Type': 'application/json' },
-      body: body === undefined ? null : JSON.stringify(body),
-    }).catch((error: Error) => {
-      throw new Error(`Could not reach Coauthor at ${environmentUrl}: ${(error.cause as Error | undefined)?.message ?? error.message}`);
-    });
-
-    if (!response.ok) {
-      throw new Error(`Coauthor ${method} ${path} failed (HTTP ${response.status}): ${await response.text()}`);
-    }
-
-    return response.status === 204 ? undefined as T : await response.json() as T;
-  }
-
+export function createDocumentSessionOpener({ documentId, ...environment }: CoauthorConfig) {
   // The backend token gives access to the example document only.
-  function signBackendToken(): Promise<string> {
-    const issuedAt = Math.floor(Date.now() / 1000);
-
-    return new SignJWT({ auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: { [documentId]: {} } } } })
-      .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
-      .setAudience(environmentId)
-      .setSubject('chat-backend')
-      .setIssuedAt(issuedAt)
-      .setExpirationTime(issuedAt + TOKEN_LIFETIME_SECONDS)
-      .sign(key);
-  }
+  const send = createCoauthorRequest(environment, () => signToolkitToken(environment, {
+    auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: { [documentId]: {} } } },
+  }, 'chat-backend'));
 
   const closeSession = (sessionId: string) => send<void>('POST', `/sessions/${sessionId}/close`);
 
@@ -104,21 +75,13 @@ export function createDocumentSessionOpener({ url, environmentId, accessKey, doc
     });
 
     try {
-      const client = await createMCPClient({
-        clientName: 'chat-backend',
-        transport: { type: 'http', url: `${environmentUrl}/mcp`, headers: { Authorization: `Bearer ${session.token}` } },
-      });
-      const definitions = await client.listTools();
-      const tools = client.toolsFromDefinitions({
-        ...definitions,
-        tools: definitions.tools.filter(tool => DOCUMENT_TOOLS.includes(tool.name)),
-      });
+      const mcp = await connectCoauthorMcp(environment, { token: session.token, clientName: 'chat-backend', toolNames: DOCUMENT_TOOLS });
 
-      logFlow('Coauthor session opened', { Session: session.id, For: user.name, Mode: mode, Tools: Object.keys(tools).join(', ') });
+      logFlow('Coauthor session opened', { Session: session.id, For: user.name, Mode: mode, Tools: Object.keys(mcp.tools).join(', ') });
 
       return {
-        tools,
-        instructions: client.instructions ?? await readInstructions(client),
+        tools: mcp.tools,
+        instructions: mcp.instructions,
         async finish() {
           // The version counts the edits that nobody applied yet.
           const { workingCopyVersion } = await send<{ workingCopyVersion: number }>('GET', `/sessions/${session.id}`);
@@ -134,7 +97,7 @@ export function createDocumentSessionOpener({ url, environmentId, accessKey, doc
           return { edited: true };
         },
         async close() {
-          await client.close();
+          await mcp.close();
           await closeSession(session.id);
         },
       };
@@ -144,10 +107,4 @@ export function createDocumentSessionOpener({ url, environmentId, accessKey, doc
       throw error;
     }
   };
-}
-
-async function readInstructions(client: Awaited<ReturnType<typeof createMCPClient>>): Promise<string> {
-  const { contents } = await client.readResource({ uri: INSTRUCTIONS_URI });
-
-  return contents.map(content => 'text' in content ? content.text : '').join('\n');
 }

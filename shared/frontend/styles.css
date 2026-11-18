@@ -75,9 +75,9 @@ body {
   color: var(--app-accent-dark);
 }
 
-/* How AI changes are applied: a segmented radio group. */
+/* A choice in the header, such as how AI changes are applied: a segmented radio group (`radio-group.ts`). */
 
-.apply-mode {
+.radio-group {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -88,7 +88,7 @@ body {
   background: var(--app-surface-muted);
 }
 
-.apply-mode legend {
+.radio-group legend {
   float: left;
   margin: 0 8px 0 10px;
   padding: 0;
@@ -96,7 +96,7 @@ body {
   font-size: 12px;
 }
 
-.apply-mode__option {
+.radio-group__option {
   position: relative;
   padding: 4px 14px;
   border-radius: 999px;
@@ -107,22 +107,22 @@ body {
   transition: background-color 0.15s, color 0.15s;
 }
 
-.apply-mode__option input {
+.radio-group__option input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-.apply-mode__option:hover {
+.radio-group__option:hover {
   background: var(--app-accent-soft);
 }
 
-.apply-mode__option:has(input:checked) {
+.radio-group__option:has(input:checked) {
   background: var(--app-accent);
   color: #fff;
 }
 
-.apply-mode__option:has(input:focus-visible) {
+.radio-group__option:has(input:focus-visible) {
   box-shadow: 0 0 0 3px var(--app-accent-ring);
 }
 
@@ -248,6 +248,22 @@ body {
   border: 1px solid var(--app-border);
   border-bottom-left-radius: 4px;
   box-shadow: var(--app-shadow-sm);
+}
+
+.chat-message_with-review {
+  align-self: stretch;
+  max-width: none;
+  padding: 12px;
+}
+
+.chat-message_with-review > .chat-message__body {
+  margin: 0 2px 10px;
+}
+
+/* Holds the Proposed changes UI. */
+.chat-message__review {
+  border-radius: var(--app-radius-md);
+  overflow: hidden;
 }
 
 .chat-message_notice {
@@ -387,7 +403,7 @@ body {
   align-self: flex-end;
 }
 
-/* Buttons. Scoped away from CKEditor's own `.ck-button`s. */
+/* Buttons. Scoped away from CKEditor's own `.ck-button`s, including the ones in the Proposed changes panel. */
 
 .chat-pane button:not(.ck-button) {
   padding: 6px 16px;

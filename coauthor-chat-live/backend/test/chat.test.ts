@@ -4,13 +4,11 @@ import { createServer, type Server } from 'node:http';
 import test from 'node:test';
 import { tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
-import { jwtVerify } from 'jose';
 import { z } from 'zod';
 import { runAgent } from '../src/agent.js';
 import { createApp } from '../src/app.js';
 import { createChat, type ChatService } from '../src/chat.js';
 import type { DocumentSession } from '../src/coauthor.js';
-import { signEditorToken } from '../src/editor-token.js';
 import type { ChatRequest, EditMode, User } from '../src/types.js';
 
 const alex: User = { id: 'alex', name: 'Alex Kim' };
@@ -152,15 +150,6 @@ test('the agents of two people work on the document at the same time, each as th
 
   assert.deepEqual(replies.map(reply => reply.assistantMsg), ['Done.', 'Done.']);
   assert.deepEqual(fake.state.users, ['alex', 'sam']);
-});
-
-test('the editor token names the person and lets them write, for the environment', async () => {
-  const token = await signEditorToken({ environmentId: 'env-1', accessKey: 'access-key' }, { id: 'user-1', name: 'Demo User' });
-  const { payload } = await jwtVerify(token, new TextEncoder().encode('access-key'), { audience: 'env-1' });
-
-  assert.equal(payload.sub, 'user-1');
-  assert.deepEqual(payload.user, { name: 'Demo User' });
-  assert.deepEqual(payload.auth, { collaboration: { '*': { role: 'writer' } } });
 });
 
 test('the agent gets its own tools, the Coauthor tools and the Coauthor guide, and no document content', async () => {

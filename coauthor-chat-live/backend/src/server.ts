@@ -1,12 +1,12 @@
-import { fileURLToPath } from 'node:url';
-import { createServer as createViteServer } from 'vite';
+import { serveExample } from 'ckeditor5-ai-samples-shared/backend/dev-server';
+import { signEditorToken } from 'ckeditor5-ai-samples-shared/backend/editor-token';
+import { cloudServicesOrigin, readEnv } from 'ckeditor5-ai-samples-shared/backend/env';
+import { createModel } from 'ckeditor5-ai-samples-shared/backend/model';
 import { BUNDLE_VERSION } from '../../editor/bundle-version.js';
-import { createModel, runAgent } from './agent.js';
+import { runAgent } from './agent.js';
 import { createApp } from './app.js';
 import { createChat } from './chat.js';
 import { createDocumentSessionOpener } from './coauthor.js';
-import { cloudServicesOrigin, readEnv } from './config.js';
-import { signEditorToken } from './editor-token.js';
 
 // The ID of the example document in Cloud Services. The first editor that opens it creates it from
 // `frontend/src/initialdata.ts`; after that, the editors load it from Cloud Services. Give it a new value to start again.
@@ -38,18 +38,5 @@ const app = createApp(
   user => signEditorToken({ environmentId: env.ENVIRONMENT_ID, accessKey: env.ACCESS_KEY }, user),
 );
 
-// Serves the page in `frontend/` from the same port, so one command starts the example. In your application, the page
-// and the backend can run apart.
-const vite = await createViteServer({
-  configFile: false,
-  root: fileURLToPath(new URL('../../frontend', import.meta.url)),
-  // The page imports the plugin list from `editor/`, outside `frontend/`.
-  server: { middlewareMode: true, fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
-  appType: 'spa',
-});
-
-app.use(vite.middlewares);
-
-const port = Number(process.env.PORT ?? 3000);
-
-app.listen(port, '127.0.0.1', () => console.log(`Open http://localhost:${port}`));
+// Serves the page in `frontend/` from the same port, so one command starts the example.
+await serveExample(app, new URL('../..', import.meta.url));

@@ -21,6 +21,7 @@
     "@ai-sdk/xai": "^5.0.12",
     "ai": "^7.0.109",
     "ckeditor5": "49.1.0",
+    "ckeditor5-ai-samples-shared": "*",
     "ckeditor5-premium-features": "49.1.0",
     "esbuild": "^0.27.0",
     "express": "^5.2.1",
