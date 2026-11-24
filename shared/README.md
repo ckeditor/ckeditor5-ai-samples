@@ -36,11 +36,12 @@ Every sample has the same look: a made-up workspace with a sidebar, the document
 | File                                                                 | What it holds                                                                          |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [`frontend/workspace.css`](frontend/workspace.css)                   | The look of the page: the sidebar, the top bar, the document and the assistant. A sample adds its own styles after it |
-| [`frontend/assistant.ts`](frontend/assistant.ts)                     | `createAssistant()`: the assistant panel. Each message shows the steps of the agent, then the reply. `listenToSteps()` reads the step stream of the backend |
+| [`frontend/assistant.ts`](frontend/assistant.ts)                     | `createAssistant()`: the assistant panel. Each message shows the steps of the agent, then the reply, with a place for the Proposed changes UI. History and New chat are there when the sample keeps conversations. `listenToSteps()` reads the step stream of the backend |
 | [`frontend/workspace.ts`](frontend/workspace.ts)                     | `showPerson()`: the person who is signed in, at the bottom of the sidebar and in the top bar |
 | [`frontend/editing-toolkit.ts`](frontend/editing-toolkit.ts)         | Compare: the snapshot, the Proposed changes panel, and applying changes at once        |
 | [`frontend/collaboration-data.ts`](frontend/collaboration-data.ts)   | The comment threads and suggestions that go to Coauthor with a snapshot                |
 | [`frontend/people.ts`](frontend/people.ts)                           | For a page with several people: the person that `?user=` names, and links to the others |
+| [`frontend/radio-group.ts`](frontend/radio-group.ts)                 | A choice in the top bar, such as what happens with the agent's changes                 |
 | [`frontend/editor-errors.ts`](frontend/editor-errors.ts)             | Shows a problem with the editor or the license key above the editor                    |
 | [`frontend/request.ts`](frontend/request.ts)                         | `requestJson()`: a call to the backend of the sample                                   |
 
@@ -109,6 +110,28 @@ createAssistant(document.querySelector('#assistant')!, {
   `.tone_finance { --tone: #075985; --tone-soft: #e0f2fe; }`.
 - **The steps of the agent.** The backend calls `emit()` of `createStepStream()` for each step, and serves the stream at an address
   of its own. Without `listenToSteps`, a turn shows "Working" and then its result.
+- **History and New chat.** Pass `history` when the backend keeps the conversations of the person:
+
+  ```ts
+  history: {
+    list: () => listConversations(userId),
+    currentId: () => conversationId,
+    async open(id) {
+      const conversation = await getConversation(id, userId);
+
+      conversationId = conversation.id;
+
+      return conversation.turns.map(turn => ({ userMsg: turn.userMsg, reply: turn }));
+    },
+    startNew: () => { conversationId = undefined; },
+  },
+  ```
+
+- **The Proposed changes UI.** `feed.addReply(text, review)` shows `review` under the text of the reply, where `review` is what
+  `proposeChanges()` of `frontend/editing-toolkit.ts` returns.
+- **Several people.** `<p class="sidebar__note" id="people"></p>` above `.me` holds the links of `showPersonLinks()`.
+- **A choice.** `createRadioGroup()` goes into `.topbar__right`, before the presence list.
+- **No assistant.** A page with a panel of its own puts it in `.doc__sidebar`. A page with no panel leaves `.doc__sidebar` out.
 
 ### The earlier look
 
@@ -119,7 +142,6 @@ The samples that did not move to the workspace yet use these files. They go away
 | [`frontend/styles.css`](frontend/styles.css)                         | The earlier layout of the page, the header and the chat                                |
 | [`frontend/chat/panel.ts`](frontend/chat/panel.ts)                   | `createChatPanel()`: the chat with History and New chat. The sample sends and renders  |
 | [`frontend/chat/feed.ts`](frontend/chat/feed.ts)                     | The messages, notices and errors of the chat, and a place for the Proposed changes UI  |
-| [`frontend/radio-group.ts`](frontend/radio-group.ts)                 | A choice in the header, such as what happens with the agent's changes                  |
 
 ## A sample on its own
 
