@@ -1,11 +1,12 @@
 {
   "name": "ckeditor5-ai-samples-shared",
   "version": "1.0.0",
-  "description": "The parts that the AI samples share: backend setup, logs, the Coauthor API, the look of the page, and the assistant panel.",
+  "description": "The parts that the AI samples share: backend setup, logs, the Coauthor API, editor presets, the look of the page, and the assistant panel.",
   "private": true,
   "type": "module",
   "exports": {
     "./backend/*": "./backend/*.ts",
+    "./editor/*": "./editor/*.ts",
     "./frontend/*.css": "./frontend/*.css",
     "./frontend/*": "./frontend/*.ts",
     "./scripts/*": "./scripts/*.ts"
@@ -21,12 +22,15 @@
     "@ai-sdk/mcp": "^2.0.71",
     "@ai-sdk/openai": "^4.0.72",
     "@ai-sdk/xai": "^5.0.12",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.4.0",
     "ai": "^7.0.109",
     "ckeditor5": "49.1.0",
     "ckeditor5-premium-features": "49.1.0",
     "esbuild": "^0.27.0",
     "express": "^5.2.1",
     "jose": "^6.2.12",
+    "parse5": "^8.1.1",
     "vite": "^8.3.1",
     "zod": "^4.6.5"
   }

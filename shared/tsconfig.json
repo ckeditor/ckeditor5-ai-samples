@@ -10,5 +10,5 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["backend", "frontend", "scripts", "test"]
+  "include": ["backend", "editor", "frontend", "scripts", "test"]
 }

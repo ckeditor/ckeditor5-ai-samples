@@ -17,64 +17,63 @@ export type DescribeOutcome<Turn extends BaseTurn> = (turn: Turn) => string;
 type Conversation<Turn> = { id: string; ownerId: string | undefined; title: string; turns: Turn[] };
 
 /**
- * The conversations of the chat, kept in memory. Your application keeps them in its database.
- *
- * `ownerId` keeps the conversations of several people apart: a person sees only their own. On a page with one person,
- * leave it out.
+ * In-memory conversation store. Pass `ownerId` to isolate conversations per user; omit it on single-user pages.
  */
-export function createConversationStore<Turn extends BaseTurn>() {
-  const conversations = new Map<string, Conversation<Turn>>();
+export class ConversationStore<Turn extends BaseTurn> {
+  private readonly conversations = new Map<string, Conversation<Turn>>();
 
-  function find(id: string, ownerId: string | undefined): Conversation<Turn> {
-    const conversation = conversations.get(id);
+  turnsOf(id: string | undefined, ownerId?: string): readonly Turn[] {
+    return id === undefined ? [] : this.find(id, ownerId).turns;
+  }
 
-    if (!conversation || conversation.ownerId !== ownerId) throw new HttpError(404, 'Conversation not found');
+  add(id: string, ownerId: string | undefined, turn: Turn): void {
+    const conversation = this.conversations.get(id);
+
+    if (conversation) {
+      conversation.turns.push(turn);
+    } else {
+      this.conversations.set(id, { id, ownerId, title: turn.userMsg, turns: [turn] });
+    }
+  }
+
+  list(ownerId?: string): Array<{ id: string; title: string }> {
+    return Array.from(this.conversations.values())
+      .filter(conversation => conversation.ownerId === ownerId)
+      .map(({ id, title }) => ({ id, title }));
+  }
+
+  get(id: string, ownerId?: string): { id: string; turns: Turn[] } {
+    return { id, turns: this.find(id, ownerId).turns };
+  }
+
+  findTurn(id: string, turnId: string, ownerId?: string): Turn {
+    const conversation = this.conversations.get(id);
+    const turn = conversation && conversation.ownerId === ownerId
+      ? conversation.turns.find(candidate => candidate.id === turnId)
+      : undefined;
+
+    if (!turn) {
+      throw new HttpError(404, 'Reply not found');
+    }
+
+    return turn;
+  }
+
+  private find(id: string, ownerId: string | undefined): Conversation<Turn> {
+    const conversation = this.conversations.get(id);
+
+    if (!conversation || conversation.ownerId !== ownerId) {
+      throw new HttpError(404, 'Conversation not found');
+    }
 
     return conversation;
   }
-
-  return {
-    /** The turns of a conversation so far, or none for a new one. */
-    turnsOf(id: string | undefined, ownerId?: string): readonly Turn[] {
-      return id === undefined ? [] : find(id, ownerId).turns;
-    },
-
-    /** Adds a turn. The first message of a new conversation is its title. */
-    add(id: string, ownerId: string | undefined, turn: Turn): void {
-      const conversation = conversations.get(id);
-
-      if (conversation) {
-        conversation.turns.push(turn);
-      } else {
-        conversations.set(id, { id, ownerId, title: turn.userMsg, turns: [turn] });
-      }
-    },
-
-    list(ownerId?: string): Array<{ id: string; title: string }> {
-      return Array.from(conversations.values())
-        .filter(conversation => conversation.ownerId === ownerId)
-        .map(({ id, title }) => ({ id, title }));
-    },
-
-    get(id: string, ownerId?: string): { id: string; turns: Turn[] } {
-      return { id, turns: find(id, ownerId).turns };
-    },
-
-    findTurn(id: string, turnId: string, ownerId?: string): Turn {
-      const conversation = conversations.get(id);
-      const turn = conversation?.ownerId === ownerId ? conversation?.turns.find(turn => turn.id === turnId) : undefined;
-
-      if (!turn) throw new HttpError(404, 'Reply not found');
-
-      return turn;
-    },
-  };
 }
 
-/**
- * Runs one chat turn, and prints in the terminal how it ended and how long it took. Every log line of the turn carries
- * the ID of the request.
- */
+export function createConversationStore<Turn extends BaseTurn>(): ConversationStore<Turn> {
+  return new ConversationStore<Turn>();
+}
+
 export function logTurn<Turn extends BaseTurn>(
   conversationId: string,
   run: () => Promise<Turn>,
@@ -101,10 +100,6 @@ export function logTurn<Turn extends BaseTurn>(
   });
 }
 
-/**
- * The earlier turns of the conversation, for the model. They hold the messages and what happened with the edits, but
- * no document HTML and no tool calls: the agent reads the current document with the tools.
- */
 export function toModelMessages<Turn extends BaseTurn>(
   turns: readonly Turn[],
   describeOutcome: DescribeOutcome<Turn>,
