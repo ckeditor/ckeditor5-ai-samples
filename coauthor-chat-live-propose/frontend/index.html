@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Remote work policy · People workspace</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <!-- A made-up workspace of a People team. Several people work on one policy, and each of them has an assistant. -->
+    <div class="shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <div class="team">
+          <span class="team__logo" aria-hidden="true">N</span>
+          <div><div class="team__name">Northwind</div><div class="team__plan">People workspace</div></div>
+        </div>
+        <div class="section-label">Policies</div>
+        <nav class="nav">
+          <a class="is-active" href="#">Remote work policy</a>
+          <a href="#" aria-disabled="true">Travel policy</a>
+        </nav>
+        <!-- The links that open the page as another person. -->
+        <p class="sidebar__note" id="people"></p>
+        <div class="me" id="me"></div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div class="crumbs">Policies <span>/</span> <b>Remote work policy</b></div>
+          <div class="topbar__right">
+            <div id="presence-list"></div>
+            <div id="whoami"></div>
+          </div>
+        </div>
+        <div class="doc__body">
+          <section class="doc__page editor-pane"><div id="editor"></div></section>
+          <aside class="doc__sidebar" id="assistant"></aside>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
