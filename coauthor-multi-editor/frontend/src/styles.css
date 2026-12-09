@@ -1,0 +1,43 @@
+/*
+ * What this sample adds to the look that the samples share (`shared/frontend/workspace.css`): three editors in one
+ * pane, each in a card with its title, and the outline of the editors in the sidebar.
+ */
+
+/* The outline of the editors in the sidebar. The dot of the editor that the person worked in last is filled. */
+
+.outline { display: flex; flex-direction: column; gap: 1px; }
+.outline__item {
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 7px;
+  color: var(--muted); font-size: 12.5px;
+}
+.outline__item::before {
+  content: ''; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.outline__item:hover { background: var(--hover); color: var(--text); }
+.outline__item.is-active { color: var(--text); font-weight: 500; }
+.outline__item.is-active::before { box-shadow: inset 0 0 0 4px var(--agent); }
+
+/* The editors share the pane, one under the other. */
+
+.editor-pane {
+  display: flex; flex-direction: column; gap: 16px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+
+/*
+ * One editor with its title. The card of the editor that the person worked in last has the colour of the agent,
+ * because the agent gets that editor as a hint.
+ */
+
+.editor-card {
+  flex: 0 0 auto; padding: 14px 16px 4px; border: 1px solid var(--line); border-radius: 12px;
+  /* Room above the card when a click in the outline scrolls to it. */
+  scroll-margin-top: 16px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.editor-card_focused { border-color: var(--agent); box-shadow: 0 0 0 3px var(--agent-soft); }
+/* Only the header of the card, not the headings and paragraphs of the document in the editor below it. */
+.editor-card > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 12px; }
+.editor-card > header h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.editor-card > header p { flex: 1 1 320px; margin: 0; color: var(--muted); font-size: 12px; }
