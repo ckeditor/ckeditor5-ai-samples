@@ -1,0 +1,119 @@
+[
+	{
+		"id": "item-1",
+		"title": "Item 1. Business",
+		"owner": "business",
+		"readOnly": false,
+		"words": 11663,
+		"tables": 4,
+		"images": 8
+	},
+	{
+		"id": "item-1a",
+		"title": "Item 1A. Risk Factors",
+		"owner": "legal",
+		"readOnly": false,
+		"words": 6529,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-1b",
+		"title": "Item 1B. Unresolved Staff Comments",
+		"owner": "legal",
+		"readOnly": false,
+		"words": 21,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-1c",
+		"title": "Item 1C. Cybersecurity",
+		"owner": "risk",
+		"readOnly": false,
+		"words": 804,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-2",
+		"title": "Item 2. Properties",
+		"owner": "business",
+		"readOnly": false,
+		"words": 90,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-3",
+		"title": "Item 3. Legal Proceedings",
+		"owner": "legal",
+		"readOnly": false,
+		"words": 70,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-4",
+		"title": "Item 4. Mine Safety Disclosures",
+		"owner": "compliance",
+		"readOnly": true,
+		"words": 2,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-5",
+		"title": "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+		"owner": "finance",
+		"readOnly": false,
+		"words": 364,
+		"tables": 1,
+		"images": 0
+	},
+	{
+		"id": "item-6",
+		"title": "Item 6. [Reserved]",
+		"owner": "finance",
+		"readOnly": true,
+		"words": 0,
+		"tables": 0,
+		"images": 0
+	},
+	{
+		"id": "item-7",
+		"title": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+		"owner": "finance",
+		"readOnly": false,
+		"words": 7151,
+		"tables": 6,
+		"images": 4
+	},
+	{
+		"id": "item-7a",
+		"title": "Item 7A. Quantitative and Qualitative Disclosures About Market Risk",
+		"owner": "compliance",
+		"readOnly": true,
+		"words": 444,
+		"tables": 0,
+		"images": 1
+	},
+	{
+		"id": "item-8",
+		"title": "Item 8. Financial Statements and Supplementary Data",
+		"owner": "finance",
+		"readOnly": false,
+		"words": 7875,
+		"tables": 15,
+		"images": 13
+	},
+	{
+		"id": "important-disclosures",
+		"title": "Important Disclosures",
+		"owner": "compliance",
+		"readOnly": true,
+		"words": 325,
+		"tables": 0,
+		"images": 0
+	}
+]
