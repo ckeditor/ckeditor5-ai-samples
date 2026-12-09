@@ -8,6 +8,7 @@ backend, frontend and editor bundle.
 | [`coauthor-chat-snapshot`](coauthor-chat-snapshot)   | An AI chat whose agent edits a snapshot with Coauthor. The person reviews the changes in the browser |
 | [`coauthor-chat-live`](coauthor-chat-live)           | An AI chat whose agent edits the live document with Coauthor, next to several people at once    |
 | [`coauthor-chat-live-propose`](coauthor-chat-live-propose) | An AI chat next to a live document. The person reviews the agent's changes before they reach the others |
+| [`coauthor-document-review`](coauthor-document-review) | A custom review of a whole document against your own rules. Findings arrive in the application's own panel, and the person accepts each one |
 
 The parts that the samples share are in [`shared/`](shared): the setup of the backend, the logs, the calls to Coauthor, the look
 of the page and the assistant panel. Each sample imports them as the package `ckeditor5-ai-samples-shared`.

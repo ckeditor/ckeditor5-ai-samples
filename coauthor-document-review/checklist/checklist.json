@@ -1,0 +1,143 @@
+{
+  "name": "Supplier agreements playbook",
+  "version": "2026.3",
+  "subject": "a supplier agreement",
+  "guidance": "Keep the defined terms and the legal style of the agreement.",
+  "checks": [
+    {
+      "id": "payment-terms",
+      "title": "Payment terms",
+      "headings": ["payment"],
+      "rule": {
+        "id": "4.2",
+        "text": "We pay undisputed invoices within thirty (30) days of receipt. Finance must approve a longer period, and a period above sixty (60) days is not allowed."
+      },
+      "preferredWording": "The Customer shall pay each undisputed invoice within thirty (30) days of receipt.",
+      "test": {
+        "type": "number",
+        "pattern": "\\((\\d+)\\)\\s*days",
+        "unit": "days",
+        "bands": [
+          { "max": 30, "severity": "green" },
+          { "max": 60, "severity": "yellow" },
+          { "severity": "red" }
+        ]
+      },
+      "reference": "late-payment-3-5"
+    },
+    {
+      "id": "liability-cap",
+      "title": "Limitation of liability",
+      "headings": ["limitation of liability", "liability"],
+      "rule": {
+        "id": "7.1",
+        "text": "The Supplier's liability cap is not lower than the fees paid in the twelve (12) months before the claim. Legal must approve a cap between six (6) and twelve (12) months, and a lower cap is not allowed."
+      },
+      "preferredWording": "The Supplier's total liability under this Agreement shall not exceed the Fees paid in the twelve (12) months preceding the claim.",
+      "test": {
+        "type": "number",
+        "pattern": "\\((\\d+)\\)\\s*months?",
+        "unit": "months",
+        "bands": [
+          { "min": 12, "severity": "green" },
+          { "min": 6, "severity": "yellow" },
+          { "severity": "red" }
+        ]
+      }
+    },
+    {
+      "id": "confidentiality",
+      "title": "Confidentiality",
+      "headings": ["confidential"],
+      "rule": {
+        "id": "8.1",
+        "text": "Confidentiality obligations last at least five (5) years after the agreement ends. Legal must approve a period between three (3) and five (5) years."
+      },
+      "preferredWording": "The obligations in this clause survive for five (5) years after termination of this Agreement.",
+      "test": {
+        "type": "number",
+        "pattern": "\\((\\d+)\\)\\s*years?",
+        "unit": "years",
+        "bands": [
+          { "min": 5, "severity": "green" },
+          { "min": 3, "severity": "yellow" },
+          { "severity": "red" }
+        ]
+      }
+    },
+    {
+      "id": "data-protection",
+      "title": "Data protection",
+      "headings": ["data protection"],
+      "rule": {
+        "id": "9.1",
+        "text": "The Supplier processes our personal data only on our documented instructions."
+      },
+      "preferredWording": "The Supplier shall process Customer Personal Data only on the documented instructions of the Customer.",
+      "test": {
+        "type": "contains",
+        "phrases": ["documented instructions"],
+        "otherwise": "red"
+      },
+      "reference": "gdpr-28-3-a"
+    },
+    {
+      "id": "breach-notification",
+      "title": "Breach notification",
+      "headings": ["breach notification", "personal data breach", "data breach"],
+      "rule": {
+        "id": "9.3",
+        "text": "The Supplier notifies us of a personal data breach without undue delay, and within forty-eight (48) hours. A period up to seventy-two (72) hours needs the approval of Security. The agreement must have this clause."
+      },
+      "preferredWording": "The Supplier shall notify the Customer of a Personal Data Breach without undue delay, and in any event within forty-eight (48) hours of becoming aware of it. The notice shall describe the nature of the breach, the data affected and the steps taken.",
+      "test": {
+        "type": "number",
+        "pattern": "\\((\\d+)\\)\\s*hours",
+        "unit": "hours",
+        "bands": [
+          { "max": 48, "severity": "green" },
+          { "max": 72, "severity": "yellow" },
+          { "severity": "red" }
+        ]
+      },
+      "missingSeverity": "red",
+      "insertAfter": "data-protection",
+      "reference": "gdpr-33-2"
+    },
+    {
+      "id": "termination",
+      "title": "Termination for convenience",
+      "headings": ["termination"],
+      "rule": {
+        "id": "11.2",
+        "text": "We can end the agreement for convenience with a notice of thirty (30) days or less. Procurement must approve a notice up to ninety (90) days."
+      },
+      "preferredWording": "The Customer may terminate this Agreement for convenience on thirty (30) days' written notice.",
+      "test": {
+        "type": "number",
+        "pattern": "\\((\\d+)\\)\\s*days",
+        "unit": "days",
+        "bands": [
+          { "max": 30, "severity": "green" },
+          { "max": 90, "severity": "yellow" },
+          { "severity": "red" }
+        ]
+      }
+    },
+    {
+      "id": "governing-law",
+      "title": "Governing law",
+      "headings": ["governing law"],
+      "rule": {
+        "id": "14.1",
+        "text": "The laws of England and Wales govern the agreement. Legal must approve another law."
+      },
+      "preferredWording": "This Agreement is governed by the laws of England and Wales.",
+      "test": {
+        "type": "contains",
+        "phrases": ["England and Wales"],
+        "otherwise": "yellow"
+      }
+    }
+  ]
+}

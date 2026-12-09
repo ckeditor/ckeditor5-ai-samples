@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Master Services Agreement · Contracts workspace</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <!-- The page of the example: a made-up contracts workspace, where a lawyer reviews an agreement of a supplier.
+         The review panel and the list of rules get their text from the checklist that the backend serves. -->
+    <div class="shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <div class="team">
+          <span class="team__logo" aria-hidden="true">N</span>
+          <div><div class="team__name">Northwind</div><div class="team__plan">Contracts workspace</div></div>
+        </div>
+        <div class="section-label">Agreements</div>
+        <nav class="nav">
+          <a class="is-active" href="#">Master Services Agreement</a>
+          <a href="#" aria-disabled="true">Data Processing Addendum</a>
+        </nav>
+        <div class="section-label" id="checklist-name"></div>
+        <nav class="nav nav_rules" id="rules"></nav>
+        <div class="me" id="me"></div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div class="crumbs">Agreements <span>/</span> <b>Master Services Agreement</b></div>
+          <div class="topbar__right">
+            <div id="whoami"></div>
+          </div>
+        </div>
+        <div class="doc__body">
+          <section class="doc__page editor-pane"><div id="editor"></div></section>
+          <aside class="doc__sidebar review-pane" id="review" aria-label="Review"></aside>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
