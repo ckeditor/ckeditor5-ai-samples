@@ -1,0 +1,273 @@
+{
+  "id": "coauthorContractFlow",
+  "name": "Contract workflow",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "id": "0a000000-0000-4000-8000-000000000001",
+      "name": "Deal form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [0, 0],
+      "webhookId": "deal-update",
+      "notes": "Stands for the system where a deal changes. Replace it with the trigger of your CRM.",
+      "parameters": {
+        "formTitle": "Deal update: Contoso GmbH",
+        "formDescription": "Save the new terms of the deal. The contract workflow then suggests the changes to the master services agreement, and asks the legal team for a review.",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Annual fee (EUR)", "fieldType": "number", "requiredField": true },
+            {
+              "fieldLabel": "Payment terms",
+              "fieldType": "dropdown",
+              "fieldOptions": { "values": [{ "option": "Net 30" }, { "option": "Net 45" }, { "option": "Net 60" }] },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Support tier",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "Standard support: by email, on business days from 9:00 to 17:00 CET. Priority 1 incidents get a first response within 8 business hours." },
+                  { "option": "Premium support: by email and phone, 24 hours a day, 7 days a week. Priority 1 incidents get a first response within 1 hour." }
+                ]
+              },
+              "requiredField": true
+            },
+            { "fieldLabel": "Note for the legal team", "fieldType": "textarea" }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "deal-update",
+          "buttonLabel": "Save the deal",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "The contract workflow is running. The legal team gets a review request when its suggestions are in the contract."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000002",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "notes": "The values of your environment. `npm run n8n` fills them in from `.env` and the code of the example.",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "s1", "name": "coauthorUrl", "type": "string", "value": "__COAUTHOR_URL__" },
+            { "id": "s2", "name": "environmentId", "type": "string", "value": "__ENVIRONMENT_ID__" },
+            { "id": "s3", "name": "documentId", "type": "string", "value": "__DOCUMENT_ID__" },
+            { "id": "s4", "name": "bundleVersion", "type": "string", "value": "__BUNDLE_VERSION__" },
+            { "id": "s5", "name": "appUrl", "type": "string", "value": "__APP_URL__" }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000003",
+      "name": "Sign token",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [440, 0],
+      "notes": "The backend token of Coauthor, signed with the access key of your environment. It allows sessions on this one document.",
+      "credentials": { "jwtAuth": { "id": "coauthorAccessKey", "name": "Coauthor access key" } },
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ {\n  aud: $json.environmentId,\n  sub: 'contract-workflow',\n  exp: Math.floor(Date.now() / 1000) + 3600,\n  auth: { toolkit: {\n    permissions: ['sessions:open', 'sessions:read', 'sessions:apply', 'sessions:close'],\n    documents: { [$json.documentId]: {} }\n  } }\n} }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000004",
+      "name": "Open session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [660, 0],
+      "notes": "A Coauthor session on the live document. Every edit becomes a suggestion by \"Contract workflow\", and waits in the working copy until \"Apply edits\".",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.coauthorUrl }}/sessions",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $json.token }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  target: {\n    type: 'live',\n    documentId: $('Settings').first().json.documentId,\n    bundleVersion: $('Settings').first().json.bundleVersion\n  },\n  actor: { id: 'contract-workflow', name: 'Contract workflow' },\n  mode: 'suggest',\n  applyOn: 'request'\n} }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000005",
+      "name": "Contract agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [880, 0],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "promptType": "define",
+        "text": "=The deal with Contoso GmbH changed. Update the master services agreement to match the new terms.\n\nNew terms:\n- Annual fee: EUR {{ $('Deal form').first().json['Annual fee (EUR)'] }}\n- Payment terms: {{ $('Deal form').first().json['Payment terms'] }}\n- {{ $('Deal form').first().json['Support tier'] }}\n- Note from the sales team: {{ $('Deal form').first().json['Note for the legal team'] || 'none' }}",
+        "options": {
+          "systemMessage": "You keep a contract in step with a deal. The contract is a document in CKEditor, and you read and edit it only with the tools of Coauthor.\n\nCall getEditorGuidance first, then read the document. Change what the new terms require, in every place where the old terms appear, including tables. Keep the style and the wording of the contract. Leave the terms that already match as they are, and change nothing else.\n\nYour edits become tracked suggestions that a lawyer accepts or rejects. Answer with at most three sentences for that lawyer: what you changed, and what they should check.",
+          "maxIterations": 30
+        }
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000006",
+      "name": "Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [860, 220],
+      "credentials": { "anthropicApi": { "id": "modelApiKey", "name": "Model API key" } },
+      "parameters": {
+        "model": { "__rl": true, "mode": "id", "value": "__MODEL__" },
+        "options": { "maxTokensToSample": 8192 }
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000007",
+      "name": "Coauthor MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [1020, 220],
+      "notes": "The tools of Coauthor that read, check and edit the document. The credential is an expression: the token of the session that \"Open session\" returned. The agent gets no tool that applies the edits or closes the session.",
+      "credentials": { "httpBearerAuth": { "id": "coauthorSessionToken", "name": "Coauthor session token" } },
+      "parameters": {
+        "endpointUrl": "={{ $('Settings').first().json.coauthorUrl }}/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "getEditorGuidance", "readDocument", "readComments", "readSuggestions", "searchDocument", "validateHtml",
+          "editDocument", "moveBlocks", "removeBlocks", "replaceBlocks", "rewriteBlocks", "insertBlocks"
+        ],
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000008",
+      "name": "Apply edits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1240, -100],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "notes": "Writes the working copy into the document in one step. Coauthor writes a long change in portions and answers 409 until it is done, so the node tries again.",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.coauthorUrl }}/sessions/{{ $('Open session').first().json.id }}/apply",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $('Sign token').first().json.token }}" }] },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000009",
+      "name": "Close session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1460, -100],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.coauthorUrl }}/sessions/{{ $('Open session').first().json.id }}/close",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $('Sign token').first().json.token }}" }] },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000010",
+      "name": "Close session after a failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1240, 120],
+      "notes": "The agent failed. The session closes without an apply, so nothing reaches the document.",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.coauthorUrl }}/sessions/{{ $('Open session').first().json.id }}/close",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $('Sign token').first().json.token }}" }] },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000011",
+      "name": "Ask for a review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1680, -100],
+      "notes": "Tells the application of the legal team that a review waits, with the address that continues this run.",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.appUrl }}/review-requests",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  summary: $('Contract agent').first().json.output,\n  suggestions: $('Apply edits').first().json.suggestionIds.length,\n  resumeUrl: $execution.resumeUrl\n} }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000012",
+      "name": "Message the reviewers",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [1900, -100],
+      "disabled": true,
+      "notes": "Turned off, because it needs your Slack account. Add a Slack credential, pick a channel, and turn the node on.",
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": { "__rl": true, "mode": "name", "value": "#legal" },
+        "text": "=The contract workflow suggested {{ $('Apply edits').first().json.suggestionIds.length }} changes to the master services agreement of Contoso GmbH. Review them: {{ $('Settings').first().json.appUrl }}",
+        "otherOptions": {}
+      }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000013",
+      "name": "Wait for the review",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [2120, -100],
+      "webhookId": "0a000000-0000-4000-8000-0000000000aa",
+      "notes": "The run stops here, for days if it has to, until the application calls the resume address.",
+      "parameters": { "resume": "webhook", "httpMethod": "POST", "options": {} }
+    },
+    {
+      "id": "0a000000-0000-4000-8000-000000000014",
+      "name": "Your next step",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [2340, -100],
+      "notes": "The review is done, and `body.reviewedBy` names the reviewer. Replace this node with what your process does next, such as a new stage of the deal in your CRM.",
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Deal form": { "main": [[{ "node": "Settings", "type": "main", "index": 0 }]] },
+    "Settings": { "main": [[{ "node": "Sign token", "type": "main", "index": 0 }]] },
+    "Sign token": { "main": [[{ "node": "Open session", "type": "main", "index": 0 }]] },
+    "Open session": { "main": [[{ "node": "Contract agent", "type": "main", "index": 0 }]] },
+    "Model": { "ai_languageModel": [[{ "node": "Contract agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Coauthor MCP": { "ai_tool": [[{ "node": "Contract agent", "type": "ai_tool", "index": 0 }]] },
+    "Contract agent": {
+      "main": [
+        [{ "node": "Apply edits", "type": "main", "index": 0 }],
+        [{ "node": "Close session after a failure", "type": "main", "index": 0 }]
+      ]
+    },
+    "Apply edits": { "main": [[{ "node": "Close session", "type": "main", "index": 0 }]] },
+    "Close session": { "main": [[{ "node": "Ask for a review", "type": "main", "index": 0 }]] },
+    "Ask for a review": { "main": [[{ "node": "Message the reviewers", "type": "main", "index": 0 }]] },
+    "Message the reviewers": { "main": [[{ "node": "Wait for the review", "type": "main", "index": 0 }]] },
+    "Wait for the review": { "main": [[{ "node": "Your next step", "type": "main", "index": 0 }]] }
+  }
+}
