@@ -1,29 +1,32 @@
 import type { Editor } from 'ckeditor5';
-import { Users } from 'ckeditor5-premium-features';
-import { captureCollaborationData } from 'ckeditor5-ai-samples-shared/frontend/collaboration-data';
 import {
-  applyAsSuggestions,
-  describeCompareError,
-  hasChanges,
-  takeSnapshot,
-  type Snapshot,
-} from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
+  DocumentCompare,
+  ProposedChanges,
+  ProposedChangesCollection,
+  TrackChanges,
+  Users,
+  type ProposedChangesController,
+  type ProposedChangeUpdatedEvent,
+} from 'ckeditor5-premium-features';
+import { captureCollaborationData } from 'ckeditor5-ai-samples-shared/frontend/collaboration-data';
+import { takeSnapshot, type Snapshot } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
 import { ReviewButton } from '../review-button.js';
 import { SectionFocus } from '../section-focus.js';
 import { runReview, type Finding, type PlannedCheck, type ReviewEvent, type Rule } from './api.js';
-import { diffWords } from './diff.js';
 
-const READ_ONLY_LOCK = 'document-review';
 const AI_SOURCE = 'documentReview';
 
 type Decision = 'open' | 'accepted' | 'rejected' | 'none';
+
+// The proposed change of a finding, shown and decided in the Proposed Changes view of the Editing Toolkit.
+type Proposal = { controller: ProposedChangesController; element: HTMLElement; destroy(): void };
 
 type Row = {
   check: PlannedCheck;
   status: 'pending' | 'checking' | 'found' | 'not-checked';
   finding?: Finding;
   decision?: Decision;
-  error?: string;
+  proposal?: Proposal;
 };
 
 const VERDICT_LABELS = { aligned: 'OK', deviation: 'Change needed', missing: 'Missing section' };
@@ -31,8 +34,13 @@ const DECISION_LABELS: Record<Decision, string> = { open: 'To decide', accepted:
 const SEVERITY_STATES = { green: 'state_done', yellow: 'state_warning', red: 'state_failed' };
 
 /**
- * Renders the review sidebar, streams findings from the backend, and applies accepted changes as tracked suggestions
- * with source comments. It shows whatever checklist the backend serves, so it has no text about one kind of document.
+ * Renders the review sidebar and streams findings from the backend. The proposed change of each finding is a view of
+ * the Editing Toolkit (`ProposedChanges`): it shows the diff, previews the change in the document, and inserts it as a
+ * tracked suggestion or rejects it. The panel adds a comment with the rule and its sources to each accepted suggestion.
+ *
+ * The document stays editable during the review: the toolkit keeps each proposed change in step with the current
+ * document, and marks one as outdated when someone removes its content. It shows whatever checklist the backend serves,
+ * so it has no text about one kind of document.
  */
 export class ReviewPanel {
   private readonly container: HTMLElement;
@@ -48,6 +56,13 @@ export class ReviewPanel {
   private failed = false;
   private message: { text: string; isError: boolean } | null = null;
   private connection: AbortController | null = null;
+  // The suggestions that already have their comment, or that were in the document before. A suggestion that the
+  // toolkit inserts for a finding is one that is not in this set yet.
+  private knownSuggestions = new Set<string>();
+  private statusElement: HTMLElement | null = null;
+  private rowsElement: HTMLElement | null = null;
+  // The element of each row, with the state that it shows. A row is built again only when its state changes.
+  private rowElements = new WeakMap<Row, { state: string; element: HTMLElement }>();
 
   constructor(container: HTMLElement, editor: Editor, checklist: { name: string; rules: Rule[] }) {
     this.container = container;
@@ -74,7 +89,8 @@ export class ReviewPanel {
       return;
     }
 
-    this.editor.enableReadOnlyMode(READ_ONLY_LOCK);
+    this.destroyProposals();
+    this.knownSuggestions = new Set(this.editor.plugins.get(TrackChanges).getSuggestions().map(suggestion => suggestion.id));
     this.button.isEnabled = false;
     this.active = true;
     this.running = true;
@@ -128,13 +144,84 @@ export class ReviewPanel {
   }
 
   private addFinding(row: Row, finding: Finding): void {
-    const change = finding.change && hasChanges(this.editor, this.snapshot!, finding.change.html, { aiSource: AI_SOURCE })
-      ? finding.change
-      : null;
+    const proposal = finding.change ? this.propose(row, finding) : null;
 
     row.status = 'found';
-    row.finding = { ...finding, change };
-    row.decision = change ? 'open' : 'none';
+    row.finding = { ...finding, change: proposal ? finding.change : null };
+    row.decision = proposal ? 'open' : 'none';
+    row.proposal = proposal ?? undefined;
+  }
+
+  // The Proposed Changes view of one finding. It offers "suggest" and "reject": a change of the review always goes into
+  // the document as a tracked suggestion.
+  private propose(row: Row, finding: Finding): Proposal | null {
+    const changes = this.editor.plugins.get(DocumentCompare)
+      .computeChanges(this.snapshot!, finding.change!.html, { aiSource: AI_SOURCE });
+
+    if (!changes.length) {
+      return null;
+    }
+
+    const collection = new ProposedChangesCollection(changes);
+    const proposedChanges = this.editor.plugins.get(ProposedChanges);
+    const controller = proposedChanges.createController(collection, { hasPreview: true });
+    const view = proposedChanges.createView({ availableActions: ['insertSuggestion'] });
+
+    controller.attachView(view);
+    collection.on<ProposedChangeUpdatedEvent>('changeUpdated', (_event, { change }) => {
+      if (change.state === 'accepted') {
+        this.commentNewSuggestions(finding);
+      }
+
+      this.onProposalUpdated(row, collection);
+    });
+
+    return {
+      controller,
+      element: view.element!,
+      destroy() {
+        controller.destroy();
+        view.destroy();
+      },
+    };
+  }
+
+  // A finding is decided when none of its changes waits any more. It is accepted when the person suggested at least one.
+  private onProposalUpdated(row: Row, collection: ProposedChangesCollection): void {
+    const changes = collection.getChanges();
+
+    if (row.decision !== 'open' || changes.some((_change, index) => collection.isActionable(index))) {
+      return;
+    }
+
+    row.decision = changes.some(change => change.state === 'accepted') ? 'accepted' : 'rejected';
+    this.finishIfDecided();
+    this.render();
+  }
+
+  // Adds the rule and its sources to the suggestions that the toolkit has just inserted for the finding.
+  private commentNewSuggestions(finding: Finding): void {
+    const suggestions = this.editor.plugins.get(TrackChanges).getSuggestions()
+      .filter(suggestion => suggestion.aiSource === AI_SOURCE && !this.knownSuggestions.has(suggestion.id));
+    const thread = suggestions.find(suggestion => suggestion.head.commentThread)?.head.commentThread;
+
+    thread?.addComment({
+      content: commentOf(finding, this.checklist.name),
+      authorId: this.editor.plugins.get(Users).me!.id,
+      createdAt: new Date(),
+      attributes: {},
+      isFromAdapter: true,
+    });
+
+    for (const suggestion of suggestions) {
+      this.knownSuggestions.add(suggestion.id);
+    }
+  }
+
+  private destroyProposals(): void {
+    for (const row of this.rows) {
+      row.proposal?.destroy();
+    }
   }
 
   private end(error?: string): void {
@@ -161,53 +248,13 @@ export class ReviewPanel {
 
     for (const row of this.rows) {
       if (row.decision === 'open') {
+        rejectRemaining(row.proposal!);
         row.decision = 'rejected';
       }
     }
 
     this.message = { text: 'The review was cancelled.', isError: false };
     this.end();
-  }
-
-  private decide(row: Row, accept: boolean): void {
-    if (row.decision !== 'open') {
-      return;
-    }
-
-    if (accept) {
-      try {
-        this.applyFinding(row.finding!);
-      } catch (error) {
-        console.error(error);
-        row.error = describeCompareError(error);
-        this.render();
-
-        return;
-      }
-    }
-
-    row.decision = accept ? 'accepted' : 'rejected';
-    delete row.error;
-    this.finishIfDecided();
-    this.render();
-  }
-
-  private applyFinding(finding: Finding): void {
-    this.editor.disableReadOnlyMode(READ_ONLY_LOCK);
-
-    try {
-      const [suggestion] = applyAsSuggestions(this.editor, this.snapshot!, finding.change!.html, { aiSource: AI_SOURCE });
-
-      suggestion?.head.commentThread?.addComment({
-        content: commentOf(finding, this.checklist.name),
-        authorId: this.editor.plugins.get(Users).me!.id,
-        createdAt: new Date(),
-        attributes: {},
-        isFromAdapter: true,
-      });
-    } finally {
-      this.editor.enableReadOnlyMode(READ_ONLY_LOCK);
-    }
   }
 
   private finishIfDecided(): void {
@@ -217,19 +264,18 @@ export class ReviewPanel {
 
     this.active = false;
     this.focus.clear();
-    this.editor.disableReadOnlyMode(READ_ONLY_LOCK);
     this.button.isEnabled = true;
   }
 
   private acceptAll(): void {
     for (const row of this.rows.filter(candidate => candidate.decision === 'open')) {
-      this.decide(row, true);
+      row.proposal!.controller.applyAllChanges(true);
     }
   }
 
   private rejectAll(): void {
     for (const row of this.rows.filter(candidate => candidate.decision === 'open')) {
-      this.decide(row, false);
+      rejectRemaining(row.proposal!);
     }
   }
 
@@ -261,25 +307,69 @@ export class ReviewPanel {
       : h('p', { class: 'review-note' }, `"Review document" runs the checks of "${this.checklist.name}" and proposes a `
         + 'change where a section fails one. Nothing changes in the document until you accept.');
 
-    this.container.replaceChildren(
-      h('div', { class: 'review-header' },
-        h('span', { class: 'avatar avatar_agent' }, 'AI'),
-        h('div', { class: 'review-header__name' },
-          h('h2', {}, 'Review'),
-          h('div', { class: 'review-header__scope' }, 'Proposes changes · you accept or reject each one'),
-        ),
-      ),
-      h('div', { class: 'review-status' },
-        status,
-        this.message ? h('div', { class: this.message.isError ? 'msg msg_error' : 'msg msg_notice' }, this.message.text) : null,
-        this.active ? h('div', { class: 'review-actions' },
-          open ? h('button', { class: 'btn', type: 'button', onclick: () => this.acceptAll() }, 'Accept all remaining') : null,
-          open ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.rejectAll() }, 'Reject all remaining') : null,
-          this.running ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.cancel() }, 'Cancel review') : null,
-        ) : null,
-      ),
-      h('div', { class: 'review-rows' }, ...(this.rows.length ? this.rows.map(row => this.renderRow(row)) : this.checklist.rules.map(renderRule))),
+    const statusElement = h('div', { class: 'review-status' },
+      status,
+      this.message ? h('div', { class: this.message.isError ? 'msg msg_error' : 'msg msg_notice' }, this.message.text) : null,
+      this.active ? h('div', { class: 'review-actions' },
+        open ? h('button', { class: 'btn', type: 'button', onclick: () => this.acceptAll() }, 'Accept all remaining') : null,
+        open ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.rejectAll() }, 'Reject all remaining') : null,
+        this.running ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.cancel() }, 'Cancel review') : null,
+      ) : null,
     );
+
+    if (this.statusElement && this.rowsElement) {
+      this.statusElement.replaceWith(statusElement);
+    } else {
+      this.rowsElement = h('div', { class: 'review-rows' });
+      this.container.replaceChildren(
+        h('div', { class: 'review-header' },
+          h('span', { class: 'avatar avatar_agent' }, 'AI'),
+          h('div', { class: 'review-header__name' },
+            h('h2', {}, 'Review'),
+            h('div', { class: 'review-header__scope' }, 'Proposes changes · you accept or reject each one'),
+          ),
+        ),
+        statusElement,
+        this.rowsElement,
+      );
+    }
+
+    this.statusElement = statusElement;
+
+    if (!this.rows.length) {
+      this.rowsElement.replaceChildren(...this.checklist.rules.map(renderRule));
+
+      return;
+    }
+
+    // Only the rows that changed are built again and put in place. The others, with the Proposed Changes view of their
+    // finding, stay in the page as they are, so they do not flicker while the review runs, and the list keeps its scroll.
+    this.rows.forEach((row, index) => {
+      const element = this.rowElement(row);
+
+      if (this.rowsElement!.children[index] !== element) {
+        this.rowsElement!.insertBefore(element, this.rowsElement!.children[index] ?? null);
+      }
+    });
+
+    while (this.rowsElement.children.length > this.rows.length) {
+      this.rowsElement.lastElementChild!.remove();
+    }
+  }
+
+  private rowElement(row: Row): HTMLElement {
+    const state = `${row.status} ${row.decision ?? ''}`;
+    const cached = this.rowElements.get(row);
+
+    if (cached?.state === state) {
+      return cached.element;
+    }
+
+    const element = this.renderRow(row);
+
+    this.rowElements.set(row, { state, element });
+
+    return element;
   }
 
   private renderRow(row: Row): HTMLElement {
@@ -309,17 +399,12 @@ export class ReviewPanel {
     const hasBody = row.decision === 'open' || (row.decision === 'none' && finding.verdict !== 'aligned');
     const body = hasBody ? h('div', { class: 'review-row__body' },
       h('p', {}, finding.rationale),
-      finding.change ? h('p', { class: 'section-label' }, 'Proposed change') : null,
-      finding.change ? renderDiff(finding.change) : null,
+      row.proposal?.element ?? null,
       h('p', { class: 'review-links' }, 'Source: ', ...sourcesOf(finding, this.checklist.name).flatMap((source, index) => [
         index ? ', ' : null,
         h('a', { href: source.url, target: '_blank', rel: 'noopener' }, source.title),
       ])),
-      row.error ? h('p', { class: 'msg msg_error' }, row.error) : null,
-      row.decision === 'open' ? h('div', { class: 'review-actions' },
-        h('button', { class: 'btn', type: 'button', onclick: () => this.decide(row, true) }, 'Accept'),
-        h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.decide(row, false) }, 'Reject'),
-      ) : h('p', { class: 'review-note' }, 'The review proposed no change for this finding.'),
+      row.decision === 'open' ? null : h('p', { class: 'review-note' }, 'The review proposed no change for this finding.'),
     ) : null;
 
     head.addEventListener('click', () => this.focus.focus([check.heading ?? check.title, check.anchor]));
@@ -341,9 +426,12 @@ function sourcesOf(finding: Finding, checklistName: string): Array<{ title: stri
   ];
 }
 
-function renderDiff({ before, after }: { before: string; after: string }): HTMLElement {
-  return h('p', { class: 'review-diff' }, ...diffWords(before, after).map(part =>
-    part.type === 'same' ? part.text : h(part.type === 'added' ? 'ins' : 'del', {}, part.text)));
+function rejectRemaining({ controller }: Proposal): void {
+  controller.collection.getChanges().forEach((_change, index) => {
+    if (controller.collection.isActionable(index)) {
+      controller.rejectChange(index);
+    }
+  });
 }
 
 function commentOf(finding: Finding, checklistName: string): string {

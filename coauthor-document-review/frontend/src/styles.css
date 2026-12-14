@@ -62,13 +62,6 @@
 .review-links { color: var(--muted); font-size: 12px; }
 .review-links a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 
-/* The words of a section before and after the proposed change. */
-.review-diff { padding: 8px 10px; border-radius: 8px; background: var(--hover); white-space: pre-line; }
-.review-diff del { background: var(--fail-soft); color: var(--fail); }
-.review-diff ins { background: var(--pass-soft); color: var(--pass); text-decoration: none; }
-/* A replaced word: the old and the new word have no space between them in the text. */
-.review-diff del + ins { margin-left: 0.3em; }
-
 @media (prefers-reduced-motion: reduce) {
   .review-pane .state_working::before { animation: none; }
 }

@@ -4,7 +4,7 @@ import 'ckeditor5-premium-features/ckeditor5-premium-features.css';
 import { ClassicEditor, Link } from 'ckeditor5';
 import { commentsEditorConfig, STANDARD_IMAGE_CONFIG, STANDARD_TABLE_CONFIG } from 'ckeditor5-ai-samples-shared/editor/presets';
 import { showEditorErrors } from 'ckeditor5-ai-samples-shared/frontend/editor-errors';
-import { editingToolkitConfig } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
+import { EDITING_TOOLKIT_PLUGINS, editingToolkitConfig } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
 import { createSingleUserPlugin } from 'ckeditor5-ai-samples-shared/frontend/users';
 import { showPerson } from 'ckeditor5-ai-samples-shared/frontend/workspace';
 import { COLLABORATION_PLUGINS, CONTENT_PLUGINS } from '../../editor/plugins.js';
@@ -45,13 +45,16 @@ const editor = await ClassicEditor.create({
   plugins: [
     ...CONTENT_PLUGINS,
     ...COLLABORATION_PLUGINS,
+    ...EDITING_TOOLKIT_PLUGINS,
     createSingleUserPlugin(ME),
     ReviewButton,
     SectionFocus,
   ],
+  // The review and the track changes come first, so they never go under "⋮" on a narrow page: a dropdown in that group
+  // opens to the side, where the scrolling page cuts it off.
   toolbar: [
-    'documentReview', '|', 'undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'underline', '|',
-    'link', 'insertTable', 'bulletedList', 'numberedList', '|', 'comment', 'trackChanges',
+    'documentReview', '|', 'trackChanges', 'comment', '|', 'undo', 'redo', '|', 'heading', '|',
+    'bold', 'italic', 'underline', '|', 'link', 'insertTable', 'bulletedList', 'numberedList',
   ],
   image: STANDARD_IMAGE_CONFIG,
   table: STANDARD_TABLE_CONFIG,
