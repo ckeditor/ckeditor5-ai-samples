@@ -60,6 +60,9 @@ new ReportAssistant(access).mount(document.querySelector<HTMLElement>('#assistan
 function showOutline({ sections, editableSectionIds }: Access): void {
   const outline = document.querySelector<HTMLElement>('#outline')!;
 
+  document.querySelector('#outline-summary')!.textContent =
+    `${editableSectionIds.length} yours · ${sections.length - editableSectionIds.length} read only`;
+
   for (const section of sections) {
     const editable = editableSectionIds.includes(section.id);
     const link = document.createElement('a');
