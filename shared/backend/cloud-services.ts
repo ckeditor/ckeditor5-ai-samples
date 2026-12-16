@@ -30,6 +30,7 @@ export function callCloudServicesApi(
       'X-CS-Timestamp': String(timestamp),
       'X-CS-Signature': signCloudServicesRequest(apiSecret, method, fullPath, timestamp, payload),
     },
+    // oxlint-disable-next-line unicorn/no-invalid-fetch-options -- a GET call passes no body, so `body` is null.
     body: payload || null,
   });
 }
