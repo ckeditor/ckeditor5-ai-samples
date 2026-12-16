@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import type { Response } from 'express';
-import { createStepStream } from '../backend/steps.js';
+import { createStepStream, readCoauthorToolCall } from '../backend/steps.js';
 
 // A response that keeps what the stream writes, and closes like a browser that leaves the page.
 function fakeResponse() {
@@ -42,4 +42,28 @@ test('a page that closed gets no more steps', () => {
   steps.emit('finn', { kind: 'done', text: 'No edits to the document' });
 
   assert.deepEqual(page.written, [': connected\n\n']);
+});
+
+test('a Coauthor tool call says whether it writes and whether it was refused', () => {
+  const written = readCoauthorToolCall({
+    toolCall: { toolName: 'replaceBlocks', input: { from: 'e3' } },
+    toolOutput: { type: 'tool-result', output: { content: [{ type: 'text', text: 'Written as 2 suggestions.' }] } },
+  });
+  assert.deepEqual({ write: written.write, refused: written.refused, input: written.input }, { write: true, refused: false, input: { from: 'e3' } });
+  assert.match(written.output, /as 2 suggestions/);
+
+  const refused = readCoauthorToolCall({
+    toolCall: { toolName: 'editDocument', input: {} },
+    toolOutput: { type: 'tool-result', output: { isError: true, content: [{ type: 'text', text: 'old-string-not-found' }] } },
+  });
+  assert.equal(refused.refused, true);
+
+  const notAccepted = readCoauthorToolCall({ toolCall: { toolName: 'insertBlocks', input: null }, toolOutput: { type: 'tool-result', output: { accepted: false } } });
+  assert.deepEqual({ refused: notAccepted.refused, input: notAccepted.input }, { refused: true, input: {} });
+
+  const failed = readCoauthorToolCall({ toolCall: { toolName: 'moveBlocks', input: {} }, toolOutput: { type: 'tool-error', error: new Error('HTTP 500') } });
+  assert.deepEqual({ refused: failed.refused, output: failed.output }, { refused: true, output: '' });
+
+  const lookup = readCoauthorToolCall({ toolCall: { toolName: 'lookupPolicy', input: {} }, toolOutput: { type: 'tool-result', output: 'ok' } });
+  assert.equal(lookup.write, false, 'a tool of your own is not a write');
 });

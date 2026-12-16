@@ -7,9 +7,10 @@ import {
   type CoauthorEnvironment,
   type CoauthorRequest,
 } from './coauthor-api.js';
+import type { CoauthorActor, WorkingCopy } from './coauthor-rest.js';
 import { toSnapshotTarget, type CollaborationData, type DocumentSnapshot } from './snapshot.js';
 
-export type CoauthorActor = { id: string; name: string };
+export type { CoauthorActor, WorkingCopy } from './coauthor-rest.js';
 
 export type SnapshotSessionTarget = {
   snapshot: DocumentSnapshot;
@@ -21,11 +22,6 @@ export type CoauthorSnapshotConfig = CoauthorEnvironment & {
   actor?: CoauthorActor;
   clientName?: string;
   toolNames?: readonly string[];
-};
-
-export type WorkingCopy = {
-  html: string;
-  workingCopyVersion: number;
 };
 
 export type SnapshotDocumentSession = {
