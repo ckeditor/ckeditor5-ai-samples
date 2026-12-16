@@ -47,14 +47,13 @@ You do not install n8n: `npm run n8n` downloads it with `npx`, which takes a few
    npm run n8n
    ```
 
-6. On the page, click **Change the deal**. The form of the workflow opens. Enter an annual fee of `52000`, pick **Net 45** and
-   **Premium support**, and save.
+6. Open the [agreement form](http://localhost:3000/form.html) in a separate tab. Enter an annual fee of `52000`,
+   choose **Net 45** and **Premium**, and click **Submit for review**.
 
 7. Watch the contract. In about a minute, the suggestions of "Contract workflow" arrive: the fee and the payment terms change in
-   the text and in the table, and the support clause changes. The panel next to the contract shows the review request, with
-   what the agent changed.
+   the text and in the table, and the support clause changes. A short summary appears below the editor while a review is pending.
 
-8. Accept or reject the suggestions as you would a colleague's, then click **Review done**. The workflow continues with its next
+8. Accept or reject the suggestions as you would a colleague's, then click **Complete review**. The workflow continues with its next
    step.
 
 To see the workflow and its runs, open [http://localhost:5678](http://localhost:5678). n8n asks you to create its owner account
@@ -83,12 +82,14 @@ The agent gets a session token, which works for its own session only. In n8n, th
 
 | File | What it holds |
 | --- | --- |
+| [`frontend/form.html`](frontend/form.html) | A separate page that embeds the published form |
+| [`n8n/form.css`](n8n/form.css) | Styles for the form and its confirmation, loaded by the setup script |
 | [`n8n/workflow.json`](n8n/workflow.json) | The workflow. Every node has a note that says what it does |
 | [`scripts/n8n.ts`](scripts/n8n.ts) | Imports the credentials and the workflow into n8n, and starts n8n |
 | [`backend/src/server.ts`](backend/src/server.ts) | The backend of the page: the token of the editor, and the reviews that the workflow asks for |
 | [`backend/src/config.ts`](backend/src/config.ts) | The ID of the document, and the addresses of the page and n8n |
 | [`frontend/src/main.ts`](frontend/src/main.ts) | The editor, connected to the document in Cloud Services |
-| [`frontend/src/workflow-panel.ts`](frontend/src/workflow-panel.ts) | The panel with the review requests and the **Review done** button |
+| [`frontend/src/workflow-panel.ts`](frontend/src/workflow-panel.ts) | The summary and the **Complete review** button |
 | [`editor/plugins.ts`](editor/plugins.ts), [`editor/bundle.ts`](editor/bundle.ts) | The plugins that the browser editor and the editor bundle share |
 
 The look of the page, the token of the editor and the upload of the bundle come from [`shared/`](../shared), which all the
@@ -96,6 +97,8 @@ samples use.
 
 ## Update to your setup
 
+- **Your form.** Change the fields in the form trigger and the styles in `n8n/form.css`, then run `npm run n8n` again.
+  The form runs separately from the editor. Its published URL is `http://localhost:5678/form/deal-update` by default.
 - **Your trigger.** Replace the "Deal form" node with the trigger of the system where your data changes, and point the prompt of
   "Contract agent" at its fields.
 - **Your model.** Replace the "Model" node with the chat model node of another provider.
@@ -124,6 +127,6 @@ The tests replace n8n with a fake, so they need no keys.
 - The form and the backend of the page have no sign-in. Anyone who can reach them can start a run or continue one.
 - The workflow needs the document to exist. Open the page once before the first run.
 - The reviews that wait are kept in memory. If the backend stops, the runs that wait in n8n stay there: continue them from n8n.
-- **Review done** continues every run that waits, and does not check that the suggestions are decided.
+- **Complete review** continues every run that waits, and does not check that the suggestions are decided.
 - A run that stops between "Open session" and "Close session", for example when n8n stops, leaves its session open. The next
   run then gets `409 session-already-open` until the session ends, after one hour.

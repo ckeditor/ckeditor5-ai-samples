@@ -13,8 +13,8 @@
       "webhookId": "deal-update",
       "notes": "Stands for the system where a deal changes. Replace it with the trigger of your CRM.",
       "parameters": {
-        "formTitle": "Deal update: Contoso GmbH",
-        "formDescription": "Save the new terms of the deal. The contract workflow then suggests the changes to the master services agreement, and asks the legal team for a review.",
+        "formTitle": "Update agreement",
+        "formDescription": "Contoso GmbH · Master services agreement",
         "formFields": {
           "values": [
             { "fieldLabel": "Annual fee (EUR)", "fieldType": "number", "requiredField": true },
@@ -29,8 +29,8 @@
               "fieldType": "dropdown",
               "fieldOptions": {
                 "values": [
-                  { "option": "Standard support: by email, on business days from 9:00 to 17:00 CET. Priority 1 incidents get a first response within 8 business hours." },
-                  { "option": "Premium support: by email and phone, 24 hours a day, 7 days a week. Priority 1 incidents get a first response within 1 hour." }
+                  { "option": "Standard" },
+                  { "option": "Premium" }
                 ]
               },
               "requiredField": true
@@ -41,11 +41,13 @@
         "responseMode": "onReceived",
         "options": {
           "path": "deal-update",
-          "buttonLabel": "Save the deal",
+          "buttonLabel": "Submit for review",
+          "appendAttribution": false,
+          "customCss": "__FORM_CSS__",
           "respondWithOptions": {
             "values": {
               "respondWith": "text",
-              "formSubmittedText": "The contract workflow is running. The legal team gets a review request when its suggestions are in the contract."
+              "formSubmittedText": "The legal team will be notified when the updated agreement is ready for review."
             }
           }
         }
@@ -113,9 +115,9 @@
       "onError": "continueErrorOutput",
       "parameters": {
         "promptType": "define",
-        "text": "=The deal with Contoso GmbH changed. Update the master services agreement to match the new terms.\n\nNew terms:\n- Annual fee: EUR {{ $('Deal form').first().json['Annual fee (EUR)'] }}\n- Payment terms: {{ $('Deal form').first().json['Payment terms'] }}\n- {{ $('Deal form').first().json['Support tier'] }}\n- Note from the sales team: {{ $('Deal form').first().json['Note for the legal team'] || 'none' }}",
+        "text": "=The deal with Contoso GmbH changed. Update the master services agreement to match the new terms.\n\nNew terms:\n- Annual fee: EUR {{ $('Deal form').first().json['Annual fee (EUR)'] }}\n- Payment terms: {{ $('Deal form').first().json['Payment terms'] }}\n- {{ $('Deal form').first().json['Support tier'] === 'Premium' ? 'Premium support: by email and phone, 24 hours a day, 7 days a week. Priority 1 incidents get a first response within 1 hour.' : 'Standard support: by email, on business days from 9:00 to 17:00 CET. Priority 1 incidents get a first response within 8 business hours.' }}\n- Note from the sales team: {{ $('Deal form').first().json['Note for the legal team'] || 'none' }}",
         "options": {
-          "systemMessage": "You keep a contract in step with a deal. The contract is a document in CKEditor, and you read and edit it only with the tools of Coauthor.\n\nCall getEditorGuidance first, then read the document. Change what the new terms require, in every place where the old terms appear, including tables. Keep the style and the wording of the contract. Leave the terms that already match as they are, and change nothing else.\n\nYour edits become tracked suggestions that a lawyer accepts or rejects. Answer with at most three sentences for that lawyer: what you changed, and what they should check.",
+          "systemMessage": "You keep a contract in step with a deal. The contract is a document in CKEditor, and you read and edit it only with the tools of Coauthor.\n\nCall getEditorGuidance first, then read the document. Change what the new terms require, in every place where the old terms appear, including tables. Keep the style and the wording of the contract. Leave the terms that already match as they are, and change nothing else.\n\nYour edits become tracked suggestions that a lawyer accepts or rejects. Summarize your changes for the reviewer in one plain-text sentence of at most 18 words. Do not mention the tools or the workflow.",
           "maxIterations": 30
         }
       }

@@ -6,7 +6,7 @@
 export const DOCUMENT_ID = 'coauthor-workflow-n8n-demo';
 
 // Where the page and n8n run. The workflow calls the backend of the page, and the backend calls n8n.
-export const APP_URL = `http://localhost:${process.env.PORT ?? 3000}`;
+export const APP_URL = `http://127.0.0.1:${process.env.PORT ?? 3000}`;
 export const N8N_URL = `http://localhost:${process.env.N8N_PORT ?? 5678}`;
 
 // The form that starts the workflow: the path of the "Deal form" node in `n8n/workflow.json`.

@@ -1,5 +1,5 @@
 // Sets up n8n for the example, and starts it: `npm run n8n`. Run it again after you change `.env`, `BUNDLE_VERSION`,
-// `DOCUMENT_ID` or `n8n/workflow.json`.
+// `DOCUMENT_ID` or the files in `n8n/`.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -42,6 +42,7 @@ const credentials = [
 
 // 2. The workflow, with the values of your environment in its "Settings" node and its "Model" node.
 const values: Record<string, string> = {
+  FORM_CSS: readFileSync(join(root, 'n8n/form.css'), 'utf8'),
   COAUTHOR_URL: toolkitUrl({ url: cloudServicesOrigin(env.WEBSOCKET_URL), environmentId: env.ENVIRONMENT_ID, accessKey: env.ACCESS_KEY }),
   ENVIRONMENT_ID: env.ENVIRONMENT_ID,
   DOCUMENT_ID,
@@ -49,7 +50,9 @@ const values: Record<string, string> = {
   APP_URL,
   MODEL: env.MODEL,
 };
-const workflow = readFileSync(join(root, 'n8n/workflow.json'), 'utf8').replace(/__([A-Z_]+)__/g, (_, name: string) => values[name]);
+const workflow = readFileSync(join(root, 'n8n/workflow.json'), 'utf8').replace(
+  /"__([A-Z_]+)__"/g, (_, name: string) => JSON.stringify(values[name]),
+);
 
 // 3. Import both, and publish the workflow, so that its form answers at `/form/deal-update`.
 const folder = mkdtempSync(join(tmpdir(), 'n8n-setup-'));

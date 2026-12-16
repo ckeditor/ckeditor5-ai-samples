@@ -1,0 +1,50 @@
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --text: #192437;
+  --line: #dde3eb;
+}
+.main { height: 100dvh; border: 0; border-radius: 0; }
+.topbar { padding: 10px clamp(16px, 3vw, 48px); min-height: 56px; }
+.crumbs { display: block; font-size: 14px; white-space: normal; }
+.crumbs b { font-weight: 600; }
+#people { background: white; font: inherit; color: var(--text); border: 0; cursor: pointer; }
+.doc__page {
+  width: 100%;
+  max-width: 1080px;
+  min-height: 0;
+  padding: 20px 24px 48px;
+}
+.doc__page .ck.ck-editor__main > .ck-editor__editable {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.doc__page .ck-content h2 { font-size: 1.85em; letter-spacing: -.035em; }
+.doc__page .ck-content h3 { font-size: 1.15em; letter-spacing: -.015em; }
+#review {
+  border-top: 1px solid var(--line);
+  background: #f7f9fc;
+  max-height: 36vh;
+  overflow: auto;
+  flex: none;
+}
+.review__body {
+  max-width: 1080px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 32px;
+  font-size: 15px;
+}
+#count { color: #475a74; border-left: 1px solid #c8d1df; margin-left: 8px; padding-left: 12px; }
+#summaries p { margin: 4px 0 0; overflow-wrap: anywhere; color: #374963; }
+#review .btn { flex: none; background: #1556b9; border-radius: 6px; font-size: 15px; padding: 10px 18px; }
+#review .btn:hover:enabled { background: #104497; }
+#notice:not(:empty) { padding: 10px 16px; text-align: center; color: #962525; }
+@media (max-width: 640px) {
+  .review__body { flex-direction: column; align-items: start; padding: 12px 16px; gap: 10px; }
+  .doc__page { padding: 14px 8px 32px; }
+  .crumbs, #people { font-size: 12px; }
+  .topbar, .topbar__right { gap: 6px; }
+}

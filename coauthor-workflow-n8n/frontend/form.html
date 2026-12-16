@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Update agreement · Contoso GmbH</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; }
+      iframe { display: block; width: 100%; height: 100dvh; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe title="Update agreement"></iframe>
+    <script type="module">
+      import { requestJson } from 'ckeditor5-ai-samples-shared/frontend/request';
+      const { formUrl } = await requestJson('/config');
+      document.querySelector('iframe').src = formUrl;
+    </script>
+  </body>
+</html>

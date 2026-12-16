@@ -3,42 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Master services agreement · Legal workspace</title>
+    <title>Master services agreement · Contoso GmbH</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
   </head>
   <body>
-    <!-- A made-up workspace of a legal team. A workflow in n8n suggests changes to the contract, and people review them. -->
-    <div class="shell">
-      <aside class="sidebar" aria-label="Workspace">
-        <div class="team">
-          <span class="team__logo" aria-hidden="true">N</span>
-          <div><div class="team__name">Northwind</div><div class="team__plan">Legal workspace</div></div>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs">Contoso GmbH <span>/</span> <b>Master services agreement</b></div>
+        <div class="topbar__right">
+          <div id="presence-list"></div>
+          <select id="people" aria-label="View as"></select>
         </div>
-        <div class="section-label">Contracts · Contoso GmbH</div>
-        <nav class="nav">
-          <a class="is-active" href="#">Master services agreement</a>
-          <a href="#" aria-disabled="true">Order form</a>
-        </nav>
-        <!-- The links that open the page as another person. -->
-        <p class="sidebar__note" id="people"></p>
-        <div class="me" id="me"></div>
-      </aside>
-      <main class="main">
-        <div class="topbar">
-          <div class="crumbs">Contoso GmbH <span>/</span> <b>Master services agreement</b></div>
-          <div class="topbar__right">
-            <div id="presence-list"></div>
-            <div id="whoami"></div>
+      </header>
+      <section class="doc__page editor-pane" aria-label="Document"><div id="editor"></div></section>
+      <section id="review" aria-label="Review" hidden>
+        <div class="review__body">
+          <div class="review__summary" aria-live="polite">
+            <strong>CKEditor Coauthor</strong>
+            <span id="count"></span>
+            <div id="summaries"></div>
           </div>
+          <button type="button" class="btn">Complete review</button>
         </div>
-        <div class="doc__body">
-          <section class="doc__page editor-pane"><div id="editor"></div></section>
-          <!-- The other samples have the assistant here. This page has no chat: the workflow asks for a review here. -->
-          <aside class="doc__sidebar" id="workflow"></aside>
-        </div>
-      </main>
-    </div>
+      </section>
+      <div id="notice" role="alert"></div>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
