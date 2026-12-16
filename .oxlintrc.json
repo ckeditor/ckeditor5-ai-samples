@@ -1,0 +1,66 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "import", "oxc"],
+  "jsPlugins": ["./scripts/lint/samples-plugin.ts"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**"],
+  "rules": {
+    "samples/no-inline-style": "error",
+    "samples/no-clever-syntax": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-sequences": "error",
+    "eslint/no-labels": "error",
+    "eslint/no-void": "error",
+    "eslint/no-bitwise": "error",
+    "eslint/no-implicit-coercion": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/no-else-return": "error",
+    "eslint/no-lonely-if": "error",
+    "eslint/eqeqeq": "error",
+    "eslint/no-useless-concat": "error",
+    "eslint/no-useless-return": "error",
+    "eslint/no-console": ["error", { "allow": ["error", "warn"] }],
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@ckeditor/*", "ckeditor5/src/*", "ckeditor5-premium-features/src/*"],
+            "message": "Import CKEditor 5 from `ckeditor5` and `ckeditor5-premium-features`, as its documentation does (AGENTS.md: CKEditor 5)."
+          },
+          {
+            "regex": "^(\\.\\./)+shared/",
+            "message": "Import the shared parts from the package `ckeditor5-ai-samples-shared` (AGENTS.md: The shared package)."
+          },
+          {
+            "regex": "^(\\.\\./)+coauthor-",
+            "message": "A sample imports nothing from another sample. Move what both need to `shared/` (AGENTS.md: The shared package)."
+          }
+        ]
+      }
+    ],
+
+    "typescript/no-explicit-any": "error",
+    "typescript/parameter-properties": "error",
+    "typescript/consistent-type-imports": "error",
+
+    "import/no-default-export": "error",
+    "import/no-cycle": "error"
+  },
+  "overrides": [
+    {
+      "files": ["shared/backend/log.ts", "shared/backend/agent-log.ts", "shared/backend/dev-server.ts", "shared/scripts/**", "scripts/**"],
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      "files": ["scripts/lint/**"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    }
+  ]
+}

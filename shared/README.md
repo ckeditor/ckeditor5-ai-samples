@@ -48,7 +48,7 @@ Every sample has the same look: a made-up workspace with a sidebar, the document
 
 | File | What it holds |
 | --- | --- |
-| [`frontend/workspace.css`](frontend/workspace.css) | The look of the page: the sidebar, the top bar, the document and the assistant. A sample adds its own styles after it |
+| [`frontend/workspace.css`](frontend/workspace.css) | The look of the page: the sidebar, the top bar, the document and the assistant. A sample has no styles of its own |
 | [`frontend/assistant.ts`](frontend/assistant.ts) | `createAssistant()`: the assistant panel with live steps, replies, attachments, and optional history |
 | [`frontend/conversation-client.ts`](frontend/conversation-client.ts) | `ConversationClient`: browser client for `/conversations` routes with an `asHistory()` adapter |
 | [`frontend/workspace.ts`](frontend/workspace.ts) | `showPerson()`: the person who is signed in, at the bottom of the sidebar and in the top bar |

@@ -18,11 +18,15 @@ export type ToolExecutionEndEvent = { toolCall: ToolCall; toolOutput: ToolOutput
  * Translates Coauthor agent tool calls into human-readable progress steps for the assistant panel.
  */
 export class ReportStepReporter {
-  constructor(
-    private readonly baselineHtml: string,
-    private readonly sections: SectionBoundaryChecker,
-    private readonly emit: (step: Step) => void,
-  ) {}
+  private readonly baselineHtml: string;
+  private readonly sections: SectionBoundaryChecker;
+  private readonly emit: (step: Step) => void;
+
+  constructor(baselineHtml: string, sections: SectionBoundaryChecker, emit: (step: Step) => void) {
+    this.baselineHtml = baselineHtml;
+    this.sections = sections;
+    this.emit = emit;
+  }
 
   onToolExecutionEnd({ toolCall, toolOutput }: ToolExecutionEndEvent): void {
     const input = asRecord(toolCall.input);

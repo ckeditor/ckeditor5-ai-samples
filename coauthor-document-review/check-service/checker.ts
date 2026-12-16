@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { logFlow } from 'ckeditor5-ai-samples-shared/backend/log';
 import {
   stringArgument,
   toolError,
@@ -127,7 +128,7 @@ export class CheckTools implements McpTools {
 
       const result = this.checker.check(checkId, sectionText);
 
-      console.log(`[check-service] ${checkId}: ${result.verdict} (${result.severity})`);
+      logFlow(`Check service — ${checkId}`, { Verdict: result.verdict, Severity: result.severity });
 
       return toolResult(JSON.stringify(result));
     } catch (error) {

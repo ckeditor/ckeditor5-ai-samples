@@ -156,11 +156,10 @@ export class DocumentReviewer {
 
           const working = this.splitter.split((await session.readWorkingCopy()).html);
           const section = this.splitter.find(snapshot.sections, check.headings);
-          const change = result.verdict === 'aligned'
-            ? null
-            : section?.id
-              ? this.splitter.sectionChange(snapshot, baseline, working, section.id)
-              : this.splitter.addedSection(snapshot, working, check.headings);
+          const proposed = section?.id
+            ? this.splitter.sectionChange(snapshot, baseline, working, section.id)
+            : this.splitter.addedSection(snapshot, working, check.headings);
+          const change = result.verdict === 'aligned' ? null : proposed;
 
           const finding: Finding = {
             checkId,

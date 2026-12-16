@@ -22,7 +22,7 @@ export function serveMcpTools(name: string, mcp: McpTools): RequestHandler {
   const respond = toNodeHandler(handler, { onerror: error => console.error('The MCP request failed.', error) });
 
   return (request, response) => {
-    void respond(request as unknown as NodeIncomingMessageLike, response);
+    respond(request as unknown as NodeIncomingMessageLike, response);
   };
 }
 

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "workspaces": [
     "shared",
@@ -13,10 +13,16 @@
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
+    "lint": "oxlint && tsx scripts/check-samples.ts",
+    "lint:fix": "oxlint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "pack-sample": "tsx scripts/pack-sample.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.2",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

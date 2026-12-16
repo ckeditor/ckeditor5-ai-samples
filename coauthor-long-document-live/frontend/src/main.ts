@@ -11,7 +11,7 @@ import { currentPerson } from 'ckeditor5-ai-samples-shared/frontend/people';
 import { showPerson } from 'ckeditor5-ai-samples-shared/frontend/workspace';
 import { CONTENT_CONFIG, CONTENT_PLUGINS, SECTION_HEADING } from '../../editor/plugins.js';
 import reportHtml from '../../document/document.html?raw';
-import { getAccess, getPageConfig, type Access } from './api.js';
+import { getAccess, getPageConfig, type Access, type Section } from './api.js';
 import { ReportAssistant } from './assistant.js';
 import { SectionAccess } from './section-access.js';
 import { TrackChangesMenu } from './track-changes-menu.js';
@@ -69,7 +69,7 @@ function showOutline({ sections, editableSectionIds }: Access): void {
 
     link.href = `#${section.id}`;
     link.className = `outline__item outline__item_${section.readOnly ? 'read-only' : section.owner}${editable ? ' is-mine' : ''}`;
-    link.title = editable ? 'Your section' : section.readOnly ? 'Read only for everyone' : `${capitalize(section.owner)} team`;
+    link.title = outlineTitle(section, editable);
     link.innerHTML = '<span class="outline__dot"></span><span class="outline__title"></span><span class="outline__lock"></span>';
     link.querySelector('.outline__title')!.textContent = section.title;
     link.addEventListener('click', event => {
@@ -78,6 +78,18 @@ function showOutline({ sections, editableSectionIds }: Access): void {
     });
     outline.append(link);
   }
+}
+
+function outlineTitle(section: Section, editable: boolean): string {
+  if (editable) {
+    return 'Your section';
+  }
+
+  if (section.readOnly) {
+    return 'Read only for everyone';
+  }
+
+  return `${capitalize(section.owner)} team`;
 }
 
 function capitalize(text: string): string {

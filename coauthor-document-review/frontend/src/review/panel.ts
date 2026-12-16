@@ -71,7 +71,9 @@ export class ReviewPanel {
     this.button = editor.plugins.get(ReviewButton);
     this.focus = editor.plugins.get(SectionFocus);
 
-    this.button.on('start', () => void this.start());
+    this.button.on('start', () => {
+      this.start();
+    });
     this.render();
   }
 
@@ -295,17 +297,33 @@ export class ReviewPanel {
       + (notChecked ? `, ${notChecked} not checked.` : '.');
   }
 
+  private renderState(open: number): HTMLElement | null {
+    if (this.running) {
+      const found = this.rows.filter(row => row.status === 'found').length;
+
+      return h('div', { class: 'state state_working' }, `Running the checks: ${found} of ${this.rows.length || '…'} done.`);
+    }
+
+    if (this.active) {
+      return h('div', { class: 'state' }, `${open} ${open === 1 ? 'finding' : 'findings'} to decide.`);
+    }
+
+    // A review that failed has no summary: the message under the status says why it stopped.
+    if (this.failed) {
+      return null;
+    }
+
+    if (this.rows.length) {
+      return h('div', { class: 'state state_done' }, this.summary());
+    }
+
+    return h('p', { class: 'review-note' }, `"Review document" runs the checks of "${this.checklist.name}" and proposes a `
+      + 'change where a section fails one. Nothing changes in the document until you accept.');
+  }
+
   private render(): void {
     const open = this.count('open');
-    const found = this.rows.filter(row => row.status === 'found').length;
-    const status = this.running
-      ? h('div', { class: 'state state_working' }, `Running the checks: ${found} of ${this.rows.length || '…'} done.`)
-      : this.active ? h('div', { class: 'state' }, `${open} ${open === 1 ? 'finding' : 'findings'} to decide.`)
-      // A review that failed has no summary: the message under the status says why it stopped.
-      : this.failed ? null
-      : this.rows.length ? h('div', { class: 'state state_done' }, this.summary())
-      : h('p', { class: 'review-note' }, `"Review document" runs the checks of "${this.checklist.name}" and proposes a `
-        + 'change where a section fails one. Nothing changes in the document until you accept.');
+    const status = this.renderState(open);
 
     const statusElement = h('div', { class: 'review-status' },
       status,

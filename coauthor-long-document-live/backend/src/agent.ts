@@ -24,7 +24,11 @@ When you finish, reply in plain text, in at most three sentences.`;
  * Runs one AI SDK agent loop against a live Coauthor session, scoped to a user's team sections.
  */
 export class SectionScopedAgent {
-  constructor(private readonly model: LanguageModel) {}
+  private readonly model: LanguageModel;
+
+  constructor(model: LanguageModel) {
+    this.model = model;
+  }
 
   async run(
     request: ChatRequest,
