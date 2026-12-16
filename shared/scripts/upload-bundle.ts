@@ -1,6 +1,6 @@
-import { createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { callCloudServicesApi } from '../backend/cloud-services.js';
 import { cloudServicesOrigin, readEnv } from '../backend/env.js';
 
 /** One editor bundle: the file that sets the `CKEditorCS` global, and the version to upload it under. */
@@ -20,7 +20,7 @@ export type EditorBundle = {
  */
 export async function uploadEditorBundles(bundles: readonly EditorBundle[]): Promise<void> {
   const { ENVIRONMENT_ID, WEBSOCKET_URL, API_SECRET } = readEnv(['ENVIRONMENT_ID', 'WEBSOCKET_URL', 'API_SECRET']);
-  const url = new URL(`/api/v5/${ENVIRONMENT_ID}/editors`, cloudServicesOrigin(WEBSOCKET_URL));
+  const api = { url: cloudServicesOrigin(WEBSOCKET_URL), environmentId: ENVIRONMENT_ID, apiSecret: API_SECRET };
   let failed = false;
 
   for (const { entryPoint, bundleVersion, config = {}, define } of bundles) {
@@ -35,17 +35,9 @@ export async function uploadEditorBundles(bundles: readonly EditorBundle[]): Pro
     });
 
     // 2. Upload it. The API secret signs the request.
-    const body = JSON.stringify({
+    const response = await callCloudServicesApi(api, 'POST', '/editors', {
       bundle: outputFiles[0].text,
       config: { ...config, cloudServices: { bundleVersion } },
-    });
-    const timestamp = Date.now();
-    const signature = createHmac('sha256', API_SECRET).update(`POST${url.pathname}${timestamp}${body}`).digest('hex');
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-CS-Timestamp': String(timestamp), 'X-CS-Signature': signature },
-      body,
     });
 
     if (response.status === 201) {

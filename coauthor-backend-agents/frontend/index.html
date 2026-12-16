@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>People Ops workspace</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <!-- A made-up HR workspace. The company's own backend runs agents on its policies. -->
+    <div class="shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <div class="team">
+          <span class="team__logo" aria-hidden="true">P</span>
+          <div><div class="team__name">People Ops</div><div class="team__plan">Workspace</div></div>
+        </div>
+        <nav class="nav">
+          <a href="#inbox" data-view="inbox">Inbox</a>
+          <a href="#automations" data-view="automations">Automations</a>
+        </nav>
+        <div class="section-label">Policies</div>
+        <nav class="nav" id="doc-nav"></nav>
+        <div class="me" id="me"></div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div class="crumbs" id="crumbs"></div>
+          <div class="topbar__right">
+            <div id="presence"></div>
+            <div id="whoami"></div>
+          </div>
+        </div>
+        <div class="view" id="view"></div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
