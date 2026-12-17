@@ -3,23 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CKEditor 5 – AI chat with Coauthor, live</title>
+    <title>Remote work policy · People workspace</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
   </head>
   <body>
-    <header class="app-header">
-      <h1>CKEditor 5 – AI chat with Coauthor</h1>
-      <div class="app-header__people">
-        <div id="presence-list"></div>
-        <p id="user"></p>
-      </div>
-      <div id="apply-mode"></div>
-    </header>
-    <main class="app-layout">
-      <section class="editor-pane">
-        <div id="editor"></div>
-      </section>
-      <aside class="chat-pane" id="chat"></aside>
-    </main>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <div class="team">
+          <span class="team__logo" aria-hidden="true">N</span>
+          <div><div class="team__name">Northwind</div><div class="team__plan">People workspace</div></div>
+        </div>
+        <div class="section-label">Policies</div>
+        <nav class="nav">
+          <a class="is-active" href="#">Remote work policy</a>
+          <a href="#" aria-disabled="true">Travel policy</a>
+        </nav>
+        <p class="sidebar__note" id="people"></p>
+        <div class="me" id="me"></div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div class="crumbs">Policies <span>/</span> <b>Remote work policy</b></div>
+          <div class="topbar__right">
+            <div id="apply-mode"></div>
+            <div id="presence-list"></div>
+            <div id="whoami"></div>
+          </div>
+        </div>
+        <div class="doc__body">
+          <section class="doc__page editor-pane"><div id="editor"></div></section>
+          <aside class="doc__sidebar" id="assistant"></aside>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

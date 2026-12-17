@@ -1,24 +1,30 @@
 import 'ckeditor5/ckeditor5.css';
 import 'ckeditor5-premium-features/ckeditor5-premium-features.css';
+import 'ckeditor5-ai-samples-shared/frontend/workspace.css';
 
 import { Autoformat, Bold, ClassicEditor, Italic, List } from 'ckeditor5';
 import { PresenceList } from 'ckeditor5-premium-features';
 import { showEditorErrors } from 'ckeditor5-ai-samples-shared/frontend/editor-errors';
 import { currentPerson, showPersonLinks } from 'ckeditor5-ai-samples-shared/frontend/people';
 import { createRadioGroup } from 'ckeditor5-ai-samples-shared/frontend/radio-group';
+import { showPerson } from 'ckeditor5-ai-samples-shared/frontend/workspace';
 import { EDITOR_PLUGINS } from '../../editor/plugins.js';
 import { getPageConfig, type EditMode } from './api.js';
-import { createChat } from './chat.js';
+import { LiveChat } from './chat.js';
 import { initialData } from './initialdata.js';
-
-import 'ckeditor5-ai-samples-shared/frontend/styles.css';
 
 const { licenseKey, webSocketUrl, bundleVersion, documentId, users } = await getPageConfig();
 
 // The person on this page, from `?user=`. Open the page as someone else in a second window to work together.
 const user = currentPerson(users);
 
-showPersonLinks(document.querySelector<HTMLElement>('#user')!, users, user);
+showPerson(
+  { me: document.querySelector<HTMLElement>('#me')!, badge: document.querySelector<HTMLElement>('#whoami')! },
+  { name: user.name, role: 'People team' },
+  'Edits with the assistant',
+);
+showPersonLinks(document.querySelector<HTMLElement>('#people')!, users, user);
+document.title = `Remote work policy · ${user.name}`;
 
 // Shows a problem with the editor, such as a wrong value in `.env`, above the editor.
 const onEditorError = showEditorErrors(document.querySelector<HTMLElement>('.editor-pane')!);
@@ -68,4 +74,4 @@ const mode = createRadioGroup<EditMode>(document.querySelector<HTMLElement>('#ap
 });
 
 // The agent's edits reach the editor through real-time collaboration, so the chat does not need the editor.
-createChat(document.querySelector<HTMLElement>('#chat')!, user.id, () => mode.value);
+new LiveChat(document.querySelector<HTMLElement>('#assistant')!, user, () => mode.value);

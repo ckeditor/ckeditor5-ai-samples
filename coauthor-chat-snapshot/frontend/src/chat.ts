@@ -1,116 +1,103 @@
 import type { Editor } from 'ckeditor5';
-import { createChatPanel } from 'ckeditor5-ai-samples-shared/frontend/chat/panel';
-import type { ChatFeed } from 'ckeditor5-ai-samples-shared/frontend/chat/feed';
+import { createAssistant, type AssistantFeed } from 'ckeditor5-ai-samples-shared/frontend/assistant';
 import { captureCollaborationData } from 'ckeditor5-ai-samples-shared/frontend/collaboration-data';
+import { ConversationClient } from 'ckeditor5-ai-samples-shared/frontend/conversation-client';
 import {
   applyChanges,
   describeCompareError,
   proposeChanges,
+  ReviewStateSaver,
   takeSnapshot,
-  type ReviewState,
 } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
-import {
-  getConversation,
-  listConversations,
-  saveReview,
-  sendMessage,
-  type ApplyMode,
-  type ConversationTurn,
-} from './api.js';
+import { saveReview, sendMessage, type ApplyMode, type ConversationTurn } from './api.js';
 
 type Proposal = NonNullable<ConversationTurn['proposal']>;
 
 /**
- * The chat panel. It sends a snapshot of the document with each message. A reply that changes the document comes back
- * with the agent's HTML: the chat proposes the changes for review, or applies them at once.
+ * The assistant panel. It sends a snapshot of the document with each message. A reply that changes the document comes
+ * back with the agent's HTML: the panel proposes the changes for review, or applies them at once.
  */
-export function createChat(container: HTMLElement, editor: Editor, getApplyMode: () => ApplyMode): void {
-  createChatPanel(container, {
-    // The snapshot goes to the backend with the message. The reply is compared with this snapshot.
-    send: (userMsg, conversationId) => sendMessage({
-      conversationId,
+export class SnapshotChat {
+  private readonly editor: Editor;
+  private readonly getApplyMode: () => ApplyMode;
+  private readonly conversations = new ConversationClient<ConversationTurn>();
+
+  constructor(container: HTMLElement, editor: Editor, getApplyMode: () => ApplyMode) {
+    this.editor = editor;
+    this.getApplyMode = getApplyMode;
+
+    createAssistant<ConversationTurn>(container, {
+      title: 'Assistant',
+      scope: 'Edits a snapshot of the document',
+      send: userMsg => this.send(userMsg),
+      showReply: (turn, feed, { isNew }) => this.showReply(turn, feed, isNew),
+      history: this.conversations.asHistory(),
+    });
+  }
+
+  private async send(userMsg: string): Promise<ConversationTurn> {
+    const reply = await sendMessage({
+      conversationId: this.conversations.conversationId,
       userMsg,
-      applyMode: getApplyMode(),
-      snapshot: takeSnapshot(editor),
-      collaborationData: captureCollaborationData(editor),
-    }),
-    listConversations,
-    getConversation,
+      applyMode: this.getApplyMode(),
+      snapshot: takeSnapshot(this.editor),
+      collaborationData: captureCollaborationData(this.editor),
+    });
 
-    // Only a new reply is applied: one from history was applied when it arrived.
-    renderReply(turn, { feed, conversationId, isNew }) {
-      if (!turn.proposal) {
-        feed.addAssistantMessage(turn.assistantMsg);
-      } else if (turn.applyMode === 'propose') {
-        renderProposal(feed, conversationId, turn, turn.proposal);
-      } else {
-        renderApplied(feed, turn, turn.proposal, isNew);
-      }
-    },
-  });
+    this.conversations.setConversationId(reply.conversationId);
 
-  function renderProposal(feed: ChatFeed, conversationId: string, turn: ConversationTurn, { snapshot, modifiedHtml }: Proposal): void {
+    return reply;
+  }
+
+  private showReply(turn: ConversationTurn, feed: AssistantFeed, isNew: boolean): void {
+    if (!turn.proposal) {
+      feed.addReply(turn.assistantMsg);
+    } else if (turn.applyMode === 'propose') {
+      this.showProposal(turn, turn.proposal, feed);
+    } else {
+      this.showApplied(turn, turn.proposal, feed, isNew);
+    }
+
+    if (turn.processingError) {
+      feed.addError(turn.processingError);
+    }
+  }
+
+  private showProposal(turn: ConversationTurn, { snapshot, modifiedHtml }: Proposal, feed: AssistantFeed): void {
     try {
-      // The saved decisions come back with the turn, so a change that the person applied is not offered again. A pending
-      // change from an earlier editing session shows as outdated.
-      const review = proposeChanges(editor, snapshot, modifiedHtml, {
+      const conversationId = this.conversations.conversationId!;
+      const saver = new ReviewStateSaver(states => saveReview(conversationId, turn.id, states));
+      const review = proposeChanges(this.editor, snapshot, modifiedHtml, {
         states: turn.reviewStates,
-        onStatesChange: createReviewSaver(conversationId, turn.id),
+        onStatesChange: saver.save,
       });
 
-      feed.addAssistantMessage(turn.assistantMsg, review);
+      feed.addReply(turn.assistantMsg, review);
 
       if (!review) {
         feed.addNotice('The reply has no changes to review.');
       }
     } catch (error) {
-      feed.addAssistantMessage(turn.assistantMsg);
+      feed.addReply(turn.assistantMsg);
       feed.addError(`Could not show the proposed changes: ${describeCompareError(error)}`);
       console.error(error);
     }
   }
 
-  function renderApplied(feed: ChatFeed, turn: ConversationTurn, { snapshot, modifiedHtml }: Proposal, isNew: boolean): void {
-    feed.addAssistantMessage(turn.assistantMsg);
+  private showApplied(turn: ConversationTurn, { snapshot, modifiedHtml }: Proposal, feed: AssistantFeed, isNew: boolean): void {
+    feed.addReply(turn.assistantMsg);
 
     try {
       if (isNew) {
-        applyChanges(editor, snapshot, modifiedHtml, { asSuggestions: turn.applyMode === 'suggest' });
+        applyChanges(this.editor, snapshot, modifiedHtml, { asSuggestions: turn.applyMode === 'suggest' });
       }
 
-      feed.addNotice(turn.applyMode === 'suggest' ?
-        'The changes were added to the document as suggestions.' :
-        'The changes were applied to the document.');
+      feed.addNotice(
+        turn.applyMode === 'suggest' ? 'The changes were added to the document as suggestions.' : 'The changes were applied to the document.',
+      );
     } catch (error) {
       feed.addError(`Could not apply the changes: ${describeCompareError(error)}`);
       console.error(error);
     }
   }
-}
-
-/**
- * Saves the decisions on the changes of one reply. "Apply all" changes many at once, so only the latest decisions are
- * sent, one request at a time.
- */
-function createReviewSaver(conversationId: string, turnId: string): (states: ReviewState[]) => void {
-  let pending: ReviewState[] | null = null;
-  let saving = false;
-
-  return async states => {
-    pending = states;
-
-    if (saving) {
-      return;
-    }
-
-    saving = true;
-
-    while (pending) {
-      const next = pending;
-      pending = null;
-      await saveReview(conversationId, turnId, next).catch(error => console.error('Could not save the review.', error));
-    }
-
-    saving = false;
-  };
 }
