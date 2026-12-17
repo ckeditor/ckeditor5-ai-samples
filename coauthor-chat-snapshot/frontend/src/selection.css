@@ -1,19 +1,24 @@
+.assistant__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .selection-preview:not([hidden]) {
+  grid-column: 1 / -1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px 10px 12px;
-  border-left: 3px solid var(--app-accent);
-  border-radius: 3px var(--app-radius-sm) var(--app-radius-sm) 3px;
-  background: var(--app-surface-muted);
-  line-height: 1.45;
+  padding: 8px 10px;
+  border-left: 3px solid var(--agent);
+  border-radius: 3px 8px 8px 3px;
+  background: var(--agent-soft);
 }
 
 .selection-preview strong {
   font-size: 12px;
   font-weight: 600;
-  color: #006990;
+  color: var(--agent);
 }
 
 .selection-preview__text {
@@ -24,19 +29,17 @@
   overflow-wrap: anywhere;
 }
 
-.chat-pane .selection-preview button:not(.ck-button) {
-  align-self: flex-start;
+.selection-preview button {
+  flex: none;
   padding: 0;
   width: 24px;
   height: 24px;
-  flex: none;
   border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--app-muted);
+  color: var(--neutral);
   font-size: 20px;
+  cursor: pointer;
 }
 
-.chat-pane .selection-preview button:hover:not(:disabled) {
-  background: var(--app-border);
-  color: var(--app-text);
-}
+.selection-preview button:hover { background: var(--surface); }

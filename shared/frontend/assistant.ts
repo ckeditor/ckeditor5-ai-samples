@@ -38,6 +38,8 @@ export type AssistantOptions<Reply> = {
   /** One line under the title that says what the assistant can do. */
   scope?: string;
   placeholder?: string;
+  /** Optional context above the input, such as a preview of the editor selection. */
+  promptContext?: HTMLElement;
   /** Sends a message to the backend of the sample. The sample keeps the ID of the conversation. */
   send(userMsg: string): Promise<Reply>;
   /**
@@ -82,6 +84,8 @@ export function createAssistant<Reply>(container: HTMLElement, options: Assistan
   const form = container.querySelector<HTMLFormElement>('.assistant__form')!;
   const input = container.querySelector<HTMLTextAreaElement>('.assistant__input')!;
   const button = form.querySelector<HTMLButtonElement>('button')!;
+
+  if (options.promptContext) form.prepend(options.promptContext);
 
   input.placeholder = options.placeholder ?? 'Ask the assistant to change the document';
 

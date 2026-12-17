@@ -1,7 +1,6 @@
 import type { CollaborationData } from 'ckeditor5-ai-samples-shared/frontend/collaboration-data';
 import type { ReviewState, Snapshot } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
 import { requestJson } from 'ckeditor5-ai-samples-shared/frontend/request';
-import type { ConversationSummary } from 'ckeditor5-ai-samples-shared/frontend/chat/history';
 
 // Mirrors `backend/src/types.ts`.
 
@@ -44,16 +43,6 @@ export function getPageConfig(): Promise<{ licenseKey: string }> {
 
 export function sendMessage(request: ChatRequest): Promise<ChatResponse> {
   return requestJson('/chat', { method: 'POST', body: request });
-}
-
-export async function listConversations(): Promise<ConversationSummary[]> {
-  const { conversations } = await requestJson<{ conversations: ConversationSummary[] }>('/conversations');
-
-  return conversations;
-}
-
-export function getConversation(id: string): Promise<{ id: string; turns: ConversationTurn[] }> {
-  return requestJson(`/conversations/${encodeURIComponent(id)}`);
 }
 
 export function saveReview(conversationId: string, turnId: string, states: ReviewState[]): Promise<void> {

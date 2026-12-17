@@ -58,7 +58,8 @@ To try your own document, click **Edit source** in the toolbar, paste its HTML, 
 
 ## Chat with a selection
 
-Select **10:00–15:00 local time** under **Expectations**. The chat previews the selection above the input. Send this message.
+Select **10:00–15:00 local time** under **Expectations**. The **Assistant** panel previews the selection above the input.
+Enter the following message and click **Ask**.
 
 _Replace this with regional hours from HR._
 
@@ -102,6 +103,7 @@ the changes that you applied or rejected show that way, and are not offered agai
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [`editor/plugins.ts`](editor/plugins.ts)                                      | The plugins that the browser editor and the editor bundle share                      |
 | [`editor/bundle.ts`](editor/bundle.ts)                                        | The editor bundle that `npm run upload-bundle` builds and uploads                    |
+| [`shared/frontend/assistant.ts`](../shared/frontend/assistant.ts)              | The shared assistant panel, including the input and conversation history             |
 | [`frontend/src/selection.ts`](frontend/src/selection.ts)                      | Shows the selection in the chat and lets the person clear it                         |
 | [`backend/src/selection.ts`](backend/src/selection.ts)                        | Finds the selected HTML and block IDs for the prompt                                 |
 | [`frontend/src/chat.ts`](frontend/src/chat.ts)                                | The chat: sends the snapshot, shows the reply and the changes                        |

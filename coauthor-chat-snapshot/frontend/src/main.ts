@@ -1,21 +1,27 @@
 import 'ckeditor5/ckeditor5.css';
 import 'ckeditor5-premium-features/ckeditor5-premium-features.css';
+import 'ckeditor5-ai-samples-shared/frontend/workspace.css';
 
 import { Autoformat, Bold, ClassicEditor, Italic, List } from 'ckeditor5';
 import { SourceEditingEnhanced } from 'ckeditor5-premium-features';
 import { showEditorErrors } from 'ckeditor5-ai-samples-shared/frontend/editor-errors';
 import { EDITING_TOOLKIT_PLUGINS, editingToolkitConfig } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
 import { createRadioGroup } from 'ckeditor5-ai-samples-shared/frontend/radio-group';
+import { showPerson } from 'ckeditor5-ai-samples-shared/frontend/workspace';
 import { COLLABORATION_PLUGINS, CONTENT_PLUGINS } from '../../editor/plugins.js';
 import { getPageConfig, type ApplyMode } from './api.js';
 import { createChat } from './chat.js';
 import { CommentsIntegration } from './comments.js';
-import { UsersIntegration } from './users.js';
+import { currentUser, UsersIntegration } from './users.js';
 import { initialData } from './initialdata.js';
 
-import 'ckeditor5-ai-samples-shared/frontend/styles.css';
-
 const { licenseKey } = await getPageConfig();
+
+showPerson(
+  { me: document.querySelector<HTMLElement>('#me')!, badge: document.querySelector<HTMLElement>('#whoami')! },
+  currentUser,
+  'Policy owner',
+);
 
 // Shows a problem with the editor, such as a wrong value in `.env`, above the editor.
 const onEditorError = showEditorErrors(document.querySelector<HTMLElement>('.editor-pane')!);
@@ -66,4 +72,4 @@ const applyMode = createRadioGroup<ApplyMode>(document.querySelector<HTMLElement
   ],
 });
 
-createChat(document.querySelector<HTMLElement>('#chat')!, editor, () => applyMode.value);
+createChat(document.querySelector<HTMLElement>('#assistant')!, editor, () => applyMode.value);
