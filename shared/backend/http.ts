@@ -3,8 +3,13 @@ import type { z } from 'zod';
 
 /** An error with the HTTP status that the page gets. */
 export class HttpError extends Error {
-  constructor(readonly status: number, message: string, readonly details: Record<string, unknown> = {}) {
+  readonly status: number;
+  readonly details: Record<string, unknown>;
+
+  constructor(status: number, message: string, details: Record<string, unknown> = {}) {
     super(message);
+    this.status = status;
+    this.details = details;
   }
 }
 

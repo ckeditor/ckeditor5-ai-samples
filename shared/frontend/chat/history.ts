@@ -3,8 +3,10 @@ export type ConversationSummary = { id: string; title: string };
 export class ChatHistory {
   readonly element: HTMLElement;
   private readonly list: HTMLElement;
+  private readonly onSelect: (id: string) => void;
 
-  constructor(private readonly onSelect: (id: string) => void) {
+  constructor(onSelect: (id: string) => void) {
+    this.onSelect = onSelect;
     this.element = document.createElement('div');
     this.element.className = 'chat-history';
     this.element.hidden = true;

@@ -17,10 +17,9 @@ export function agentLogHooks() {
     },
     onToolExecutionEnd: ({ toolCall, toolOutput }: ToolExecutionEndEvent) => {
       const failed = toolOutput.type === 'tool-error';
-      logFlow(`Tool ${failed ? 'failed' : 'result'} — ${toolCall.toolName}`, {
-        ...('error' in toolOutput ? { Error: errorDetails(toolOutput.error) } :
-          { Result: shorten(JSON.stringify(toolOutput.output)) }),
-      }, failed ? 'error' : 'info');
+      const details = 'error' in toolOutput ? { Error: errorDetails(toolOutput.error) } :
+        { Result: shorten(JSON.stringify(toolOutput.output)) };
+      logFlow(`Tool ${failed ? 'failed' : 'result'} — ${toolCall.toolName}`, details, failed ? 'error' : 'info');
     },
   };
 }

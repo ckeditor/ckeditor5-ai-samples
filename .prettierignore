@@ -1,0 +1,4 @@
+package-lock.json
+**/node_modules
+**/dist
+coauthor-long-document-live/document

@@ -7,8 +7,11 @@ import { requestJson } from './request.js';
  */
 export class ConversationClient<Turn extends { userMsg: string }> {
   private currentId: string | undefined;
+  private readonly userId: string | undefined;
 
-  constructor(private readonly userId?: string) {}
+  constructor(userId?: string) {
+    this.userId = userId;
+  }
 
   get conversationId(): string | undefined {
     return this.currentId;

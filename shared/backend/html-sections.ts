@@ -26,7 +26,11 @@ export type HtmlSection = {
  * Headings nested inside other blocks (such as table cells) do not start new sections.
  */
 export class HtmlSectionSplitter {
-  constructor(private readonly headingTag: string) {}
+  private readonly headingTag: string;
+
+  constructor(headingTag: string) {
+    this.headingTag = headingTag;
+  }
 
   split(html: string): HtmlSection[] {
     const sections: HtmlSection[] = [{ heading: null, start: 0, blocks: [] }];

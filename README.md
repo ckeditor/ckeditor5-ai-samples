@@ -10,6 +10,7 @@ backend, frontend and editor bundle.
 | [`coauthor-chat-live-propose`](coauthor-chat-live-propose) | An AI chat next to a live document. The person reviews the agent's changes before they reach the others |
 | [`coauthor-document-review`](coauthor-document-review) | A custom review of a whole document against your own rules. Findings arrive in the application's own panel, and the person accepts each one |
 | [`coauthor-long-document-live`](coauthor-long-document-live) | One long live report with many owners: each person's agent edits only the sections of their team |
+| [`coauthor-multi-editor`](coauthor-multi-editor) | Three live editors on one page, each with its own document, and one AI chat whose agent edits all of them |
 | [`coauthor-backend-agents`](coauthor-backend-agents) | A backend job runs two agents over several live documents. A person reviews their suggestions later |
 
 The parts that the samples share are in [`shared/`](shared): the setup of the backend, the logs, the calls to Coauthor, the look
@@ -37,8 +38,11 @@ out.
 ## Checks
 
 ```sh
+npm run format:check
+npm run lint
 npm run typecheck
 npm test
 ```
 
-They run in every sample and in `shared/`.
+They run in every sample and in `shared/`. `npm run lint` checks the rules of [`AGENTS.md`](AGENTS.md), which says how a sample
+looks and how to add one.

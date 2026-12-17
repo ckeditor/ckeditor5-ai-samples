@@ -38,7 +38,11 @@ When you finish, reply with one sentence of at most 12 words, such as "Fixed the
  * call, for the steps on the Automations page.
  */
 export class PolicyAgent {
-  constructor(private readonly model: LanguageModel) {}
+  private readonly model: LanguageModel;
+
+  constructor(model: LanguageModel) {
+    this.model = model;
+  }
 
   async run(
     definition: AgentDefinition,

@@ -126,13 +126,17 @@ export class ReviewStateSaver {
   private pending: ReviewState[] | null = null;
   private saving = false;
 
-  constructor(private readonly persist: (states: ReviewState[]) => Promise<void>) {}
+  private readonly persist: (states: ReviewState[]) => Promise<void>;
+
+  constructor(persist: (states: ReviewState[]) => Promise<void>) {
+    this.persist = persist;
+  }
 
   save = (states: ReviewState[]): void => {
     this.pending = states;
 
     if (!this.saving) {
-      void this.flush();
+      this.flush();
     }
   };
 

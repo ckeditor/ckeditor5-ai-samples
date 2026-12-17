@@ -2,6 +2,7 @@ import type { Server } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { logFlow } from 'ckeditor5-ai-samples-shared/backend/log';
 import { serveMcpTools } from 'ckeditor5-ai-samples-shared/backend/mcp-server';
 import { CheckTools } from './checker.js';
 
@@ -14,7 +15,7 @@ export function startCheckService(port: number): Server {
   app.all('/mcp', serveMcpTools('check-service', tools));
 
   return app.listen(port, '127.0.0.1', () => {
-    console.log(`[check-service] MCP server on http://127.0.0.1:${port}/mcp`);
+    logFlow('Check service', { MCP: `http://127.0.0.1:${port}/mcp` });
   });
 }
 

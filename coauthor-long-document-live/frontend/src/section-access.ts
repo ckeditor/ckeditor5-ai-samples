@@ -210,7 +210,7 @@ export class SectionAccess extends Plugin {
         if (id !== undefined) seen.add(id);
         sectionEditable = section !== undefined && this.editableIds.has(section.id);
         label = sectionEditable ? 'Your section · you can edit' : lockLabel(section);
-        owner = section ? (section.readOnly ? 'read-only' : section.owner) : 'read-only';
+        owner = section && !section.readOnly ? section.owner : 'read-only';
         sectionOwner = owner;
       } else {
         // The title and the notes before the first section belong to nobody: the first block says so.
