@@ -57,6 +57,12 @@
       }
     },
     {
+      "files": ["shared/backend/coauthor-rest.ts", "shared/backend/cloud-services.ts"],
+      "rules": {
+        "unicorn/no-invalid-fetch-options": "off"
+      }
+    },
+    {
       "files": ["scripts/lint/**"],
       "rules": {
         "import/no-default-export": "off"

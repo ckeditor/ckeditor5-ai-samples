@@ -71,7 +71,6 @@ export function createCoauthorRequest(environment: CoauthorEnvironment, getToken
     const response = await fetch(`${baseUrl}${path}`, {
       method,
       headers: { Authorization: `Bearer ${await getToken()}`, 'Content-Type': 'application/json' },
-      // oxlint-disable-next-line unicorn/no-invalid-fetch-options -- a GET call passes no body, so `body` is null.
       body: body === undefined ? null : JSON.stringify(body),
     }).catch((error: Error) => {
       throw unreachableCoauthor(baseUrl, error);

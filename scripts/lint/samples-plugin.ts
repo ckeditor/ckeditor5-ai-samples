@@ -15,10 +15,10 @@ export default {
   rules: {
     'no-inline-style': rule({
       'MemberExpression[property.name=/^(style|cssText)$/]': reportAll(
-        'A sample has no look of its own. Use the classes of shared/frontend/workspace.css (AGENTS.md: The look).',
+        'Put the look in a .css file: the classes of shared/frontend/workspace.css, or the .css file of the sample (AGENTS.md: The look).',
       ),
       'CallExpression[callee.property.name="setAttribute"][arguments.0.value="style"]': reportAll(
-        'A sample has no look of its own. Use the classes of shared/frontend/workspace.css (AGENTS.md: The look).',
+        'Put the look in a .css file: the classes of shared/frontend/workspace.css, or the .css file of the sample (AGENTS.md: The look).',
       ),
     }),
     'no-clever-syntax': rule({

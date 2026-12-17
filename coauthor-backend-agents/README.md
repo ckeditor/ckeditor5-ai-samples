@@ -16,7 +16,7 @@ guide of the Editing Toolkit.
 
 ## What you need
 
-- **Node.js 22 or later.**
+- **Node.js 22.18 or later.**
 - **A Cloud Services environment with Coauthor turned on.** [Contact us](https://ckeditor.com/contact/) to turn it on.
 - **A license key** that covers Real-time Collaboration, Comments and Track Changes.
 - **An API key of a model provider:** Anthropic, OpenAI, Google, xAI or Amazon Bedrock.
