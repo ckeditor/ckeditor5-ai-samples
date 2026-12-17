@@ -51,7 +51,14 @@
   },
   "overrides": [
     {
-      "files": ["shared/backend/log.ts", "shared/backend/agent-log.ts", "shared/backend/dev-server.ts", "shared/scripts/**", "scripts/**"],
+      "files": [
+        "shared/backend/log.ts",
+        "shared/backend/agent-log.ts",
+        "shared/backend/dev-server.ts",
+        "shared/scripts/**",
+        "scripts/**",
+        "coauthor-custom-skill/scripts/upload-skill.ts"
+      ],
       "rules": {
         "eslint/no-console": "off"
       }

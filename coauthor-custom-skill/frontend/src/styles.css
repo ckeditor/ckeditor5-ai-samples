@@ -1,0 +1,28 @@
+.ck-content .product-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ck-content .product-card_featured {
+  border-color: var(--agent);
+  background: color-mix(in srgb, var(--agent) 6%, var(--surface));
+}
+.ck-content .product-card__name {
+  font-weight: 600;
+}
+.ck-content .product-card__sku {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ck-content .product-card__price {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font-weight: 600;
+}
