@@ -150,11 +150,11 @@ scripts/check-samples.ts    the checks that the linter cannot do: files, scripts
 scripts/lint/               the linter rules of this repository
 ```
 
-We pack samples with `npm run pack-sample` and sometimes send them straight to a customer. `AGENTS.md` and the configuration of the
-linter stay out of the package, so:
+`npm run pack-sample -- <sample>` packs a sample into `dist/<sample>.zip`, which you can give to someone. The package holds the
+sample and the files of `shared/` that it uses, without `AGENTS.md` and the configuration of the linter.
 
-- the README of a sample holds everything that a person needs to run it and to understand it;
-- the code of a sample and of `shared/` has no comments for the linter, such as `oxlint-disable`. When a rule does not fit a file,
+- The README of a sample holds everything that a person needs to run it and to understand it.
+- The code of a sample and of `shared/` has no comments for the linter, such as `oxlint-disable`. When a rule does not fit a file,
   turn it off for that file in `.oxlintrc.json`.
 
 ## The shared package
