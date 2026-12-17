@@ -13,7 +13,7 @@ The flow is general. The rules, the system that decides the verdicts, the docume
 | **The checklist**: what the review checks | A company playbook for supplier agreements, with seven clauses ([`checklist/checklist.json`](checklist/checklist.json)) | A style guide, a regulatory checklist, the required sections of a template, brand terms, or any list of rules |
 | **The check service**: who decides the verdict | A small rules engine with number thresholds and required phrases, behind an MCP server ([`check-service/`](check-service)) | Your rules engine, a search in earlier documents, a workflow, or another model, behind one MCP tool |
 | **The document** | A supplier agreement with one `h3` heading for each clause | Any document with sections: a policy, a report, a product page, a clinical protocol |
-| **The review panel** | Rows with a severity, a reason, a word diff, and sources | Any interface of your application |
+| **The review panel** | Rows with a severity, a reason, the Proposed changes panel, and sources | Any interface of your application |
 
 The review code has no text about agreements or playbooks. The agent gets its instructions from the checklist, the panel shows the
 checklist that the backend serves, and the backend isolates the change of each finding in the same way for any rule. To review
@@ -22,7 +22,7 @@ another kind of document, you change the data and the check service, and the flo
 ```mermaid
 flowchart LR
     subgraph Browser["Browser"]
-        Editor["<b>CKEditor 5</b><br/>• ReviewButton & SectionFocus<br/>• DocumentCompare (snapshot & patch)<br/>• Track Changes & Comments"]
+        Editor["<b>CKEditor 5</b><br/>• ReviewButton & SectionFocus<br/>• DocumentCompare & ProposedChanges<br/>• Track Changes & Comments"]
         Panel["<b>ReviewPanel</b><br/>• Streams SSE findings<br/>• Accept / Reject per finding"]
     end
 
@@ -96,7 +96,7 @@ Optional values in `.env`:
 ## How a review runs
 
 1. The person clicks **Review document**. `ReviewPanel` takes a snapshot of the editor (`takeSnapshot`) and sends it with the
-   current comments and suggestions to `POST /reviews`. The editor enters read-only mode until every finding is decided.
+   current comments and suggestions to `POST /reviews`. The document stays editable during the review.
 2. `DocumentReviewer` opens one Coauthor snapshot session (`target.type: 'snapshot'`) and connects to the check service.
 3. `ChecklistReviewAgent` goes through the checks of the checklist one at a time (`toolCallConcurrency: 1`):
    - reads the section with Coauthor's document tools,
@@ -105,9 +105,10 @@ Optional values in `.env`:
    - calls `reportFinding` with a reason in plain language.
 4. On each `reportFinding`, `DocumentReviewer` reads the working copy, isolates the change of that section, and streams a `finding`
    event over Server-Sent Events to the browser.
-5. In the panel, the person accepts or rejects each finding in any order, or all the remaining findings at once. Accepting
-   applies only the patch of that section as tracked suggestions (`applyAsSuggestions` with `aiSource: 'documentReview'`) and
-   attaches a comment with the rule and its sources.
+5. Each finding shows its change in the Proposed changes panel: `computeChanges()` splits the differences into changes, and
+   the controller and view of `ProposedChanges` show them, with a preview in the editor. The person suggests or rejects each
+   change in any order, or all the remaining findings at once. A suggested change goes in as a tracked suggestion
+   (`aiSource: 'documentReview'`), and the panel attaches a comment with the rule and its sources.
 
 ## How a finding gets its change
 
@@ -119,8 +120,8 @@ relying on the agent to separate its edits:
 - A difference inside a section belongs to the finding of the check that covers the section. A new section belongs to the check
   whose section was missing.
 - For each finding, the backend builds a standalone HTML document: the browser's snapshot with only that section replaced (or
-  inserted) from the working copy. The browser compares that HTML against the snapshot (`DocumentCompare`) and applies the patch when
-  the person accepts.
+  inserted) from the working copy. The browser compares that HTML against the snapshot (`DocumentCompare`) and shows the changes
+  of that section in the Proposed changes panel.
 
 Because the matching relies on the `data-id` of the headings, the backend grants the agent only the seven document tools that keep
 the IDs: `getEditorGuidance`, `readDocument`, `searchDocument`, `validateHtml`, `editDocument`, `rewriteBlocks`, and `insertBlocks`.
@@ -158,7 +159,7 @@ workflow behind an MCP trigger. Point `CHECK_SERVICE_URL` to your endpoint and r
 | [`backend/src/check-service.ts`](backend/src/check-service.ts) | `CheckServiceClient`: connects to the check service and parses `CheckResult` |
 | [`backend/src/sections.ts`](backend/src/sections.ts) | `SectionSplitter`: splits HTML by `h3` headings and isolates the change of each section |
 | [`frontend/src/main.ts`](frontend/src/main.ts) | Editor setup, the workspace sidebar, and the start of `ReviewPanel` |
-| [`frontend/src/review/panel.ts`](frontend/src/review/panel.ts) | `ReviewPanel`: streams SSE events, renders findings and word diffs, and applies accepted changes as suggestions |
+| [`frontend/src/review/panel.ts`](frontend/src/review/panel.ts) | `ReviewPanel`: streams SSE events, renders findings with their proposed changes, and comments on accepted suggestions |
 | [`frontend/src/review/api.ts`](frontend/src/review/api.ts) | Backend API client using `requestJson` and `postSse` |
 | [`frontend/src/initialdata.ts`](frontend/src/initialdata.ts) | The document of the example |
 | [`editor/plugins.ts`](editor/plugins.ts) | Editor plugins shared between the browser and the uploaded Cloud Services bundle |
@@ -199,7 +200,8 @@ checklist, a style guide for release notes, to show that the code does not depen
 ## Limits of the example
 
 - Review state lives in the browser page. Reloading the page clears the findings that are not decided.
-- The editor is locked read-only while a review is active, so the snapshot stays valid for the separate patch of each finding.
+- The document stays editable while a review is active. The Proposed changes panel keeps each change in step with the edits, and
+  shows a change as outdated when someone removes its content.
 - One check covers one section, and a section is a top-level `h3` heading with the blocks below it. A check finds its section by
   words from the heading (`headings` in `checklist/checklist.json`).
 - Edits that the agent makes outside the sections of the reported checks are ignored and logged as warnings.

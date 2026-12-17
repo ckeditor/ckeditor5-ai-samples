@@ -194,6 +194,7 @@ export class SectionAccess extends Plugin {
     const blocks: BlockAccess[] = [];
     const seen = new Set<string>();
     let sectionEditable = false;
+    let sectionOwner = 'read-only';
 
     for (const block of document.getRoot()!.getChildren()) {
       let isHeading = false;
@@ -208,8 +209,15 @@ export class SectionAccess extends Plugin {
 
         if (id !== undefined) seen.add(id);
         sectionEditable = section !== undefined && this.editableIds.has(section.id);
-        label = sectionEditable ? 'Your section' : lockLabel(section);
+        label = sectionEditable ? 'Your section · you can edit' : lockLabel(section);
         owner = section ? (section.readOnly ? 'read-only' : section.owner) : 'read-only';
+        sectionOwner = owner;
+      } else {
+        // The title and the notes before the first section belong to nobody: the first block says so.
+        if (blocks.length === 0) label = lockLabel(undefined);
+
+        // Each block of a section carries the owner too, so the page can mark the whole section, not only its heading.
+        owner = sectionOwner;
       }
 
       // Section headings themselves stay read-only so users cannot split, delete, or convert them and lock themselves out.
@@ -266,5 +274,5 @@ function lockLabel(section: Section | undefined): string {
   if (!section) return 'Read only';
   if (section.readOnly) return section.owner === 'compliance' ? 'Read only · disclosure' : 'Read only';
 
-  return `${section.owner[0].toUpperCase()}${section.owner.slice(1)} team`;
+  return `${section.owner[0].toUpperCase()}${section.owner.slice(1)} · read only`;
 }

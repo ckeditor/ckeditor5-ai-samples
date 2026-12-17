@@ -15,7 +15,7 @@ export function agentLogHooks() {
     onToolExecutionStart: ({ toolCall }: { toolCall: ToolCall }) => {
       logFlow(`Tool call — ${toolCall.toolName}`, { Arguments: toolCall.input });
     },
-    onToolExecutionEnd: ({ toolCall, toolOutput }: { toolCall: ToolCall; toolOutput: ToolOutput }) => {
+    onToolExecutionEnd: ({ toolCall, toolOutput }: ToolExecutionEndEvent) => {
       const failed = toolOutput.type === 'tool-error';
       logFlow(`Tool ${failed ? 'failed' : 'result'} — ${toolCall.toolName}`, {
         ...('error' in toolOutput ? { Error: errorDetails(toolOutput.error) } :
@@ -27,8 +27,11 @@ export function agentLogHooks() {
 
 // The parts of the events of `ToolLoopAgent` that the log prints. They fit the agent with any tools.
 type StepEnd = { stepNumber: number; text: string; finishReason: string };
-type ToolCall = { toolName: string; input: unknown };
-type ToolOutput = { type: 'tool-error'; error: unknown } | { type: 'tool-result'; output: unknown };
+export type ToolCall = { toolName: string; input: unknown };
+export type ToolOutput = { type: 'tool-error'; error: unknown } | { type: 'tool-result'; output: unknown };
+
+/** The end of one tool call of a `ToolLoopAgent` (`onToolExecutionEnd`): the call and what the tool answered. */
+export type ToolExecutionEndEvent = { toolCall: ToolCall; toolOutput: ToolOutput };
 
 /** Prints what the agent starts with: the model, the tools, and the fields that the example adds. */
 export function logAgentInput(model: LanguageModel, tools: ToolSet, details: Record<string, unknown> = {}): void {

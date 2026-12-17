@@ -1,4 +1,5 @@
-import type { Step } from 'ckeditor5-ai-samples-shared/backend/steps';
+import type { ToolExecutionEndEvent } from 'ckeditor5-ai-samples-shared/backend/agent-log';
+import { readCoauthorToolCall, type Step } from 'ckeditor5-ai-samples-shared/backend/steps';
 import type { SectionBoundaryChecker } from './sections.js';
 
 const WRITE_TOOLS: Record<string, string> = {
@@ -10,10 +11,6 @@ const WRITE_TOOLS: Record<string, string> = {
   moveBlocks: 'Moved a passage',
 };
 
-type ToolCall = { toolName: string; input: unknown };
-type ToolOutput = { type: 'tool-error'; error: unknown } | { type: 'tool-result'; output: unknown };
-export type ToolExecutionEndEvent = { toolCall: ToolCall; toolOutput: ToolOutput };
-
 /**
  * Translates Coauthor agent tool calls into human-readable progress steps for the assistant panel.
  */
@@ -24,32 +21,30 @@ export class ReportStepReporter {
     private readonly emit: (step: Step) => void,
   ) {}
 
-  onToolExecutionEnd({ toolCall, toolOutput }: ToolExecutionEndEvent): void {
-    const input = asRecord(toolCall.input);
-    const failed = toolOutput.type === 'tool-error'
-      || /"accepted"\s*:\s*false|"isError"\s*:\s*true/.test(JSON.stringify(toolOutput));
+  onToolExecutionEnd(event: ToolExecutionEndEvent): void {
+    const { toolName, input, write, refused: failed } = readCoauthorToolCall(event);
 
-    if (toolCall.toolName in WRITE_TOOLS) {
+    if (write) {
       const section = this.sectionAt(input);
 
       this.emit({
         kind: 'edit',
-        text: `${WRITE_TOOLS[toolCall.toolName]}${section ? ` in ${section}` : ''}`,
+        text: `${WRITE_TOOLS[toolName]}${section ? ` in ${section}` : ''}`,
         tag: failed ? 'refused' : 'checked',
       });
 
       return;
     }
 
-    if (toolCall.toolName === 'searchDocument' && typeof input?.query === 'string') {
+    if (toolName === 'searchDocument' && typeof input.query === 'string') {
       this.emit({ kind: 'read', text: `Searched the report for "${shorten(input.query)}"` });
-    } else if (toolCall.toolName === 'readDocument') {
+    } else if (toolName === 'readDocument') {
       const section = this.sectionAt(input);
 
       this.emit({ kind: 'read', text: section ? `Read ${section}` : 'Read the outline of the report' });
-    } else if (toolCall.toolName === 'validateHtml') {
+    } else if (toolName === 'validateHtml') {
       this.emit({ kind: 'check', text: 'Checked the new HTML against the editor', tag: failed ? 'refused' : 'checked' });
-    } else if (toolCall.toolName === 'getEditorGuidance') {
+    } else if (toolName === 'getEditorGuidance') {
       this.emit({ kind: 'read', text: 'Read how this editor formats content' });
     }
   }

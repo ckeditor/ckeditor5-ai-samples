@@ -8,8 +8,10 @@ import { CKEditorError } from 'ckeditor5';
  * const onEditorError = showEditorErrors(pane);
  * await ClassicEditor.create(config).catch(onEditorError);
  * ```
+ *
+ * A page that creates and destroys editors passes `signal`, and aborts it with the editor, so the listener goes too.
  */
-export function showEditorErrors(pane: HTMLElement): (error: unknown) => never {
+export function showEditorErrors(pane: HTMLElement, { signal }: { signal?: AbortSignal } = {}): (error: unknown) => never {
   function show(text: string): void {
     const message = document.createElement('p');
     message.className = 'editor-error';
@@ -23,7 +25,7 @@ export function showEditorErrors(pane: HTMLElement): (error: unknown) => never {
     if (error instanceof CKEditorError && /license-key/.test(error.message.split(' ', 1)[0])) {
       show(`The editor is read-only because of the license key: ${error.message}. Check LICENSE_KEY in .env.`);
     }
-  });
+  }, { signal });
 
   return error => {
     show(`The editor did not start: ${error instanceof Error ? error.message : String(error)}. ` +

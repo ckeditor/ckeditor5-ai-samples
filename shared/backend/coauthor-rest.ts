@@ -11,6 +11,15 @@ export type CoauthorEnvironment = {
   accessKey: string;
 };
 
+/** Who works in a Coauthor session. Its edits, comments and suggestions carry this name. */
+export type CoauthorActor = { id: string; name: string };
+
+/** The working copy of a session: its HTML, and how many writes it has had. */
+export type WorkingCopy = {
+  html: string;
+  workingCopyVersion: number;
+};
+
 /** A REST call to Coauthor. It returns the parsed JSON answer, and throws on an HTTP error. */
 export type CoauthorRequest = <T>(method: 'GET' | 'POST', path: string, body?: unknown) => Promise<T>;
 
