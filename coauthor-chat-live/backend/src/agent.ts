@@ -13,8 +13,6 @@ The backend writes all your edits into the document right after you finish, befo
 The document is the source of truth. The person may have rejected suggestions that you made earlier.
 When you finish, reply in plain text, in at most three sentences.`;
 
-// Your systems: `lookupPolicyFacts` stands in for what your agent already reads, such as an HR database, a policy
-// register or a CRM. The agent calls it next to the document tools of Coauthor, in the same loop.
 const POLICY_FACTS = {
   'core-hours': {
     EMEA: '10:00–15:00 CET',
@@ -36,23 +34,18 @@ const POLICY_FACTS = {
 
 const BUSINESS_TOOLS = {
   lookupPolicyFacts: tool({
-    description: 'Look up the approved facts of the remote work policy in the HR system. '
-      + 'Use it for any fact that the document should state; never invent one.',
+    description:
+      'Look up the approved facts of the remote work policy in the HR system. ' +
+      'Use it for any fact that the document should state; never invent one.',
     inputSchema: z.object({ topic: z.enum(Object.keys(POLICY_FACTS) as [keyof typeof POLICY_FACTS]) }),
     execute: async ({ topic }) => POLICY_FACTS[topic],
   }),
 };
 
-/**
- * One loop of your agent. It has its own tools and the document tools of Coauthor, and edits the document itself.
- * There is no second agent: Coauthor checks each edit against the editor and answers in a few lines, so the agent can
- * correct a rejected edit in the same loop.
- */
 export async function runAgent(model: LanguageModel, request: ChatRequest, history: ModelMessage[], session: DocumentSession) {
   const tools = { ...BUSINESS_TOOLS, ...session.tools };
   const agent = new ToolLoopAgent({
     model,
-    // The instructions of Coauthor say how to read and edit the document with its tools.
     instructions: `${AGENT_INSTRUCTIONS}\n\n${session.instructions}`,
     stopWhen: stepCountIs(MAX_AGENT_STEPS),
     tools,
@@ -63,8 +56,6 @@ export async function runAgent(model: LanguageModel, request: ChatRequest, histo
     Message: request.userMsg,
     ...(history.length ? { History: history } : {}),
   });
-  // The document stays out of the conversation: the agent searches and reads the parts it needs with the document tools.
-  // So the instructions stay cacheable, and a large document does not fill the context on every turn.
   const result = await agent.generate({
     messages: [...history, { role: 'user', content: request.userMsg }],
   });

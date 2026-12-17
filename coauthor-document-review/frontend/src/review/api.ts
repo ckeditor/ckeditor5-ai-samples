@@ -11,7 +11,6 @@ export type Source = {
   quote: string;
 };
 
-/** One check of the checklist, as the panel lists it before its finding arrives. */
 export type PlannedCheck = {
   id: string;
   title: string;

@@ -109,20 +109,17 @@ class FakeSnapshotSessions implements SnapshotSessionOpener {
 
 test('POST /chat returns the working copy with the browser snapshot, and keeps HTML out of history', async t => {
   const model = new MockLanguageModelV4({
-    doGenerate: [
-      call('editDocument', { newHtml: editedHtml }),
-      reply('I renamed the heading to Report.'),
-      reply('The heading is Old.'),
-    ],
+    doGenerate: [call('editDocument', { newHtml: editedHtml }), reply('I renamed the heading to Report.'), reply('The heading is Old.')],
   });
   const sessions = new FakeSnapshotSessions();
   const chat = new ProposeChatService(sessions, new PolicyChatAgent(model));
   const url = await startApp(t, chat);
-  const post = (body: unknown) => fetch(`${url}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const post = (body: unknown) =>
+    fetch(`${url}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
   const response = await post(request);
   assert.equal(response.status, 200);
@@ -179,11 +176,12 @@ test('the decisions on the proposed changes are saved with the reply, for the pe
   });
   const url = await startApp(t, chat);
   const turn = await chat.sendMessage(request, alex);
-  const put = (path: string, body: unknown) => fetch(`${url}${path}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const put = (path: string, body: unknown) =>
+    fetch(`${url}${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   const reviewPath = `/conversations/${turn.conversationId}/turns/${turn.id}/review`;
 
   assert.equal((await put(`${reviewPath}?user=alex`, { states: ['accepted', 'rejected'] })).status, 204);
@@ -197,7 +195,9 @@ test('the decisions on the proposed changes are saved with the reply, for the pe
 test('the agents of two people work at the same time, each on the snapshot of that person', async () => {
   const sessions = new FakeSnapshotSessions();
   let release!: () => void;
-  const bothRunning = new Promise<void>(resolve => { release = resolve; });
+  const bothRunning = new Promise<void>(resolve => {
+    release = resolve;
+  });
   let running = 0;
   const chat = new ProposeChatService(sessions, {
     run: async () => {
@@ -210,26 +210,29 @@ test('the agents of two people work at the same time, each on the snapshot of th
 
   const replies = await Promise.all([chat.sendMessage(request, alex), chat.sendMessage(samRequest, sam)]);
 
-  assert.deepEqual(replies.map(r => r.assistantMsg), ['Done.', 'Done.']);
-  assert.deepEqual(sessions.actors.map(actor => actor?.id), ['assistant-alex', 'assistant-sam']);
-  assert.deepEqual(sessions.targets.map(target => target.snapshot.version), [5, 6]);
+  assert.deepEqual(
+    replies.map(r => r.assistantMsg),
+    ['Done.', 'Done.'],
+  );
+  assert.deepEqual(
+    sessions.actors.map(actor => actor?.id),
+    ['assistant-alex', 'assistant-sam'],
+  );
+  assert.deepEqual(
+    sessions.targets.map(target => target.snapshot.version),
+    [5, 6],
+  );
 });
 
 test('PolicyChatAgent gets its own tools, the Coauthor tools and the Coauthor guide, and no document content', async () => {
   const model = new MockLanguageModelV4({
-    doGenerate: [
-      call('lookupPolicyFacts', { topic: 'core-hours' }),
-      reply('APAC core hours are 09:00–14:00 SGT.'),
-    ],
+    doGenerate: [call('lookupPolicyFacts', { topic: 'core-hours' }), reply('APAC core hours are 09:00–14:00 SGT.')],
   });
   const html = `<h2 data-id="a">Remote work policy</h2><p data-id="b">${'x'.repeat(500)}</p>`;
   const sessions = new FakeSnapshotSessions();
   const chat = new ProposeChatService(sessions, new PolicyChatAgent(model));
 
-  const response = await chat.sendMessage(
-    { ...request, snapshot: { ...request.snapshot, content: { main: html } } },
-    alex,
-  );
+  const response = await chat.sendMessage({ ...request, snapshot: { ...request.snapshot, content: { main: html } } }, alex);
 
   assert.equal(response.assistantMsg, 'APAC core hours are 09:00–14:00 SGT.');
   const firstCall = model.doGenerateCalls[0];
@@ -250,7 +253,9 @@ test('a turn with no edits has no proposal, and a failed agent or read still clo
   assert.equal(sessions.closed, 1);
 
   const failingAgent = new ProposeChatService(sessions, {
-    run: async () => { throw new Error('Provider failure'); },
+    run: async () => {
+      throw new Error('Provider failure');
+    },
   });
   await assert.rejects(failingAgent.sendMessage(request, alex), /Provider failure/);
   assert.equal(sessions.closed, 2);
@@ -265,10 +270,7 @@ test('a turn with no edits has no proposal, and a failed agent or read still clo
 test('an empty answer cannot silently complete', async () => {
   const model = new MockLanguageModelV4({ doGenerate: [reply('')] });
   const agent = new PolicyChatAgent(model);
-  const session = await new FakeSnapshotSessions().open(
-    { snapshot: request.snapshot, collaborationData: request.collaborationData },
-    alex,
-  );
+  const session = await new FakeSnapshotSessions().open({ snapshot: request.snapshot, collaborationData: request.collaborationData }, alex);
 
   await assert.rejects(agent.run(request.userMsg, [], session), /without an answer/);
 });

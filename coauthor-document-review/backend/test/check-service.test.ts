@@ -39,7 +39,10 @@ test('ChecklistChecker scores severity from the thresholds of the checklist', ()
 test('CheckTools exposes runCheck and handles valid, empty, and invalid calls', async () => {
   const tools = new CheckTools(checker);
 
-  assert.deepEqual(tools.tools.map(definition => definition.name), ['runCheck']);
+  assert.deepEqual(
+    tools.tools.map(definition => definition.name),
+    ['runCheck'],
+  );
 
   const deviation = await tools.call('runCheck', {
     checkId: 'payment-terms',

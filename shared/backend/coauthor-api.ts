@@ -12,7 +12,6 @@ export {
   type CoauthorRequest,
 } from './coauthor-rest.js';
 
-/** The MCP connection of the agent: the tools that the example lets it use, and the instructions of Coauthor. */
 export type CoauthorMcp = {
   tools: ToolSet;
   instructions: string;
@@ -21,10 +20,6 @@ export type CoauthorMcp = {
 
 const INSTRUCTIONS_URI = 'editor://instructions';
 
-/**
- * Connects to the MCP server of Coauthor with `token`: a session token, or a backend token. The agent gets only the
- * tools in `toolNames`, so the example decides what the agent can do.
- */
 export async function connectCoauthorMcp(
   environment: CoauthorEnvironment,
   { token, clientName, toolNames }: { token: string; clientName: string; toolNames: readonly string[] },
@@ -44,8 +39,9 @@ export async function connectCoauthorMcp(
       tools: definitions.tools.filter(tool => toolNames.includes(tool.name)),
     });
 
-    const instructions = client.instructions ?? (await client.readResource({ uri: INSTRUCTIONS_URI }))
-      .contents.map(content => 'text' in content ? content.text : '').join('\n');
+    const instructions =
+      client.instructions ??
+      (await client.readResource({ uri: INSTRUCTIONS_URI })).contents.map(content => ('text' in content ? content.text : '')).join('\n');
 
     return { tools, instructions, close: () => client.close() };
   } catch (error) {

@@ -20,5 +20,4 @@ const chat = createChat({
   runAgent: (request, history, session) => runAgent(model, request, history, session),
 });
 
-// Serves the page in `frontend/` from the same port, so one command starts the example.
 await serveExample(createApp(chat, { licenseKey: env.LICENSE_KEY }), new URL('../..', import.meta.url));

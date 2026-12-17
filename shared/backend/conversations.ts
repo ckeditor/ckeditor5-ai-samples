@@ -3,7 +3,6 @@ import type { ModelMessage } from 'ai';
 import { HttpError } from './http.js';
 import { errorDetails, flowContext, logFlow } from './log.js';
 
-/** What every chat turn holds. Each example adds what happened with the agent's edits. */
 export type BaseTurn = {
   id: string;
   userMsg: string;
@@ -11,14 +10,10 @@ export type BaseTurn = {
   processingError?: string;
 };
 
-/** A short line about the agent's edits in a turn, such as "Edits applied to the document.". */
 export type DescribeOutcome<Turn extends BaseTurn> = (turn: Turn) => string;
 
 type Conversation<Turn> = { id: string; ownerId: string | undefined; title: string; turns: Turn[] };
 
-/**
- * In-memory conversation store. Pass `ownerId` to isolate conversations per user; omit it on single-user pages.
- */
 export class ConversationStore<Turn extends BaseTurn> {
   private readonly conversations = new Map<string, Conversation<Turn>>();
 
@@ -48,9 +43,8 @@ export class ConversationStore<Turn extends BaseTurn> {
 
   findTurn(id: string, turnId: string, ownerId?: string): Turn {
     const conversation = this.conversations.get(id);
-    const turn = conversation && conversation.ownerId === ownerId
-      ? conversation.turns.find(candidate => candidate.id === turnId)
-      : undefined;
+    const turn =
+      conversation && conversation.ownerId === ownerId ? conversation.turns.find(candidate => candidate.id === turnId) : undefined;
 
     if (!turn) {
       throw new HttpError(404, 'Reply not found');
@@ -100,10 +94,7 @@ export function logTurn<Turn extends BaseTurn>(
   });
 }
 
-export function toModelMessages<Turn extends BaseTurn>(
-  turns: readonly Turn[],
-  describeOutcome: DescribeOutcome<Turn>,
-): ModelMessage[] {
+export function toModelMessages<Turn extends BaseTurn>(turns: readonly Turn[], describeOutcome: DescribeOutcome<Turn>): ModelMessage[] {
   return turns.flatMap((turn): ModelMessage[] => [
     { role: 'user', content: turn.userMsg },
     {

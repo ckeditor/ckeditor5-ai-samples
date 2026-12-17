@@ -91,7 +91,7 @@ the changes that you applied or rejected show that way, and are not offered agai
 | [`backend/src/coauthor.ts`](backend/src/coauthor.ts)                          | The session on the snapshot, and the tools that the agent gets                       |
 | [`backend/src/agent.ts`](backend/src/agent.ts)                                | The agent loop, and `lookupPolicyFacts`, a stand-in for the systems your agent reads |
 
-The chat panel, the logs, the choice of the model, and the REST and MCP calls to Coauthor come from [`shared/`](../shared),
+The assistant panel, the look of the page, the logs, the choice of the model, and the REST and MCP calls to Coauthor come from [`shared/`](../shared),
 which all the samples use. The files above hold what this sample does with them.
 
 The agent gets the tools that read, check and edit the document. The backend keeps `apply` and `finish` to itself, because the browser

@@ -25,11 +25,7 @@ const USERS: readonly User[] = [
   { id: 'robin', name: 'Robin Diaz' },
 ];
 
-export function createServerApp(
-  chat: MultiEditorChat,
-  pageConfig: PageConfig,
-  signToken: (user: User) => Promise<string>,
-): Express {
+export function createServerApp(chat: MultiEditorChat, pageConfig: PageConfig, signToken: (user: User) => Promise<string>): Express {
   const app = createJsonApp();
 
   addRtcRoutes(app, { pageConfig, users: pageConfig.users, signEditorToken: signToken });
@@ -60,10 +56,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     editors: EDITORS,
   });
   const chat = new MultiEditorChat(coauthor, new MultiEditorAgent(model));
-  const app = createServerApp(
-    chat,
-    { licenseKey: env.LICENSE_KEY, webSocketUrl: env.WEBSOCKET_URL, users: USERS },
-    user => signEditorToken({ environmentId: env.ENVIRONMENT_ID, accessKey: env.ACCESS_KEY }, user),
+  const app = createServerApp(chat, { licenseKey: env.LICENSE_KEY, webSocketUrl: env.WEBSOCKET_URL, users: USERS }, user =>
+    signEditorToken({ environmentId: env.ENVIRONMENT_ID, accessKey: env.ACCESS_KEY }, user),
   );
 
   await serveExample(app, new URL('../..', import.meta.url));

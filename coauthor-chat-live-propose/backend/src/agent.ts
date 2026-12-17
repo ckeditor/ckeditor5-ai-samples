@@ -33,8 +33,9 @@ const POLICY_FACTS = {
 
 const BUSINESS_TOOLS = {
   lookupPolicyFacts: tool({
-    description: 'Look up the approved facts of the remote work policy in the HR system. '
-      + 'Use it for any fact that the document should state; never invent one.',
+    description:
+      'Look up the approved facts of the remote work policy in the HR system. ' +
+      'Use it for any fact that the document should state; never invent one.',
     inputSchema: z.object({ topic: z.enum(Object.keys(POLICY_FACTS) as [keyof typeof POLICY_FACTS]) }),
     execute: async ({ topic }) => POLICY_FACTS[topic],
   }),
@@ -46,9 +47,6 @@ export interface ChatAgent {
   run(userMsg: string, history: ModelMessage[], session: AgentSession): Promise<{ text: string }>;
 }
 
-/**
- * Runs one tool-calling agent turn with policy lookup tools and the Coauthor document tools.
- */
 export class PolicyChatAgent implements ChatAgent {
   private readonly model: LanguageModel;
 

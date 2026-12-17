@@ -7,15 +7,10 @@ export type Section = {
   readOnly: boolean;
 };
 
-export type BoundaryCheck =
-  | { ok: true; changedSectionIds: string[] }
-  | { ok: false; reason: string; touchedSectionIds: string[] };
+export type BoundaryCheck = { ok: true; changedSectionIds: string[] } | { ok: false; reason: string; touchedSectionIds: string[] };
 
 type SectionPart = { id: string | null; start: number; headingHtml: string; html: string };
 
-/**
- * Verifies that agent edits in a Coauthor working copy stay within a team's assigned top-level `h2` sections.
- */
 export class SectionBoundaryChecker {
   readonly all: readonly Section[];
 
@@ -32,9 +27,7 @@ export class SectionBoundaryChecker {
   }
 
   editableSectionIds(team: string): string[] {
-    return this.all
-      .filter(section => !section.readOnly && section.owner === team)
-      .map(section => section.id);
+    return this.all.filter(section => !section.readOnly && section.owner === team).map(section => section.id);
   }
 
   check(baselineHtml: string, workingCopyHtml: string, editableIds: Iterable<string>): BoundaryCheck {
@@ -46,8 +39,9 @@ export class SectionBoundaryChecker {
     const headingsAfter = after.map(part => part.id);
 
     if (headingsBefore.length !== headingsAfter.length || headingsBefore.some((id, index) => id !== headingsAfter[index])) {
-      const touched = [...new Set([...headingsBefore, ...headingsAfter])]
-        .filter((id): id is string => id !== null && headingsBefore.indexOf(id) !== headingsAfter.indexOf(id));
+      const touched = [...new Set([...headingsBefore, ...headingsAfter])].filter(
+        (id): id is string => id !== null && headingsBefore.indexOf(id) !== headingsAfter.indexOf(id),
+      );
 
       return { ok: false, reason: 'The agent added, removed or moved a section heading.', touchedSectionIds: touched };
     }

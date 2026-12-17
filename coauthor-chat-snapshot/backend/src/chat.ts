@@ -5,7 +5,6 @@ import { errorDetails, logFlow } from 'ckeditor5-ai-samples-shared/backend/log';
 import type { DocumentSession } from './coauthor.js';
 import type { ChatRequest, ChatResponse, ConversationTurn, ReviewStates } from './types.js';
 
-// Passed in, so the tests can replace the Coauthor session and the agent with fakes.
 export type ChatDependencies = {
   openDocumentSession: (request: ChatRequest) => Promise<DocumentSession>;
   runAgent: (request: ChatRequest, history: ModelMessage[], session: DocumentSession) => Promise<{ text: string }>;
@@ -17,16 +16,11 @@ const EDIT_OUTCOMES: Record<ConversationTurn['applyMode'], string> = {
   suggest: 'Edits added to the document as suggestions.',
 };
 
-// What happened with the agent's edits, for the model in the next turns and for the terminal.
-const describeOutcome = (turn: ConversationTurn) => turn.proposal ? EDIT_OUTCOMES[turn.applyMode] : 'No document edits.';
+const describeOutcome = (turn: ConversationTurn) => (turn.proposal ? EDIT_OUTCOMES[turn.applyMode] : 'No document edits.');
 
-/**
- * The chat: one Coauthor session and one agent run per message. Conversations are kept in memory.
- */
 export function createChat({ openDocumentSession, runAgent }: ChatDependencies) {
   const conversations = createConversationStore<ConversationTurn>();
 
-  // One turn: open a session on the snapshot, run the agent, read its edits, and close the session.
   async function runTurn(request: ChatRequest, history: ModelMessage[]): Promise<ConversationTurn> {
     let proposal: ConversationTurn['proposal'] = null;
     let processingError: string | undefined;
@@ -39,8 +33,6 @@ export function createChat({ openDocumentSession, runAgent }: ChatDependencies) 
       try {
         const modifiedHtml = await session.readEdits();
 
-        // The browser diffs the working copy against its own snapshot. The working copy keeps the `data-id`s of that
-        // snapshot, and the snapshot names the open editor, so the edits made since then are reconciled.
         if (modifiedHtml !== null) {
           proposal = { snapshot: request.snapshot, modifiedHtml };
         }
@@ -59,7 +51,6 @@ export function createChat({ openDocumentSession, runAgent }: ChatDependencies) 
         ...(processingError === undefined ? {} : { processingError }),
       };
     } finally {
-      // Closing throws away the edits in the working copy. They are in `proposal` now, and the browser applies them.
       await session.close();
     }
   }
@@ -79,7 +70,6 @@ export function createChat({ openDocumentSession, runAgent }: ChatDependencies) 
 
     getConversation: (id: string) => conversations.get(id),
 
-    // The person's decisions on the proposed changes of one reply, so the reply shows them when it is loaded again.
     saveReview(id: string, turnId: string, states: ReviewStates): void {
       conversations.findTurn(id, turnId).reviewStates = [...states];
     },

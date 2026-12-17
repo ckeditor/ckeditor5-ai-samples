@@ -17,13 +17,9 @@ import { initialData } from './initialdata.js';
 import 'ckeditor5-ai-samples-shared/frontend/workspace.css';
 import './styles.css';
 
-/*
- * The plugins of the context: one instance of each for the page, which the editors share. The cast is for TypeScript
- * only: the types of CKEditor declare what these plugins require as editor plugins.
- */
-const CONTEXT_PLUGINS = [
-  CloudServices, CloudServicesCommentsAdapter, CommentsRepository, PresenceList,
-] as unknown as NonNullable<ContextConfig['plugins']>;
+const CONTEXT_PLUGINS = [CloudServices, CloudServicesCommentsAdapter, CommentsRepository, PresenceList] as unknown as NonNullable<
+  ContextConfig['plugins']
+>;
 
 const TOOLBARS: Record<EditorId, EditorConfig> = {
   summary: {
@@ -31,8 +27,30 @@ const TOOLBARS: Record<EditorId, EditorConfig> = {
   },
   report: {
     toolbar: [
-      'undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'underline', 'strikethrough', '|', 'alignment', 'outdent', 'indent', '|',
-      'link', 'insertTable', 'blockQuote', 'horizontalLine', '|', 'bulletedList', 'numberedList', '|', 'comment', 'trackChanges',
+      'undo',
+      'redo',
+      '|',
+      'heading',
+      '|',
+      'bold',
+      'italic',
+      'underline',
+      'strikethrough',
+      '|',
+      'alignment',
+      'outdent',
+      'indent',
+      '|',
+      'link',
+      'insertTable',
+      'blockQuote',
+      'horizontalLine',
+      '|',
+      'bulletedList',
+      'numberedList',
+      '|',
+      'comment',
+      'trackChanges',
     ],
     image: {
       toolbar: ['imageStyle:inline', 'imageStyle:block', 'imageStyle:side', '|', 'toggleImageCaption', 'imageTextAlternative', 'linkImage'],
@@ -42,15 +60,26 @@ const TOOLBARS: Record<EditorId, EditorConfig> = {
     },
   },
   appendix: {
-    toolbar: ['undo', 'redo', '|', 'heading', '|', 'bold', 'italic', '|', 'insertTable', 'bulletedList', 'numberedList', '|', 'comment', 'trackChanges'],
+    toolbar: [
+      'undo',
+      'redo',
+      '|',
+      'heading',
+      '|',
+      'bold',
+      'italic',
+      '|',
+      'insertTable',
+      'bulletedList',
+      'numberedList',
+      '|',
+      'comment',
+      'trackChanges',
+    ],
     table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', 'toggleTableCaption'] },
   },
 };
 
-/**
- * Manages the multi-editor page: creates the context that the editors share, mounts each collaborative editor card,
- * syncs sidebar outline focus state, and connects the shared assistant panel.
- */
 export class MultiEditorPage {
   private readonly config: PageConfig;
   private readonly user: User;
@@ -85,8 +114,8 @@ export class MultiEditorPage {
       legend: 'AI changes',
       value: 'suggest',
       options: [
-        { value: 'suggest', label: 'Suggest', title: 'The agent\'s edits arrive as suggestions, which you accept or reject' },
-        { value: 'direct', label: 'Edit', title: 'The agent\'s edits change the document directly' },
+        { value: 'suggest', label: 'Suggest', title: "The agent's edits arrive as suggestions, which you accept or reject" },
+        { value: 'direct', label: 'Edit', title: "The agent's edits change the document directly" },
       ],
     });
 
@@ -98,10 +127,6 @@ export class MultiEditorPage {
     });
   }
 
-  /**
-   * The context holds what the editors share: the license key, one connection to Cloud Services, the comments
-   * and the list of the people on the page. Each editor adds what is its own in `mountEditor()`.
-   */
   private createContext(): Promise<Context> {
     return Context.create({
       plugins: CONTEXT_PLUGINS,
@@ -110,7 +135,6 @@ export class MultiEditorPage {
         tokenUrl: `/token?user=${this.user.id}`,
         webSocketUrl: this.config.webSocketUrl,
       },
-      // The channel of the page. It holds who is on the page, and no document.
       collaboration: { channelId: CONTEXT_CHANNEL_ID },
       presenceList: { container: document.querySelector<HTMLElement>('#presence-list')! },
       comments: commentsEditorConfig(),
@@ -127,14 +151,17 @@ export class MultiEditorPage {
       plugins: EDITOR_PLUGINS[info.id],
       ...EDITOR_CONFIGS[info.id],
       ...TOOLBARS[info.id],
-      // The editor takes the rest of `cloudServices` from the context.
       cloudServices: { bundleVersion: info.bundleVersion },
       collaboration: { channelId: info.documentId },
       initialData: initialData[info.id],
-    }).catch(error => this.onEditorError(new Error(
-      `"${info.title}": ${error instanceof Error ? error.message : String(error)}. Its editor bundle comes from npm run upload-bundle`,
-      { cause: error },
-    )));
+    }).catch(error =>
+      this.onEditorError(
+        new Error(
+          `"${info.title}": ${error instanceof Error ? error.message : String(error)}. Its editor bundle comes from npm run upload-bundle`,
+          { cause: error },
+        ),
+      ),
+    );
 
     editor.ui.focusTracker.on('change:isFocused', (_event, _name, isFocused) => {
       if (isFocused) {

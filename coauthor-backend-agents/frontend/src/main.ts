@@ -9,15 +9,9 @@ import { showPerson } from 'ckeditor5-ai-samples-shared/frontend/workspace';
 import { getJob, getPageConfig, listenToJob, runJob, type AgentProgress, type JobState, type Step } from './api.js';
 import { createPolicyEditor } from './policy-editor.js';
 
-// The HR workspace of the example. Two views and the policies:
-// - Automations: the run of the job, live, one row per policy and one column per agent.
-// - Inbox: what waits for the person after the run.
-// - A policy: the live document, with the agents' suggestions in the sidebar, where the person accepts or rejects them.
-
 type View = { name: 'automations' | 'inbox' } | { name: 'document'; id: string };
 
 const config = await getPageConfig();
-// The person on this page, from `?user=`. Maria Novak when the address names nobody.
 const user = currentPerson(config.users);
 const main = document.querySelector<HTMLElement>('#view')!;
 const crumbs = document.querySelector<HTMLElement>('#crumbs')!;
@@ -25,16 +19,17 @@ const presence = document.querySelector<HTMLElement>('#presence')!;
 let job: JobState = await getJob();
 let editor: ClassicEditor | null = null;
 let renderedView: string | null = null;
-// Counts the renders. A render that a newer one replaced while it waited for its editor destroys that editor.
 let renderId = 0;
-// The step lists that the person opened, by policy and agent, so they stay open when the view refreshes.
 const openSteps = new Set<string>();
 const BADGES: Record<JobState['status'], string> = {
-  idle: 'Scheduled', preparing: 'Running', running: 'Running', done: 'Done', failed: 'Failed',
+  idle: 'Scheduled',
+  preparing: 'Running',
+  running: 'Running',
+  done: 'Done',
+  failed: 'Failed',
 };
 const SVG = 'http://www.w3.org/2000/svg';
 
-// The person, at the bottom of the sidebar and at the top of the page.
 showPerson(
   { me: document.querySelector<HTMLElement>('#me')!, badge: document.querySelector<HTMLElement>('#whoami')! },
   user,
@@ -45,7 +40,6 @@ listenToJob(state => {
   job = state;
   renderChrome();
 
-  // The policy view keeps its editor: the suggestions reach it through real-time collaboration.
   if (currentView().name !== 'document') {
     renderView();
   }
@@ -73,7 +67,6 @@ function currentView(): View {
   return { name: 'automations' };
 }
 
-// What waits for review in a policy: the suggestions that Coauthor made of the agents' changes, as many as the sidebar shows.
 function pendingIn(documentId: string): number {
   return Object.values(job.documents[documentId] ?? {}).reduce((sum, progress) => sum + progress.suggestions, 0);
 }
@@ -82,17 +75,20 @@ function renderChrome(): void {
   const view = currentView();
 
   showCrumbs(view);
-  document.querySelectorAll<HTMLElement>('[data-view]').forEach(link => link.classList.toggle('is-active', link.dataset.view === view.name));
-  document.querySelector('#doc-nav')!.replaceChildren(...config.documents.map(item => {
-    const link = el('a', { href: `#doc/${item.id}` }, item.title);
+  document
+    .querySelectorAll<HTMLElement>('[data-view]')
+    .forEach(link => link.classList.toggle('is-active', link.dataset.view === view.name));
+  document.querySelector('#doc-nav')!.replaceChildren(
+    ...config.documents.map(item => {
+      const link = el('a', { href: `#doc/${item.id}` }, item.title);
 
-    link.classList.toggle('is-active', view.name === 'document' && view.id === item.id);
+      link.classList.toggle('is-active', view.name === 'document' && view.id === item.id);
 
-    return link;
-  }));
+      return link;
+    }),
+  );
 }
 
-// Where the person is, in the top bar.
 function showCrumbs(view: View): void {
   if (view.name === 'document') {
     const item = config.documents.find(candidate => candidate.id === view.id);
@@ -137,35 +133,63 @@ async function render(): Promise<void> {
   }
 }
 
-// Automations
-
 function automationsView(): HTMLElement {
-  const header = el('div', { class: 'page-head' },
-    el('div', {},
+  const header = el(
+    'div',
+    { class: 'page-head' },
+    el(
+      'div',
+      {},
       el('h1', {}, 'Regulation update'),
-      el('p', { class: 'muted' }, 'Runs when legal publishes a change notice. Agents update every affected policy on their own, and their changes wait as suggestions for review.'),
+      el(
+        'p',
+        { class: 'muted' },
+        'Runs when legal publishes a change notice. Agents update every affected policy on their own, and their changes wait as suggestions for review.',
+      ),
     ),
   );
 
-  const run = el('section', { class: 'job' },
-    el('div', { class: 'job__head' },
-      el('div', {},
-        el('div', { class: 'job__title' }, 'Remote Work Act 2026'),
-        el('div', { class: 'muted small' }, jobStatusText()),
-      ),
+  const run = el(
+    'section',
+    { class: 'job' },
+    el(
+      'div',
+      { class: 'job__head' },
+      el('div', {}, el('div', { class: 'job__title' }, 'Remote Work Act 2026'), el('div', { class: 'muted small' }, jobStatusText())),
       el('span', { class: `badge badge_${job.status}` }, BADGES[job.status]),
     ),
-    el('table', { class: 'job__table' },
+    el(
+      'table',
+      { class: 'job__table' },
       el('thead', {}, el('tr', {}, el('th', {}, 'Document'), ...config.agents.map(agent => el('th', {}, agentLabel(agent.name))))),
-      el('tbody', {}, ...config.documents.map(item => el('tr', {},
-        el('td', {}, el('a', { href: `#doc/${item.id}`, class: 'doc-link' }, item.title), el('div', { class: 'muted small' }, item.owner)),
-        ...config.agents.map(agent => el('td', {}, agentCell(item.id, agent.id))),
-      ))),
+      el(
+        'tbody',
+        {},
+        ...config.documents.map(item =>
+          el(
+            'tr',
+            {},
+            el(
+              'td',
+              {},
+              el('a', { href: `#doc/${item.id}`, class: 'doc-link' }, item.title),
+              el('div', { class: 'muted small' }, item.owner),
+            ),
+            ...config.agents.map(agent => el('td', {}, agentCell(item.id, agent.id))),
+          ),
+        ),
+      ),
     ),
   );
 
-  const actions = el('div', { class: 'job__foot' },
-    el('span', { class: 'muted small' }, 'Each agent works in its own session on the live document, in suggest mode. Nothing changes until a person accepts.'),
+  const actions = el(
+    'div',
+    { class: 'job__foot' },
+    el(
+      'span',
+      { class: 'muted small' },
+      'Each agent works in its own session on the live document, in suggest mode. Nothing changes until a person accepts.',
+    ),
   );
 
   if (!['preparing', 'running'].includes(job.status)) {
@@ -218,21 +242,22 @@ function agentCell(documentId: string, agentId: string): HTMLElement {
   }
 
   if (progress.status === 'error') {
-    return el('div', {},
+    return el(
+      'div',
+      {},
       el('span', { class: 'state state_failed' }, 'Failed'),
       el('div', { class: 'summary' }, progress.summary),
       stepsOf(documentId, agentId, progress),
     );
   }
 
-  const result = progress.suggestions ?
-    el('span', { class: 'state state_review' }, `${plural(progress.suggestions, 'suggestion')} to review`) :
-    el('span', { class: 'state state_ok' }, 'No changes needed');
+  const result = progress.suggestions
+    ? el('span', { class: 'state state_review' }, `${plural(progress.suggestions, 'suggestion')} to review`)
+    : el('span', { class: 'state state_ok' }, 'No changes needed');
 
   return el('div', {}, result, el('div', { class: 'summary' }, progress.summary), stepsOf(documentId, agentId, progress));
 }
 
-// What a working agent does now: it edits once it made a suggestion, it reads once it read the document.
 function workingText(progress: AgentProgress): string {
   if (progress.suggestions > 0) {
     return `Editing · ${plural(progress.suggestions, 'suggestion')}`;
@@ -245,8 +270,6 @@ function workingText(progress: AgentProgress): string {
   return 'Opening the document';
 }
 
-// What the agent did through Coauthor, step by step, with the timeline of the assistant panel of `shared/`. Folded by
-// default; the open ones stay open when the view refreshes.
 function stepsOf(documentId: string, agentId: string, progress: AgentProgress): HTMLElement | null {
   if (!progress.steps.length) {
     return null;
@@ -256,8 +279,9 @@ function stepsOf(documentId: string, agentId: string, progress: AgentProgress): 
   const time = progress.finishedAt ? ` · ${duration(progress.finishedAt - progress.startedAt)}` : '';
   const details = el('details', { class: 'coauthor-steps' });
 
-  // One header for the whole list: the agent worked through Coauthor. Then a timeline of what it did.
-  const summary = el('summary', {},
+  const summary = el(
+    'summary',
+    {},
     icon(['M4 2h5l3 3v9H4z', 'M9 2v3h3M6.5 8.5h3M6.5 11h3']),
     el('b', {}, 'Coauthor'),
     el('span', {}, `${plural(progress.steps.length, 'step')}${time}`),
@@ -278,40 +302,53 @@ function stepsOf(documentId: string, agentId: string, progress: AgentProgress): 
 }
 
 function stepItem(step: Step): HTMLElement {
-  return el('li', { class: `step step_${step.kind}`, title: step.call ?? '' },
+  return el(
+    'li',
+    { class: `step step_${step.kind}`, title: step.call ?? '' },
     el('span', { class: 'step__text' }, step.text),
     step.tag ? el('span', { class: `step__tag step__tag_${step.tag.replace(/\s+/g, '-')}` }, step.tag) : null,
   );
 }
 
-// Inbox
-
 function inboxView(): HTMLElement {
   const items = job.status === 'done' ? config.documents.filter(item => pendingIn(item.id)) : [];
 
   if (!items.length) {
-    return el('div', { class: 'page' }, el('div', { class: 'page-head' }, el('h1', {}, 'Inbox')), el('p', { class: 'muted' }, 'Nothing waits for you.'));
+    return el(
+      'div',
+      { class: 'page' },
+      el('div', { class: 'page-head' }, el('h1', {}, 'Inbox')),
+      el('p', { class: 'muted' }, 'Nothing waits for you.'),
+    );
   }
 
-  return el('div', { class: 'page' },
+  return el(
+    'div',
+    { class: 'page' },
     el('div', { class: 'page-head' }, el('h1', {}, 'Inbox')),
-    el('div', { class: 'inbox' }, ...items.map(item => {
-      const authors = config.agents.filter(agent => job.documents[item.id][agent.id]?.suggestions).map(agent => agent.name);
+    el(
+      'div',
+      { class: 'inbox' },
+      ...items.map(item => {
+        const authors = config.agents.filter(agent => job.documents[item.id][agent.id]?.suggestions).map(agent => agent.name);
 
-      return el('a', { class: 'inbox__item', href: `#doc/${item.id}` },
-        el('span', { class: 'inbox__dot' }),
-        el('div', { class: 'inbox__text' },
-          el('b', {}, item.title),
-          el('div', { class: 'muted' }, `${plural(pendingIn(item.id), 'suggestion')} from ${authors.join(' and ')} wait for your review`),
-        ),
-        el('span', { class: 'muted small' }, 'Regulation update'),
-        el('span', { class: 'btn' }, 'Review'),
-      );
-    })),
+        return el(
+          'a',
+          { class: 'inbox__item', href: `#doc/${item.id}` },
+          el('span', { class: 'inbox__dot' }),
+          el(
+            'div',
+            { class: 'inbox__text' },
+            el('b', {}, item.title),
+            el('div', { class: 'muted' }, `${plural(pendingIn(item.id), 'suggestion')} from ${authors.join(' and ')} wait for your review`),
+          ),
+          el('span', { class: 'muted small' }, 'Regulation update'),
+          el('span', { class: 'btn' }, 'Review'),
+        );
+      }),
+    ),
   );
 }
-
-// A policy
 
 async function renderDocument(id: string, render: number): Promise<void> {
   await destroyEditor();
@@ -325,8 +362,6 @@ async function renderDocument(id: string, render: number): Promise<void> {
     return;
   }
 
-  // Who has the policy open, in the top bar. A new element for each policy, so the editor of the policy before draws
-  // into nothing.
   const presenceElement = el('div', {});
   const editorElement = el('div', {});
   const sidebarElement = el('aside', { class: 'doc__sidebar' });
@@ -334,12 +369,10 @@ async function renderDocument(id: string, render: number): Promise<void> {
 
   presence.replaceChildren(presenceElement);
 
-  // The editor and the sidebar of its suggestions scroll together, so each suggestion stays next to its text.
   main.replaceChildren(el('div', { class: 'doc__body policy' }, pane, sidebarElement));
 
   const created = await createPolicyEditor({ editorElement, sidebarElement, presenceElement, pane }, config, id, user);
 
-  // A newer render replaced this one while the editor started, for example when the person left the policy.
   if (render !== renderId) {
     await created.destroy();
 
@@ -360,8 +393,6 @@ async function destroyEditor(): Promise<void> {
   await old.destroy().catch(() => {});
 }
 
-// Helpers
-
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attributes: Record<string, string> = {},
@@ -378,7 +409,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-// A line icon of 16 by 16, drawn with the paths in `paths`.
 function icon(paths: string[]): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
 

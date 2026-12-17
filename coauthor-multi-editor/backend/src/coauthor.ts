@@ -33,10 +33,6 @@ const OPEN_SESSION = 'openSession';
 const PERMISSIONS = ['sessions:open', 'sessions:read', 'sessions:tools', 'sessions:apply', 'sessions:close'];
 const SESSION_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
 
-/**
- * Intercepts `openSession` calls for one chat turn: enforces the user's edit mode,
- * deduplicates to one session per editor, and records opened session IDs.
- */
 export class SessionTracker {
   readonly sessions = new Map<EditorId, string>();
 
@@ -56,10 +52,12 @@ export class SessionTracker {
 
     if (!editor) {
       return Promise.resolve({
-        content: [{
-          type: 'text',
-          text: `There is no document '${documentId}'. The documents are: ${this.editors.map(candidate => `'${candidate.documentId}'`).join(', ')}.`,
-        }],
+        content: [
+          {
+            type: 'text',
+            text: `There is no document '${documentId}'. The documents are: ${this.editors.map(candidate => `'${candidate.documentId}'`).join(', ')}.`,
+          },
+        ],
         isError: true,
       });
     }
@@ -69,7 +67,10 @@ export class SessionTracker {
     if (!answer) {
       answer = this.openFor(editor, options);
       this.answers.set(editor.id, answer);
-      answer.then(result => result.isError && this.answers.delete(editor.id), () => this.answers.delete(editor.id));
+      answer.then(
+        result => result.isError && this.answers.delete(editor.id),
+        () => this.answers.delete(editor.id),
+      );
     }
 
     return answer;
@@ -94,10 +95,6 @@ export class SessionTracker {
   }
 }
 
-/**
- * Connects the agent to Coauthor across all page editors for one chat turn,
- * signing a multi-document backend token and finishing or closing opened sessions.
- */
 export class MultiEditorCoauthor {
   private readonly environment: CoauthorEnvironment;
   private readonly editors: readonly EditorInfo[];
@@ -119,7 +116,7 @@ export class MultiEditorCoauthor {
     const tracker = new SessionTracker(
       this.editors,
       mode,
-      async (input, options) => await openSession.execute!(input, options as never) as ToolResult,
+      async (input, options) => (await openSession.execute!(input, options as never)) as ToolResult,
     );
 
     return {
@@ -131,9 +128,7 @@ export class MultiEditorCoauthor {
         } as ToolSet[string],
       },
       instructions: mcp.instructions,
-      finish: () => Promise.all(
-        Array.from(tracker.sessions, ([editor, sessionId]) => this.finishSession(send, editor, sessionId)),
-      ),
+      finish: () => Promise.all(Array.from(tracker.sessions, ([editor, sessionId]) => this.finishSession(send, editor, sessionId))),
       close: async () => {
         await mcp.close();
         await Promise.all(Array.from(tracker.sessions.values(), sessionId => send<void>('POST', `/sessions/${sessionId}/close`)));

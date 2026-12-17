@@ -9,9 +9,6 @@ export type CheckServiceConnection = {
   close(): Promise<void>;
 };
 
-/**
- * Connects to the check service, an MCP server outside the backend, and exposes its `runCheck` tool to the agent.
- */
 export class CheckServiceClient {
   private readonly url: string;
 
@@ -53,10 +50,10 @@ export class CheckServiceClient {
     try {
       const parsed = JSON.parse(text) as CheckResult;
 
-      return typeof parsed.checkId === 'string'
-        && typeof parsed.verdict === 'string'
-        && typeof parsed.severity === 'string'
-        && Array.isArray(parsed.sources)
+      return typeof parsed.checkId === 'string' &&
+        typeof parsed.verdict === 'string' &&
+        typeof parsed.severity === 'string' &&
+        Array.isArray(parsed.sources)
         ? parsed
         : null;
     } catch {

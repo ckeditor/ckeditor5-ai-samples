@@ -18,7 +18,6 @@ const AI_SOURCE = 'documentReview';
 
 type Decision = 'open' | 'accepted' | 'rejected' | 'none';
 
-// The proposed change of a finding, shown and decided in the Proposed Changes view of the Editing Toolkit.
 type Proposal = { controller: ProposedChangesController; element: HTMLElement; destroy(): void };
 
 type Row = {
@@ -33,15 +32,6 @@ const VERDICT_LABELS = { aligned: 'OK', deviation: 'Change needed', missing: 'Mi
 const DECISION_LABELS: Record<Decision, string> = { open: 'To decide', accepted: 'Accepted', rejected: 'Rejected', none: 'No change' };
 const SEVERITY_STATES = { green: 'state_done', yellow: 'state_warning', red: 'state_failed' };
 
-/**
- * Renders the review sidebar and streams findings from the backend. The proposed change of each finding is a view of
- * the Editing Toolkit (`ProposedChanges`): it shows the diff, previews the change in the document, and inserts it as a
- * tracked suggestion or rejects it. The panel adds a comment with the rule and its sources to each accepted suggestion.
- *
- * The document stays editable during the review: the toolkit keeps each proposed change in step with the current
- * document, and marks one as outdated when someone removes its content. It shows whatever checklist the backend serves,
- * so it has no text about one kind of document.
- */
 export class ReviewPanel {
   private readonly container: HTMLElement;
   private readonly editor: Editor;
@@ -56,12 +46,9 @@ export class ReviewPanel {
   private failed = false;
   private message: { text: string; isError: boolean } | null = null;
   private connection: AbortController | null = null;
-  // The suggestions that already have their comment, or that were in the document before. A suggestion that the
-  // toolkit inserts for a finding is one that is not in this set yet.
   private knownSuggestions = new Set<string>();
   private statusElement: HTMLElement | null = null;
   private rowsElement: HTMLElement | null = null;
-  // The element of each row, with the state that it shows. A row is built again only when its state changes.
   private rowElements = new WeakMap<Row, { state: string; element: HTMLElement }>();
 
   constructor(container: HTMLElement, editor: Editor, checklist: { name: string; rules: Rule[] }) {
@@ -92,7 +79,12 @@ export class ReviewPanel {
     }
 
     this.destroyProposals();
-    this.knownSuggestions = new Set(this.editor.plugins.get(TrackChanges).getSuggestions().map(suggestion => suggestion.id));
+    this.knownSuggestions = new Set(
+      this.editor.plugins
+        .get(TrackChanges)
+        .getSuggestions()
+        .map(suggestion => suggestion.id),
+    );
     this.button.isEnabled = false;
     this.active = true;
     this.running = true;
@@ -154,11 +146,8 @@ export class ReviewPanel {
     row.proposal = proposal ?? undefined;
   }
 
-  // The Proposed Changes view of one finding. It offers "suggest" and "reject": a change of the review always goes into
-  // the document as a tracked suggestion.
   private propose(row: Row, finding: Finding): Proposal | null {
-    const changes = this.editor.plugins.get(DocumentCompare)
-      .computeChanges(this.snapshot!, finding.change!.html, { aiSource: AI_SOURCE });
+    const changes = this.editor.plugins.get(DocumentCompare).computeChanges(this.snapshot!, finding.change!.html, { aiSource: AI_SOURCE });
 
     if (!changes.length) {
       return null;
@@ -188,7 +177,6 @@ export class ReviewPanel {
     };
   }
 
-  // A finding is decided when none of its changes waits any more. It is accepted when the person suggested at least one.
   private onProposalUpdated(row: Row, collection: ProposedChangesCollection): void {
     const changes = collection.getChanges();
 
@@ -201,9 +189,10 @@ export class ReviewPanel {
     this.render();
   }
 
-  // Adds the rule and its sources to the suggestions that the toolkit has just inserted for the finding.
   private commentNewSuggestions(finding: Finding): void {
-    const suggestions = this.editor.plugins.get(TrackChanges).getSuggestions()
+    const suggestions = this.editor.plugins
+      .get(TrackChanges)
+      .getSuggestions()
       .filter(suggestion => suggestion.aiSource === AI_SOURCE && !this.knownSuggestions.has(suggestion.id));
     const thread = suggestions.find(suggestion => suggestion.head.commentThread)?.head.commentThread;
 
@@ -293,8 +282,10 @@ export class ReviewPanel {
     const notChecked = this.rows.filter(row => row.status === 'not-checked').length;
     const aligned = this.rows.filter(row => row.finding?.verdict === 'aligned').length;
 
-    return `Review finished: ${this.count('accepted')} accepted, ${this.count('rejected')} rejected, ${aligned} OK`
-      + (notChecked ? `, ${notChecked} not checked.` : '.');
+    return (
+      `Review finished: ${this.count('accepted')} accepted, ${this.count('rejected')} rejected, ${aligned} OK` +
+      (notChecked ? `, ${notChecked} not checked.` : '.')
+    );
   }
 
   private renderState(open: number): HTMLElement | null {
@@ -308,7 +299,6 @@ export class ReviewPanel {
       return h('div', { class: 'state' }, `${open} ${open === 1 ? 'finding' : 'findings'} to decide.`);
     }
 
-    // A review that failed has no summary: the message under the status says why it stopped.
     if (this.failed) {
       return null;
     }
@@ -317,22 +307,32 @@ export class ReviewPanel {
       return h('div', { class: 'state state_done' }, this.summary());
     }
 
-    return h('p', { class: 'review-note' }, `"Review document" runs the checks of "${this.checklist.name}" and proposes a `
-      + 'change where a section fails one. Nothing changes in the document until you accept.');
+    return h(
+      'p',
+      { class: 'review-note' },
+      `"Review document" runs the checks of "${this.checklist.name}" and proposes a ` +
+        'change where a section fails one. Nothing changes in the document until you accept.',
+    );
   }
 
   private render(): void {
     const open = this.count('open');
     const status = this.renderState(open);
 
-    const statusElement = h('div', { class: 'review-status' },
+    const statusElement = h(
+      'div',
+      { class: 'review-status' },
       status,
       this.message ? h('div', { class: this.message.isError ? 'msg msg_error' : 'msg msg_notice' }, this.message.text) : null,
-      this.active ? h('div', { class: 'review-actions' },
-        open ? h('button', { class: 'btn', type: 'button', onclick: () => this.acceptAll() }, 'Accept all remaining') : null,
-        open ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.rejectAll() }, 'Reject all remaining') : null,
-        this.running ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.cancel() }, 'Cancel review') : null,
-      ) : null,
+      this.active
+        ? h(
+            'div',
+            { class: 'review-actions' },
+            open ? h('button', { class: 'btn', type: 'button', onclick: () => this.acceptAll() }, 'Accept all remaining') : null,
+            open ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.rejectAll() }, 'Reject all remaining') : null,
+            this.running ? h('button', { class: 'btn btn_quiet', type: 'button', onclick: () => this.cancel() }, 'Cancel review') : null,
+          )
+        : null,
     );
 
     if (this.statusElement && this.rowsElement) {
@@ -340,9 +340,13 @@ export class ReviewPanel {
     } else {
       this.rowsElement = h('div', { class: 'review-rows' });
       this.container.replaceChildren(
-        h('div', { class: 'review-header' },
+        h(
+          'div',
+          { class: 'review-header' },
           h('span', { class: 'avatar avatar_agent' }, 'AI'),
-          h('div', { class: 'review-header__name' },
+          h(
+            'div',
+            { class: 'review-header__name' },
             h('h2', {}, 'Review'),
             h('div', { class: 'review-header__scope' }, 'Proposes changes · you accept or reject each one'),
           ),
@@ -360,8 +364,6 @@ export class ReviewPanel {
       return;
     }
 
-    // Only the rows that changed are built again and put in place. The others, with the Proposed Changes view of their
-    // finding, stay in the page as they are, so they do not flicker while the review runs, and the list keeps its scroll.
     this.rows.forEach((row, index) => {
       const element = this.rowElement(row);
 
@@ -397,33 +399,56 @@ export class ReviewPanel {
       const label = { pending: 'Pending', checking: 'Checking…', 'not-checked': 'Not checked', found: '' }[row.status];
       const checking = row.status === 'checking';
 
-      return h('div', { class: checking ? 'review-row' : 'review-row review-row--idle' },
-        h('div', { class: 'review-row__head' },
+      return h(
+        'div',
+        { class: checking ? 'review-row' : 'review-row review-row--idle' },
+        h(
+          'div',
+          { class: 'review-row__head' },
           h('span', { class: 'review-row__title' }, check.title),
           h('span', { class: checking ? 'state state_working' : 'state' }, label),
         ),
       );
     }
 
-    const head = h('div', { class: 'review-row__head review-row__head--link' },
+    const head = h(
+      'div',
+      { class: 'review-row__head review-row__head--link' },
       h('span', { class: 'review-row__title' }, check.title),
-      h('span', { class: 'review-row__status' },
+      h(
+        'span',
+        { class: 'review-row__status' },
         h('span', { class: `state ${SEVERITY_STATES[finding.severity]}` }, VERDICT_LABELS[finding.verdict]),
-        finding.verdict === 'aligned' ? null : h('span', {
-          class: row.decision === 'none' ? 'review-chip' : `review-chip review-chip--${row.decision}`,
-        }, DECISION_LABELS[row.decision!]),
+        finding.verdict === 'aligned'
+          ? null
+          : h(
+              'span',
+              {
+                class: row.decision === 'none' ? 'review-chip' : `review-chip review-chip--${row.decision}`,
+              },
+              DECISION_LABELS[row.decision!],
+            ),
       ),
     );
     const hasBody = row.decision === 'open' || (row.decision === 'none' && finding.verdict !== 'aligned');
-    const body = hasBody ? h('div', { class: 'review-row__body' },
-      h('p', {}, finding.rationale),
-      row.proposal?.element ?? null,
-      h('p', { class: 'review-links' }, 'Source: ', ...sourcesOf(finding, this.checklist.name).flatMap((source, index) => [
-        index ? ', ' : null,
-        h('a', { href: source.url, target: '_blank', rel: 'noopener' }, source.title),
-      ])),
-      row.decision === 'open' ? null : h('p', { class: 'review-note' }, 'The review proposed no change for this finding.'),
-    ) : null;
+    const body = hasBody
+      ? h(
+          'div',
+          { class: 'review-row__body' },
+          h('p', {}, finding.rationale),
+          row.proposal?.element ?? null,
+          h(
+            'p',
+            { class: 'review-links' },
+            'Source: ',
+            ...sourcesOf(finding, this.checklist.name).flatMap((source, index) => [
+              index ? ', ' : null,
+              h('a', { href: source.url, target: '_blank', rel: 'noopener' }, source.title),
+            ]),
+          ),
+          row.decision === 'open' ? null : h('p', { class: 'review-note' }, 'The review proposed no change for this finding.'),
+        )
+      : null;
 
     head.addEventListener('click', () => this.focus.focus([check.heading ?? check.title, check.anchor]));
 
@@ -432,9 +457,7 @@ export class ReviewPanel {
 }
 
 function renderRule(rule: Rule): HTMLElement {
-  return h('div', { class: 'review-row' },
-    h('div', { class: 'review-row__head' }, h('span', { class: 'review-row__title' }, rule.title)),
-  );
+  return h('div', { class: 'review-row' }, h('div', { class: 'review-row__head' }, h('span', { class: 'review-row__title' }, rule.title)));
 }
 
 function sourcesOf(finding: Finding, checklistName: string): Array<{ title: string; url: string }> {
@@ -453,8 +476,9 @@ function rejectRemaining({ controller }: Proposal): void {
 }
 
 function commentOf(finding: Finding, checklistName: string): string {
-  const links = sourcesOf(finding, checklistName)
-    .map(source => `<a href="${escapeHtml(new URL(source.url, location.href).href)}">${escapeHtml(source.title)}</a>`);
+  const links = sourcesOf(finding, checklistName).map(
+    source => `<a href="${escapeHtml(new URL(source.url, location.href).href)}">${escapeHtml(source.title)}</a>`,
+  );
 
   return `<p>${escapeHtml(finding.rationale)}</p><p>Source: ${links.join(', ')}</p>`;
 }

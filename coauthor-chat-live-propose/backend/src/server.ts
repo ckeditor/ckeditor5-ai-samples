@@ -29,11 +29,7 @@ export type PageConfig = {
   users: User[];
 };
 
-export function createServerApp(
-  chat: ProposeChatService,
-  pageConfig: PageConfig,
-  signToken: (user: User) => Promise<string>,
-): Express {
+export function createServerApp(chat: ProposeChatService, pageConfig: PageConfig, signToken: (user: User) => Promise<string>): Express {
   const app = createJsonApp();
 
   addRtcRoutes(app, { pageConfig, users: pageConfig.users, signEditorToken: signToken });

@@ -1,13 +1,5 @@
-/** The person on the page. `tone` names the colour of the person, such as the team: see `.tone_*` in `workspace.css`. */
 export type WorkspacePerson = { name: string; role: string; tone?: string };
 
-/**
- * Shows the person who is signed in, in the two places of the workspace page:
- *
- * - `me`: at the bottom of the sidebar, with the role.
- * - `badge`: at the top of the page, with `detail`, a short line such as what the person can change. So two windows
- *   side by side say who is who.
- */
 export function showPerson(
   { me, badge }: { me: HTMLElement; badge: HTMLElement },
   { name, role, tone }: WorkspacePerson,
@@ -29,7 +21,10 @@ export function showPerson(
   badge.querySelector('.whoami__text span')!.textContent = detail;
 }
 
-/** "FC" for "Finn Carter": the text of an avatar. */
 export function initials(name: string): string {
-  return name.split(' ').map(part => part[0]).join('').slice(0, 2);
+  return name
+    .split(' ')
+    .map(part => part[0])
+    .join('')
+    .slice(0, 2);
 }

@@ -1,10 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { ModelMessage } from 'ai';
-import type {
-  CoauthorActor,
-  SnapshotDocumentSession,
-  SnapshotSessionTarget,
-} from 'ckeditor5-ai-samples-shared/backend/coauthor-snapshot';
+import type { CoauthorActor, SnapshotDocumentSession, SnapshotSessionTarget } from 'ckeditor5-ai-samples-shared/backend/coauthor-snapshot';
 import { ConversationStore, toModelMessages } from 'ckeditor5-ai-samples-shared/backend/conversations';
 import type { ChatAgent } from './agent.js';
 import type { ChatRequest, ChatResponse, ConversationTurn, ReviewStates, User } from './types.js';
@@ -15,11 +11,8 @@ export interface SnapshotSessionOpener {
   open(target: SnapshotSessionTarget, actor?: CoauthorActor): Promise<ProposeDocumentSession>;
 }
 
-const describeOutcome = (turn: ConversationTurn) => turn.proposal ? 'Edits proposed to the person.' : 'No document edits.';
+const describeOutcome = (turn: ConversationTurn) => (turn.proposal ? 'Edits proposed to the person.' : 'No document edits.');
 
-/**
- * Coordinates snapshot-based chat turns, returning proposed HTML edits for browser review without applying on the server.
- */
 export class ProposeChatService {
   private readonly sessions: SnapshotSessionOpener;
   private readonly agent: ChatAgent;

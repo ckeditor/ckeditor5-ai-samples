@@ -17,11 +17,12 @@ import type { ReviewEvent, ReviewRequest } from '../src/types.js';
 
 const checklist = JSON.parse(readFileSync(new URL('../../checklist/checklist.json', import.meta.url), 'utf8')) as Checklist;
 const paymentText = 'The Customer shall pay each undisputed invoice within ninety (90) days of receipt.';
-const snapshotHtml = '<h2 data-id="t">Agreement</h2>'
-  + '<h3 data-id="scope">Scope of services</h3><p data-id="s1">The Supplier provides hosting services.</p>'
-  + `<h3 data-id="pay">Fees and payment</h3><p data-id="p1">${paymentText}</p>`
-  + '<h3 data-id="dp">Data protection</h3><p data-id="d1">Only on the documented instructions of the Customer.</p>'
-  + '<h3 data-id="law">Governing law</h3><p data-id="g1">The laws of England and Wales.</p>';
+const snapshotHtml =
+  '<h2 data-id="t">Agreement</h2>' +
+  '<h3 data-id="scope">Scope of services</h3><p data-id="s1">The Supplier provides hosting services.</p>' +
+  `<h3 data-id="pay">Fees and payment</h3><p data-id="p1">${paymentText}</p>` +
+  '<h3 data-id="dp">Data protection</h3><p data-id="d1">Only on the documented instructions of the Customer.</p>' +
+  '<h3 data-id="law">Governing law</h3><p data-id="g1">The laws of England and Wales.</p>';
 const request: ReviewRequest = {
   snapshot: { channelId: 'd', sessionId: 's', version: 5, content: { main: snapshotHtml }, selection: {}, editorConfig: {} },
   collaborationData: { commentThreads: [], suggestions: [] },
@@ -31,7 +32,9 @@ const usage = {
   outputTokens: { total: 5, text: 5, reasoning: undefined },
 };
 const call = (toolName: string, input: object) => ({
-  content: [{ type: 'tool-call' as const, toolCallId: `${toolName}-${JSON.stringify(input).length}`, toolName, input: JSON.stringify(input) }],
+  content: [
+    { type: 'tool-call' as const, toolCallId: `${toolName}-${JSON.stringify(input).length}`, toolName, input: JSON.stringify(input) },
+  ],
   finishReason: { unified: 'tool-calls' as const, raw: undefined },
   usage,
   warnings: [],
@@ -77,7 +80,9 @@ function createFakeSessions() {
     },
     readWorkingCopy: async () => ({ html: state.workingCopy, workingCopyVersion: state.version }),
     readEdits: async () => (state.version > 0 ? state.workingCopy : null),
-    close: async () => { state.closed++; },
+    close: async () => {
+      state.closed++;
+    },
   };
 
   return { state, sessions: { open: async () => session } };
@@ -125,7 +130,10 @@ async function setUp(t: test.TestContext, steps: Step[]) {
 
     assert.equal(response.headers.get('content-type'), 'text/event-stream');
 
-    return (await response.text()).split('\n\n').filter(Boolean).map(event => JSON.parse(event.slice(6)));
+    return (await response.text())
+      .split('\n\n')
+      .filter(Boolean)
+      .map(event => JSON.parse(event.slice(6)));
   };
 
   return { fake, model, post, reviewer, url };
@@ -149,10 +157,12 @@ test('a review streams one finding per reported check, skips edits outside the c
   ]);
 
   const events = await post();
-  const findings = events.flatMap(event => event.type === 'finding' ? [event.finding] : []);
+  const findings = events.flatMap(event => (event.type === 'finding' ? [event.finding] : []));
 
-  assert.deepEqual(events.map(event => event.type),
-    ['started', 'checking', 'finding', 'checking', 'finding', 'checking', 'finding', 'done']);
+  assert.deepEqual(
+    events.map(event => event.type),
+    ['started', 'checking', 'finding', 'checking', 'finding', 'checking', 'finding', 'done'],
+  );
   assert.deepEqual(events[0].type === 'started' && events[0].checks.filter(check => check.heading === null), [
     { id: 'liability-cap', title: 'Limitation of liability', heading: null, anchor: null },
     { id: 'confidentiality', title: 'Confidentiality', heading: null, anchor: null },
@@ -162,20 +172,23 @@ test('a review streams one finding per reported check, skips edits outside the c
 
   const [payment, law, missing] = findings;
 
-  assert.deepEqual({ ...payment, sources: payment.sources.map(source => source.url) }, {
-    checkId: 'payment-terms',
-    title: 'Payment terms',
-    verdict: 'deviation',
-    severity: 'red',
-    rule: checklist.checks[0].rule,
-    rationale: 'The clause gives 90 days. I changed it to 30.',
-    sources: ['https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32011L0007'],
-    change: {
-      html: snapshotHtml.replace('ninety (90) days', 'thirty (30) days'),
-      before: paymentText,
-      after: paymentText.replace('ninety (90) days', 'thirty (30) days'),
+  assert.deepEqual(
+    { ...payment, sources: payment.sources.map(source => source.url) },
+    {
+      checkId: 'payment-terms',
+      title: 'Payment terms',
+      verdict: 'deviation',
+      severity: 'red',
+      rule: checklist.checks[0].rule,
+      rationale: 'The clause gives 90 days. I changed it to 30.',
+      sources: ['https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32011L0007'],
+      change: {
+        html: snapshotHtml.replace('ninety (90) days', 'thirty (30) days'),
+        before: paymentText,
+        after: paymentText.replace('ninety (90) days', 'thirty (30) days'),
+      },
     },
-  });
+  );
   assert.ok(!payment.change?.html.includes('managed hosting services'), 'edits outside the checklist are skipped');
   assert.deepEqual([law.verdict, law.severity, law.change], ['aligned', 'green', null]);
   assert.equal(missing.verdict, 'missing');
@@ -206,7 +219,10 @@ test('a run that fails keeps reported findings, closes the session, and validate
   const events = await post();
   const done = events.at(-1);
 
-  assert.deepEqual(events.map(event => event.type), ['started', 'checking', 'finding', 'done']);
+  assert.deepEqual(
+    events.map(event => event.type),
+    ['started', 'checking', 'finding', 'done'],
+  );
   assert.ok(done?.type === 'done' && done.error?.includes('Provider failure'));
   assert.equal(done.notChecked.length, checklist.checks.length - 1);
   assert.equal(fake.state.closed, 1);
@@ -216,7 +232,7 @@ test('a run that fails keeps reported findings, closes the session, and validate
   const invalid = await fetch(`${url}/reviews`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 
   assert.equal(config.status, 200);
-  assert.equal((await config.json() as { licenseKey: string }).licenseKey, 'test-license-key');
+  assert.equal(((await config.json()) as { licenseKey: string }).licenseKey, 'test-license-key');
   assert.equal(rulesPage.status, 200);
   assert.match(await rulesPage.text(), /Supplier agreements playbook/);
   assert.equal(invalid.status, 400);
@@ -225,10 +241,11 @@ test('a run that fails keeps reported findings, closes the session, and validate
 test('cancelling a review aborts the agent and closes the session without an error', async t => {
   const controller = new AbortController();
   const { fake, reviewer } = await setUp(t, [
-    signal => new Promise((_resolve, reject) => {
-      signal?.addEventListener('abort', () => reject(new Error('Aborted')), { once: true });
-      controller.abort();
-    }),
+    signal =>
+      new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(new Error('Aborted')), { once: true });
+        controller.abort();
+      }),
   ]);
   const events: ReviewEvent[] = [];
 

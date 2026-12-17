@@ -141,20 +141,20 @@ edits, but no tool calls and no session, so the agent opens new sessions every t
 
 ## The files
 
-| File                                                                  | What it holds                                                                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| File                                                                  | What it holds                                                                                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | [`editor/editors.ts`](editor/editors.ts)                              | The three editors (title, description, document ID, bundle version, content configuration), and the channel of the context |
-| [`editor/plugins.ts`](editor/plugins.ts)                              | The plugins of each editor, shared by the browser editor and its bundle                                 |
-| [`editor/bundle.ts`](editor/bundle.ts)                                | The editor bundle that `npm run upload-bundle` builds and uploads, once per editor                      |
-| [`frontend/src/main.ts`](frontend/src/main.ts)                        | `MultiEditorPage`: creates the context, mounts the three editors in it, and starts the assistant        |
-| [`frontend/src/chat.ts`](frontend/src/chat.ts)                        | `MultiEditorAssistant`: sends the message, mode and focused editor, manages history and renders replies |
-| [`frontend/src/api.ts`](frontend/src/api.ts)                          | Types and HTTP helpers (`getPageConfig`, `sendMessage`) for the browser                                 |
-| [`backend/src/server.ts`](backend/src/server.ts)                      | Starts the example and wires HTTP routes (`/config`, `/token`, `/conversations`, `/chat`)               |
-| [`backend/src/chat.ts`](backend/src/chat.ts)                          | `MultiEditorChat`: coordinates one turn per message and per-user conversation history                   |
-| [`backend/src/coauthor.ts`](backend/src/coauthor.ts)                  | `MultiEditorCoauthor` and `SessionTracker`: backend token, tool filtering, session tracking and apply   |
-| [`backend/src/agent.ts`](backend/src/agent.ts)                        | `MultiEditorAgent`: the `ToolLoopAgent` loop and instructions listing the editors                       |
-| [`backend/src/types.ts`](backend/src/types.ts)                        | Request schema and response types                                                                       |
-| [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts) | Signs the browser editor token for real-time collaboration                                              |
+| [`editor/plugins.ts`](editor/plugins.ts)                              | The plugins of each editor, shared by the browser editor and its bundle                                                    |
+| [`editor/bundle.ts`](editor/bundle.ts)                                | The editor bundle that `npm run upload-bundle` builds and uploads, once per editor                                         |
+| [`frontend/src/main.ts`](frontend/src/main.ts)                        | `MultiEditorPage`: creates the context, mounts the three editors in it, and starts the assistant                           |
+| [`frontend/src/chat.ts`](frontend/src/chat.ts)                        | `MultiEditorAssistant`: sends the message, mode and focused editor, manages history and renders replies                    |
+| [`frontend/src/api.ts`](frontend/src/api.ts)                          | Types and HTTP helpers (`getPageConfig`, `sendMessage`) for the browser                                                    |
+| [`backend/src/server.ts`](backend/src/server.ts)                      | Starts the example and wires HTTP routes (`/config`, `/token`, `/conversations`, `/chat`)                                  |
+| [`backend/src/chat.ts`](backend/src/chat.ts)                          | `MultiEditorChat`: coordinates one turn per message and per-user conversation history                                      |
+| [`backend/src/coauthor.ts`](backend/src/coauthor.ts)                  | `MultiEditorCoauthor` and `SessionTracker`: backend token, tool filtering, session tracking and apply                      |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                        | `MultiEditorAgent`: the `ToolLoopAgent` loop and instructions listing the editors                                          |
+| [`backend/src/types.ts`](backend/src/types.ts)                        | Request schema and response types                                                                                          |
+| [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts) | Signs the browser editor token for real-time collaboration                                                                 |
 
 The look of the page, the assistant panel, conversation storage, route helpers, model selection, and the REST and MCP calls to
 Coauthor live in [`shared/`](../shared).

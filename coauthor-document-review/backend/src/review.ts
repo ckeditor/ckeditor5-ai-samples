@@ -17,12 +17,6 @@ export type DocumentReviewerConfig = {
   agent: ReviewAgent;
 };
 
-/**
- * Runs one review of a document: it opens a Coauthor session on the snapshot, gives the agent the document tools, the
- * check service, and `reportFinding`, and turns each reported finding into an event with its own isolated change.
- *
- * Nothing here knows what the checklist is about. The checks, the check service, and the agent are passed in.
- */
 export class DocumentReviewer {
   private readonly checklist: Checklist;
   private readonly sessions: Pick<CoauthorSnapshotSessions, 'open'>;
@@ -75,11 +69,7 @@ export class DocumentReviewer {
           .filter(check => reported.has(check.id))
           .map(check => this.splitter.find(snapshot.sections, check.headings)?.id ?? null),
       );
-      const skipped = this.splitter.changedSections(
-        baseline,
-        this.splitter.split((await session.readWorkingCopy()).html),
-        proposed,
-      );
+      const skipped = this.splitter.changedSections(baseline, this.splitter.split((await session.readWorkingCopy()).html), proposed);
 
       if (skipped.length) {
         console.warn(`[review] Skipped edits outside reported checks: ${skipped.join(', ')}`);
@@ -132,8 +122,8 @@ export class DocumentReviewer {
       } as ToolSet[string],
       reportFinding: tool({
         description:
-          'Report the finding for one check of the checklist to the review panel. Call it once for each check, '
-          + `after ${CHECK_TOOL} and after your edits to the section of that check.`,
+          'Report the finding for one check of the checklist to the review panel. Call it once for each check, ' +
+          `after ${CHECK_TOOL} and after your edits to the section of that check.`,
         inputSchema: z.object({
           checkId: z.string().describe('The ID of the check in the checklist.'),
           rationale: z.string().min(1).describe('One or two plain sentences: what the section says and what the rule requires.'),

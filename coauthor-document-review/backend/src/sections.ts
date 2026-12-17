@@ -18,10 +18,6 @@ export type SectionChange = {
   after: string;
 };
 
-/**
- * Splits document HTML into sections, one for each `h3` heading with the blocks below it, and isolates the edits of
- * one section against a snapshot baseline. A section is the unit of the review: one check covers one section.
- */
 export class SectionSplitter {
   private readonly splitter = new HtmlSectionSplitter('h3');
 
@@ -34,7 +30,11 @@ export class SectionSplitter {
         id: section.heading!.attr('data-id'),
         heading: section.heading!.text,
         blocks: section.blocks.map(block => block.html),
-        text: section.blocks.slice(1).map(block => block.text).filter(Boolean).join('\n'),
+        text: section.blocks
+          .slice(1)
+          .map(block => block.text)
+          .filter(Boolean)
+          .join('\n'),
       })),
     };
   }
@@ -57,7 +57,10 @@ export class SectionSplitter {
     }
 
     return {
-      html: join(snapshot.preamble, snapshot.sections.map(section => section.id === sectionId ? after : section)),
+      html: join(
+        snapshot.preamble,
+        snapshot.sections.map(section => (section.id === sectionId ? after : section)),
+      ),
       before: before.text,
       after: after.text,
     };

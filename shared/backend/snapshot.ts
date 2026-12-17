@@ -37,13 +37,15 @@ export function toSnapshotTarget(
       resolved_by: thread.resolvedBy ?? null,
       unlinked_at: thread.unlinkedAt ?? null,
     })),
-    comments: commentThreads.flatMap(thread => thread.comments.map(comment => ({
-      id: comment.commentId,
-      thread_id: thread.threadId,
-      content: comment.content,
-      user: { id: comment.authorId },
-      created_at: comment.createdAt,
-    }))),
+    comments: commentThreads.flatMap(thread =>
+      thread.comments.map(comment => ({
+        id: comment.commentId,
+        thread_id: thread.threadId,
+        content: comment.content,
+        user: { id: comment.authorId },
+        created_at: comment.createdAt,
+      })),
+    ),
     suggestions: suggestions.map(suggestion => ({
       id: suggestion.id,
       type: suggestion.type,

@@ -21,7 +21,6 @@ const request: ChatRequest = {
     content: { main: '<h1 data-id="browser-id">Old</h1>' },
     selection: {},
     editorConfig: { heading: { options: [{ view: 'h1', title: 'Heading 1' }] } },
-    // Fields the backend does not know about must survive the round trip.
     futureField: { kept: true },
   },
   collaborationData: { commentThreads: [], suggestions: [] },
@@ -33,11 +32,15 @@ const usage = {
 };
 const call = (toolName: string, input: object) => ({
   content: [{ type: 'tool-call' as const, toolCallId: toolName, toolName, input: JSON.stringify(input) }],
-  finishReason: { unified: 'tool-calls' as const, raw: undefined }, usage, warnings: [],
+  finishReason: { unified: 'tool-calls' as const, raw: undefined },
+  usage,
+  warnings: [],
 });
 const reply = (text: string) => ({
   content: [{ type: 'text' as const, text }],
-  finishReason: { unified: 'stop' as const, raw: undefined }, usage, warnings: [],
+  finishReason: { unified: 'stop' as const, raw: undefined },
+  usage,
+  warnings: [],
 });
 async function listen(server: Server) {
   server.listen(0, '127.0.0.1');
@@ -47,7 +50,6 @@ async function listen(server: Server) {
   return `http://127.0.0.1:${address.port}`;
 }
 
-// Stands in for a Coauthor session: one write tool that changes the working copy, and the record of what happened.
 function createFakeSession() {
   const state = { workingCopy: null as string | null, opened: 0, closed: 0, requests: [] as ChatRequest[] };
   const session: DocumentSession = {
@@ -63,7 +65,9 @@ function createFakeSession() {
       }),
     },
     readEdits: async () => state.workingCopy,
-    close: async () => { state.closed++; },
+    close: async () => {
+      state.closed++;
+    },
   };
   const open = async (chatRequest: ChatRequest) => {
     state.opened++;
@@ -75,26 +79,27 @@ function createFakeSession() {
   return { state, open };
 }
 
-// Runs the real AI SDK loop and HTTP server; only the model and the Coauthor session are fakes.
 test('POST returns the working copy with the browser snapshot, and keeps HTML out of history', async t => {
-  const model = new MockLanguageModelV4({ doGenerate: [
-    call('editDocument', { newHtml: editedHtml }),
-    reply('I renamed the heading to Report.'),
-    reply('The heading is Report.'),
-  ] });
+  const model = new MockLanguageModelV4({
+    doGenerate: [call('editDocument', { newHtml: editedHtml }), reply('I renamed the heading to Report.'), reply('The heading is Report.')],
+  });
   const fake = createFakeSession();
-  const app = createApp(createChat({
-    openDocumentSession: fake.open,
-    runAgent: (req, history, session) => runAgent(model, req, history, session),
-  }), { licenseKey: 'test-license-key' });
+  const app = createApp(
+    createChat({
+      openDocumentSession: fake.open,
+      runAgent: (req, history, session) => runAgent(model, req, history, session),
+    }),
+    { licenseKey: 'test-license-key' },
+  );
   const server = createServer(app);
   t.after(() => server.close());
   const url = await listen(server);
-  const post = (body: unknown) => fetch(`${url}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const post = (body: unknown) =>
+    fetch(`${url}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
   const response = await post({ ...request, applyMode: 'suggest' });
   assert.equal(response.status, 200);
@@ -104,9 +109,16 @@ test('POST returns the working copy with the browser snapshot, and keeps HTML ou
   assert.equal(data.assistantMsg, 'I renamed the heading to Report.');
   assert.equal(fake.state.closed, 1, 'the session closes after the turn');
 
-  const followup = await post({ ...request, conversationId: data.conversationId, userMsg: 'What is the heading?', snapshot: {
-    ...request.snapshot, version: 6, content: { main: '<h1 data-id="b">Report</h1>' },
-  } });
+  const followup = await post({
+    ...request,
+    conversationId: data.conversationId,
+    userMsg: 'What is the heading?',
+    snapshot: {
+      ...request.snapshot,
+      version: 6,
+      content: { main: '<h1 data-id="b">Report</h1>' },
+    },
+  });
   assert.equal((await followup.json()).proposal, null);
   const prompt = JSON.stringify(model.doGenerateCalls[2].prompt);
   assert.ok(prompt.includes('Rename the heading to Report.'));
@@ -132,11 +144,12 @@ test('the decisions on the proposed changes are saved with the reply, and come b
   t.after(() => server.close());
   const url = await listen(server);
   const turn = await chat.sendMessage(request);
-  const put = (path: string, body: unknown) => fetch(`${url}${path}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const put = (path: string, body: unknown) =>
+    fetch(`${url}${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   const reviewPath = `/conversations/${turn.conversationId}/turns/${turn.id}/review`;
 
   assert.equal((await put(reviewPath, { states: ['accepted', 'rejected'] })).status, 204);
@@ -147,15 +160,18 @@ test('the decisions on the proposed changes are saved with the reply, and come b
 });
 
 test('the agent gets its own tools, the Coauthor tools and the Coauthor guide, and no document content', async () => {
-  const model = new MockLanguageModelV4({ doGenerate: [
-    call('lookupPolicyFacts', { topic: 'core-hours' }),
-    reply('APAC core hours are 09:00–14:00 SGT.'),
-  ] });
+  const model = new MockLanguageModelV4({
+    doGenerate: [call('lookupPolicyFacts', { topic: 'core-hours' }), reply('APAC core hours are 09:00–14:00 SGT.')],
+  });
   const html = `<h2 data-id="a">Remote work policy</h2><p data-id="b">${'x'.repeat(500)}</p>`;
   const fake = createFakeSession();
 
-  const result = await runAgent(model, { ...request, snapshot: { ...request.snapshot, content: { main: html } } }, [],
-    await fake.open(request));
+  const result = await runAgent(
+    model,
+    { ...request, snapshot: { ...request.snapshot, content: { main: html } } },
+    [],
+    await fake.open(request),
+  );
 
   assert.equal(result.text, 'APAC core hours are 09:00–14:00 SGT.');
   const firstCall = model.doGenerateCalls[0];
@@ -179,7 +195,9 @@ test('a turn with no edits has no proposal, and a failed agent still closes the 
 
   const failing = createChat({
     openDocumentSession: fake.open,
-    runAgent: async () => { throw new Error('Provider failure'); },
+    runAgent: async () => {
+      throw new Error('Provider failure');
+    },
   });
   await assert.rejects(failing.sendMessage(request), /Provider failure/);
   assert.equal(fake.state.closed, 2);

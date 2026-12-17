@@ -10,10 +10,6 @@ export type MultiEditorAssistantOptions = {
   getFocusedEditor: () => EditorId | undefined;
 };
 
-/**
- * Single assistant panel shared across all editors on the page.
- * Tracks conversation state via `ConversationClient` and renders per-editor outcomes.
- */
 export class MultiEditorAssistant {
   private readonly user: User;
   private readonly getMode: () => EditMode;
@@ -59,9 +55,11 @@ export class MultiEditorAssistant {
       if (error) {
         feed.addError(`${title}: ${error}`);
       } else if (edited) {
-        feed.addNotice(turn.mode === 'suggest'
-          ? `${title}: the changes are in the document as suggestions.`
-          : `${title}: the changes are in the document.`);
+        feed.addNotice(
+          turn.mode === 'suggest'
+            ? `${title}: the changes are in the document as suggestions.`
+            : `${title}: the changes are in the document.`,
+        );
       }
     }
 

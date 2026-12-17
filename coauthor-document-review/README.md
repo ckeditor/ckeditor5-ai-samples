@@ -8,12 +8,12 @@ pill and a comment that links to the rule and its sources.
 
 The flow is general. The rules, the system that decides the verdicts, the document, and the panel are parts that you replace:
 
-| Part | In this example | It can be |
-| --- | --- | --- |
-| **The checklist**: what the review checks | A company playbook for supplier agreements, with seven clauses ([`checklist/checklist.json`](checklist/checklist.json)) | A style guide, a regulatory checklist, the required sections of a template, brand terms, or any list of rules |
-| **The check service**: who decides the verdict | A small rules engine with number thresholds and required phrases, behind an MCP server ([`check-service/`](check-service)) | Your rules engine, a search in earlier documents, a workflow, or another model, behind one MCP tool |
-| **The document** | A supplier agreement with one `h3` heading for each clause | Any document with sections: a policy, a report, a product page, a clinical protocol |
-| **The review panel** | Rows with a severity, a reason, the Proposed changes panel, and sources | Any interface of your application |
+| Part                                           | In this example                                                                                                            | It can be                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **The checklist**: what the review checks      | A company playbook for supplier agreements, with seven clauses ([`checklist/checklist.json`](checklist/checklist.json))    | A style guide, a regulatory checklist, the required sections of a template, brand terms, or any list of rules |
+| **The check service**: who decides the verdict | A small rules engine with number thresholds and required phrases, behind an MCP server ([`check-service/`](check-service)) | Your rules engine, a search in earlier documents, a workflow, or another model, behind one MCP tool           |
+| **The document**                               | A supplier agreement with one `h3` heading for each clause                                                                 | Any document with sections: a policy, a report, a product page, a clinical protocol                           |
+| **The review panel**                           | Rows with a severity, a reason, the Proposed changes panel, and sources                                                    | Any interface of your application                                                                             |
 
 The review code has no text about agreements or playbooks. The agent gets its instructions from the checklist, the panel shows the
 checklist that the backend serves, and the backend isolates the change of each finding in the same way for any rule. To review
@@ -147,22 +147,22 @@ workflow behind an MCP trigger. Point `CHECK_SERVICE_URL` to your endpoint and r
 
 ## The files
 
-| File | What it holds |
-| --- | --- |
-| [`checklist/checklist.json`](checklist/checklist.json) | The checklist of the example: the checks, their rules, the preferred wording, and the tests with their thresholds |
-| [`checklist/types.ts`](checklist/types.ts) | The types of a checklist and of `CheckResult`, which the backend and the check service share |
-| [`check-service/checker.ts`](check-service/checker.ts) | `ChecklistChecker` (rule, source, and threshold evaluation) and `CheckTools` (the `runCheck` MCP tool) |
-| [`check-service/server.ts`](check-service/server.ts) | Express server that mounts `CheckTools` on `/mcp` with `serveMcpTools` |
-| [`backend/src/server.ts`](backend/src/server.ts) | Composition root and Express routes (`/config`, `/rules`, `POST /reviews` SSE) |
-| [`backend/src/review.ts`](backend/src/review.ts) | `DocumentReviewer`: the snapshot session, the check service connection, `reportFinding`, and the SSE events |
-| [`backend/src/agent.ts`](backend/src/agent.ts) | `ChecklistReviewAgent`: builds the instructions from the checklist and runs `ToolLoopAgent` one tool at a time |
-| [`backend/src/check-service.ts`](backend/src/check-service.ts) | `CheckServiceClient`: connects to the check service and parses `CheckResult` |
-| [`backend/src/sections.ts`](backend/src/sections.ts) | `SectionSplitter`: splits HTML by `h3` headings and isolates the change of each section |
-| [`frontend/src/main.ts`](frontend/src/main.ts) | Editor setup, the workspace sidebar, and the start of `ReviewPanel` |
+| File                                                           | What it holds                                                                                                         |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [`checklist/checklist.json`](checklist/checklist.json)         | The checklist of the example: the checks, their rules, the preferred wording, and the tests with their thresholds     |
+| [`checklist/types.ts`](checklist/types.ts)                     | The types of a checklist and of `CheckResult`, which the backend and the check service share                          |
+| [`check-service/checker.ts`](check-service/checker.ts)         | `ChecklistChecker` (rule, source, and threshold evaluation) and `CheckTools` (the `runCheck` MCP tool)                |
+| [`check-service/server.ts`](check-service/server.ts)           | Express server that mounts `CheckTools` on `/mcp` with `serveMcpTools`                                                |
+| [`backend/src/server.ts`](backend/src/server.ts)               | Composition root and Express routes (`/config`, `/rules`, `POST /reviews` SSE)                                        |
+| [`backend/src/review.ts`](backend/src/review.ts)               | `DocumentReviewer`: the snapshot session, the check service connection, `reportFinding`, and the SSE events           |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                 | `ChecklistReviewAgent`: builds the instructions from the checklist and runs `ToolLoopAgent` one tool at a time        |
+| [`backend/src/check-service.ts`](backend/src/check-service.ts) | `CheckServiceClient`: connects to the check service and parses `CheckResult`                                          |
+| [`backend/src/sections.ts`](backend/src/sections.ts)           | `SectionSplitter`: splits HTML by `h3` headings and isolates the change of each section                               |
+| [`frontend/src/main.ts`](frontend/src/main.ts)                 | Editor setup, the workspace sidebar, and the start of `ReviewPanel`                                                   |
 | [`frontend/src/review/panel.ts`](frontend/src/review/panel.ts) | `ReviewPanel`: streams SSE events, renders findings with their proposed changes, and comments on accepted suggestions |
-| [`frontend/src/review/api.ts`](frontend/src/review/api.ts) | Backend API client using `requestJson` and `postSse` |
-| [`frontend/src/initialdata.ts`](frontend/src/initialdata.ts) | The document of the example |
-| [`editor/plugins.ts`](editor/plugins.ts) | Editor plugins shared between the browser and the uploaded Cloud Services bundle |
+| [`frontend/src/review/api.ts`](frontend/src/review/api.ts)     | Backend API client using `requestJson` and `postSse`                                                                  |
+| [`frontend/src/initialdata.ts`](frontend/src/initialdata.ts)   | The document of the example                                                                                           |
+| [`editor/plugins.ts`](editor/plugins.ts)                       | Editor plugins shared between the browser and the uploaded Cloud Services bundle                                      |
 
 Snapshot sessions, MCP server hosting, HTML section splitting, editor presets, SSE streaming, and Editing Toolkit helpers live in
 [`shared/`](../shared).

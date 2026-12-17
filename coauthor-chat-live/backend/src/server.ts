@@ -8,12 +8,8 @@ import { createApp } from './app.js';
 import { createChat } from './chat.js';
 import { createDocumentSessionOpener } from './coauthor.js';
 
-// The ID of the example document in Cloud Services. The first editor that opens it creates it from
-// `frontend/src/initialdata.ts`; after that, the editors load it from Cloud Services. Give it a new value to start again.
 const DOCUMENT_ID = 'coauthor-chat-live-demo';
 
-// The people who can use the page. Open it as one of them with `?user=<id>`. Your application signs the token of the
-// person who is signed in.
 const USERS = [
   { id: 'alex', name: 'Alex Kim' },
   { id: 'sam', name: 'Sam Lee' },
@@ -38,5 +34,4 @@ const app = createApp(
   user => signEditorToken({ environmentId: env.ENVIRONMENT_ID, accessKey: env.ACCESS_KEY }, user),
 );
 
-// Serves the page in `frontend/` from the same port, so one command starts the example.
 await serveExample(app, new URL('../..', import.meta.url));

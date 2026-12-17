@@ -1,9 +1,6 @@
 import { createAssistant, type AssistantFeed } from 'ckeditor5-ai-samples-shared/frontend/assistant';
 import { listenToSteps, sendMessage, type Access, type ChatResponse } from './api.js';
 
-/**
- * Assistant panel scoped to the current user's team sections, streaming live steps over SSE.
- */
 export class ReportAssistant {
   private readonly access: Access;
   private conversationId?: string;

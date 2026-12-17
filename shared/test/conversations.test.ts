@@ -16,14 +16,19 @@ test('isolates conversations per owner and returns 404 for another owner', () =>
   assert.deepEqual(store.get('c1', 'alex'), { id: 'c1', turns: [turn] });
   assert.equal(store.findTurn('c1', 't1', 'alex'), turn);
 
-  assert.throws(() => store.get('c1', 'sam'), (error: unknown) => error instanceof HttpError && error.status === 404);
-  assert.throws(() => store.findTurn('c1', 't1', 'sam'), (error: unknown) => error instanceof HttpError && error.status === 404);
+  assert.throws(
+    () => store.get('c1', 'sam'),
+    (error: unknown) => error instanceof HttpError && error.status === 404,
+  );
+  assert.throws(
+    () => store.findTurn('c1', 't1', 'sam'),
+    (error: unknown) => error instanceof HttpError && error.status === 404,
+  );
 });
 
 test('formats turns into model messages with backend outcome', () => {
-  const messages = toModelMessages<TestTurn>(
-    [{ id: 't1', userMsg: 'Hi', assistantMsg: 'Updated.', edited: true }],
-    turn => (turn.edited ? 'Edits applied.' : 'No edits.'),
+  const messages = toModelMessages<TestTurn>([{ id: 't1', userMsg: 'Hi', assistantMsg: 'Updated.', edited: true }], turn =>
+    turn.edited ? 'Edits applied.' : 'No edits.',
   );
 
   assert.deepEqual(messages, [

@@ -10,18 +10,17 @@ type CoauthorConnector = Pick<MultiEditorCoauthor, 'connect'>;
 type AgentRunner = Pick<MultiEditorAgent, 'run'>;
 
 function describeOutcome({ editors, mode }: ConversationTurn): string {
-  const lines = editors.filter(outcome => outcome.edited || outcome.error).map(outcome => {
-    const title = EDITORS.find(editor => editor.id === outcome.editor)!.title;
+  const lines = editors
+    .filter(outcome => outcome.edited || outcome.error)
+    .map(outcome => {
+      const title = EDITORS.find(editor => editor.id === outcome.editor)!.title;
 
-    return `${title}: ${outcome.error ?? `edits made in the document${mode === 'suggest' ? ', as suggestions' : ''}.`}`;
-  });
+      return `${title}: ${outcome.error ?? `edits made in the document${mode === 'suggest' ? ', as suggestions' : ''}.`}`;
+    });
 
   return lines.length ? lines.join(' ') : 'No document edits.';
 }
 
-/**
- * Coordinates multi-editor chat turns and per-user conversation history in memory.
- */
 export class MultiEditorChat {
   private readonly coauthor: CoauthorConnector;
   private readonly agent: AgentRunner;

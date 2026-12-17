@@ -1,5 +1,3 @@
-// The editor bundle: the editor that Cloud Services runs for the live document, and that Coauthor uses to check and
-// apply the agent's edits. `npm run upload-bundle` builds this file and uploads it.
 import { ClassicEditor } from 'ckeditor5';
 import { EDITOR_PLUGINS } from './plugins.js';
 

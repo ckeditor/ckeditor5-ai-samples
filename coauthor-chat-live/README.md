@@ -48,8 +48,8 @@ The document lives in Cloud Services. Coauthor works on that document, not on a 
    The agent looks up the hours and edits the document. Its edits arrive in the editor as suggestions by Alex Kim's assistant. Accept
    or reject them as you would a colleague's.
 
-7. Click **Open as Sam Lee** at the top. A second window opens the same document as another person, and the list next to the link shows
-   who has it open. Ask each assistant for something, at the same time:
+7. Click **Sam Lee** in the sidebar, after "Open as". A second window opens the same document as another person, and the list at the
+   top shows who has it open. Ask each assistant for something, at the same time:
 
    - As Alex Kim: _Add a Finance row to the table, with the remote days and approval from our HR data._
    - As Sam Lee: _Add a bullet to the eligibility list about part-time employees, based on our HR data._
@@ -91,7 +91,7 @@ The reply does not carry the edits: they are in the document already. If the age
 | [`backend/src/agent.ts`](backend/src/agent.ts)                        | The agent loop, and `lookupPolicyFacts`, a stand-in for the systems your agent reads                  |
 | [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts) | The token of the editor in the browser, for real-time collaboration                                   |
 
-The chat panel, the logs, the choice of the model, and the REST and MCP calls to Coauthor come from [`shared/`](../shared),
+The assistant panel, the look of the page, the logs, the choice of the model, and the REST and MCP calls to Coauthor come from [`shared/`](../shared),
 which all the samples use. The files above hold what this sample does with them.
 
 The agent gets the tools that read, check and edit the document. The backend keeps `apply` and `finish` to itself, and the agent cannot

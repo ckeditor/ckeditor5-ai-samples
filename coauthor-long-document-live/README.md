@@ -89,12 +89,12 @@ only its team's sections:
 
 The people and their sections:
 
-| Person      | Team     | Sections                                 |
-| ----------- | -------- | ---------------------------------------- |
-| Ada Brooks  | business | Item 1, Item 2                           |
-| Leo Grant   | legal    | Item 1A, Item 1B, Item 3                 |
-| Rita Stone  | risk     | Item 1C                                  |
-| Finn Carter | finance  | Item 5, Item 7, Item 8                   |
+| Person      | Team     | Sections                                       |
+| ----------- | -------- | ---------------------------------------------- |
+| Ada Brooks  | business | Item 1, Item 2                                 |
+| Leo Grant   | legal    | Item 1A, Item 1B, Item 3                       |
+| Rita Stone  | risk     | Item 1C                                        |
+| Finn Carter | finance  | Item 5, Item 7, Item 8                         |
 | nobody      |          | Item 4, Item 6, Item 7A, Important Disclosures |
 
 Nobody can change the title or notice before the first section either.
@@ -166,24 +166,24 @@ Restricted Editing is not used here because its exceptions have no owner metadat
 
 ## The files
 
-| File                                                               | What it holds                                                                                |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [`backend/src/server.ts`](backend/src/server.ts)                   | Composition root and Express routes (`/config`, `/token`, `/me`, `/steps`, `/chat`, `/tables`) |
-| [`backend/src/sections.ts`](backend/src/sections.ts)               | `SectionBoundaryChecker`: section-by-section diff against the baseline using `HtmlSectionSplitter` |
-| [`backend/src/chat.ts`](backend/src/chat.ts)                       | `SectionChatService`: session lifecycle, boundary enforcement, conversation history, steps   |
-| [`backend/src/agent.ts`](backend/src/agent.ts)                     | `SectionScopedAgent`: AI SDK `ToolLoopAgent` with team-scoped instructions                   |
-| [`backend/src/steps.ts`](backend/src/steps.ts)                     | `ReportStepReporter`: maps Coauthor tool calls to live assistant progress steps              |
-| [`backend/src/users.ts`](backend/src/users.ts)                     | Demo users and their teams                                                                   |
-| [`backend/src/types.ts`](backend/src/types.ts)                     | Zod request schema and chat response types                                                   |
-| [`frontend/src/section-access.ts`](frontend/src/section-access.ts) | `SectionAccess` CKEditor&nbsp;5 plugin for client-side section locking and owner badges      |
-| [`frontend/src/track-changes-menu.ts`](frontend/src/track-changes-menu.ts) | `TrackChangesMenu`: the track changes dropdown without "Accept all" and "Discard all"     |
-| [`frontend/src/assistant.ts`](frontend/src/assistant.ts)           | `ReportAssistant`: mounts the shared assistant panel and handles turn replies                |
-| [`frontend/src/main.ts`](frontend/src/main.ts)                     | Initializes the RTC editor, user badge, section outline, and assistant                       |
-| [`frontend/src/api.ts`](frontend/src/api.ts)                       | Typed browser client for `/config`, `/me`, `/chat`, and `/steps`                             |
-| [`frontend/src/styles.css`](frontend/src/styles.css)               | Team colors, outline styling, and locked/editable section presentation                       |
-| [`editor/plugins.ts`](editor/plugins.ts)                           | Shared plugin list (`STANDARD_CONTENT_PLUGINS`) plus report heading and GHS `id` config      |
-| [`editor/bundle.ts`](editor/bundle.ts)                             | Cloud Services editor bundle definition matching the browser editor                          |
-| [`document/`](document)                                            | Fictional annual report (`document.html`), section map (`sections.json`), and table images   |
+| File                                                                       | What it holds                                                                                      |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [`backend/src/server.ts`](backend/src/server.ts)                           | Composition root and Express routes (`/config`, `/token`, `/me`, `/steps`, `/chat`, `/tables`)     |
+| [`backend/src/sections.ts`](backend/src/sections.ts)                       | `SectionBoundaryChecker`: section-by-section diff against the baseline using `HtmlSectionSplitter` |
+| [`backend/src/chat.ts`](backend/src/chat.ts)                               | `SectionChatService`: session lifecycle, boundary enforcement, conversation history, steps         |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                             | `SectionScopedAgent`: AI SDK `ToolLoopAgent` with team-scoped instructions                         |
+| [`backend/src/steps.ts`](backend/src/steps.ts)                             | `ReportStepReporter`: maps Coauthor tool calls to live assistant progress steps                    |
+| [`backend/src/users.ts`](backend/src/users.ts)                             | Demo users and their teams                                                                         |
+| [`backend/src/types.ts`](backend/src/types.ts)                             | Zod request schema and chat response types                                                         |
+| [`frontend/src/section-access.ts`](frontend/src/section-access.ts)         | `SectionAccess` CKEditor&nbsp;5 plugin for client-side section locking and owner badges            |
+| [`frontend/src/track-changes-menu.ts`](frontend/src/track-changes-menu.ts) | `TrackChangesMenu`: the track changes dropdown without "Accept all" and "Discard all"              |
+| [`frontend/src/assistant.ts`](frontend/src/assistant.ts)                   | `ReportAssistant`: mounts the shared assistant panel and handles turn replies                      |
+| [`frontend/src/main.ts`](frontend/src/main.ts)                             | Initializes the RTC editor, user badge, section outline, and assistant                             |
+| [`frontend/src/api.ts`](frontend/src/api.ts)                               | Typed browser client for `/config`, `/me`, `/chat`, and `/steps`                                   |
+| [`frontend/src/styles.css`](frontend/src/styles.css)                       | Team colors, outline styling, and locked/editable section presentation                             |
+| [`editor/plugins.ts`](editor/plugins.ts)                                   | Shared plugin list (`STANDARD_CONTENT_PLUGINS`) plus report heading and GHS `id` config            |
+| [`editor/bundle.ts`](editor/bundle.ts)                                     | Cloud Services editor bundle definition matching the browser editor                                |
+| [`document/`](document)                                                    | Fictional annual report (`document.html`), section map (`sections.json`), and table images         |
 
 Coauthor live sessions (`CoauthorLiveSessions`), HTML section splitting (`HtmlSectionSplitter`), conversation storage, SSE step
 streaming, RTC routes, editor presets, and the shared workspace/assistant UI live in [`shared/`](../shared).

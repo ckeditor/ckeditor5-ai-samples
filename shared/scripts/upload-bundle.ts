@@ -3,28 +3,19 @@ import { build } from 'esbuild';
 import { callCloudServicesApi } from '../backend/cloud-services.js';
 import { cloudServicesOrigin, readEnv } from '../backend/env.js';
 
-/** One editor bundle: the file that sets the `CKEditorCS` global, and the version to upload it under. */
 export type EditorBundle = {
   entryPoint: URL;
   bundleVersion: string;
-  /** More editor configuration for Cloud Services, next to `cloudServices.bundleVersion`. */
   config?: Record<string, unknown>;
-  /** Constants that the build puts into the bundle, as in esbuild's `define`. */
   define?: Record<string, string>;
 };
 
-/**
- * Builds each editor bundle and uploads it to your environment in Cloud Services, with `ENVIRONMENT_ID`,
- * `WEBSOCKET_URL` and `API_SECRET` from `.env`. A version that is uploaded already is skipped. Stops with exit code 1
- * if an upload fails.
- */
 export async function uploadEditorBundles(bundles: readonly EditorBundle[]): Promise<void> {
   const { ENVIRONMENT_ID, WEBSOCKET_URL, API_SECRET } = readEnv(['ENVIRONMENT_ID', 'WEBSOCKET_URL', 'API_SECRET']);
   const api = { url: cloudServicesOrigin(WEBSOCKET_URL), environmentId: ENVIRONMENT_ID, apiSecret: API_SECRET };
   let failed = false;
 
   for (const { entryPoint, bundleVersion, config = {}, define } of bundles) {
-    // 1. Build the editor as one file that sets the `CKEditorCS` global.
     const { outputFiles } = await build({
       entryPoints: [fileURLToPath(entryPoint)],
       ...(define ? { define } : {}),
@@ -34,7 +25,6 @@ export async function uploadEditorBundles(bundles: readonly EditorBundle[]): Pro
       write: false,
     });
 
-    // 2. Upload it. The API secret signs the request.
     const response = await callCloudServicesApi(api, 'POST', '/editors', {
       bundle: outputFiles[0].text,
       config: { ...config, cloudServices: { bundleVersion } },

@@ -1,9 +1,4 @@
-/*
- * What this sample adds to the look that the samples share (`shared/frontend/workspace.css`): one colour per team,
- * the outline of the sections in the sidebar, and the sections in the report.
- */
 :root {
-  /* The teams. `-soft` is the background of a label, the other one its text and dot. */
   --finance: #075985;
   --finance-soft: #e0f2fe;
   --legal: #92400e;
@@ -16,67 +11,190 @@
   --read-only-soft: #f4f4f5;
 }
 
-/* The colour of a person: the avatar and the badge at the top take it from the team. */
-.tone_finance { --tone: var(--finance); --tone-soft: var(--finance-soft); }
-.tone_legal { --tone: var(--legal); --tone-soft: var(--legal-soft); }
-.tone_risk { --tone: var(--risk); --tone-soft: var(--risk-soft); }
-.tone_business { --tone: var(--business); --tone-soft: var(--business-soft); }
+.tone_finance {
+  --tone: var(--finance);
+  --tone-soft: var(--finance-soft);
+}
+.tone_legal {
+  --tone: var(--legal);
+  --tone-soft: var(--legal-soft);
+}
+.tone_risk {
+  --tone: var(--risk);
+  --tone-soft: var(--risk-soft);
+}
+.tone_business {
+  --tone: var(--business);
+  --tone-soft: var(--business-soft);
+}
 
-/* The outline of the sections in the sidebar. The dot has the colour of the team; a lock marks the sections of others. */
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -6px;
+  padding-right: 6px;
+}
+.outline__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.outline__item:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.outline__item.is-mine {
+  color: var(--text);
+  font-weight: 500;
+  background: var(--soft, transparent);
+}
+.outline__item.is-mine:hover {
+  background: var(--soft, var(--hover));
+  box-shadow: inset 0 0 0 1px var(--dot);
+}
+.outline__item:not(.is-mine) .outline__title {
+  opacity: 0.8;
+}
+.outline__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.outline__summary {
+  font-size: 11px;
+  color: var(--muted);
+}
+.outline__dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot, var(--read-only));
+}
+.outline__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.outline__lock {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  opacity: 0.55;
+  -webkit-mask: var(--lock) center / contain no-repeat;
+  mask: var(--lock) center / contain no-repeat;
+  --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E");
+}
+.outline__item.is-mine .outline__lock {
+  display: none;
+}
+.outline__item_finance {
+  --dot: var(--finance);
+  --soft: var(--finance-soft);
+}
+.outline__item_legal {
+  --dot: var(--legal);
+  --soft: var(--legal-soft);
+}
+.outline__item_risk {
+  --dot: var(--risk);
+  --soft: var(--risk-soft);
+}
+.outline__item_business {
+  --dot: var(--business);
+  --soft: var(--business-soft);
+}
+.outline__item_read-only {
+  --dot: #a1a1aa;
+}
 
-.outline { display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow-y: auto; margin-right: -6px; padding-right: 6px; }
-.outline__item { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 7px; font-size: 12.5px; color: var(--muted); }
-.outline__item:hover { background: var(--hover); color: var(--text); }
-.outline__item.is-mine { color: var(--text); font-weight: 500; background: var(--soft, transparent); }
-.outline__item.is-mine:hover { background: var(--soft, var(--hover)); box-shadow: inset 0 0 0 1px var(--dot); }
-.outline__item:not(.is-mine) .outline__title { opacity: 0.8; }
-.outline__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.outline__summary { font-size: 11px; color: var(--muted); }
-.outline__dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--read-only)); }
-.outline__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.outline__lock { flex: 0 0 auto; width: 12px; height: 12px; background: currentColor; opacity: 0.55;
-  -webkit-mask: var(--lock) center / contain no-repeat; mask: var(--lock) center / contain no-repeat;
-  --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E"); }
-.outline__item.is-mine .outline__lock { display: none; }
-.outline__item_finance { --dot: var(--finance); --soft: var(--finance-soft); }
-.outline__item_legal { --dot: var(--legal); --soft: var(--legal-soft); }
-.outline__item_risk { --dot: var(--risk); --soft: var(--risk-soft); }
-.outline__item_business { --dot: var(--business); --soft: var(--business-soft); }
-.outline__item_read-only { --dot: #a1a1aa; }
-
-/* The sections in the report. A locked section is grey, with a stripe in the colour of its owner; the heading of
-   each section says whose it is and whether the person can edit it. */
-.ck-content .section-locked { color: #a1a1aa; }
+.ck-content .section-locked {
+  color: #a1a1aa;
+}
 .ck-content > .section-locked,
-.ck-content > .section-editable { border-left: 3px solid transparent; padding-left: 12px; }
-.ck-content > .section-locked { border-left-color: var(--label-soft, var(--read-only-soft)); }
-.ck-content > .section-editable { border-left-color: var(--label, var(--read-only)); }
-.ck-content [data-section-owner="finance"] { --label: var(--finance); --label-soft: var(--finance-soft); }
-.ck-content [data-section-owner="legal"] { --label: var(--legal); --label-soft: var(--legal-soft); }
-.ck-content [data-section-owner="risk"] { --label: var(--risk); --label-soft: var(--risk-soft); }
-.ck-content [data-section-owner="business"] { --label: var(--business); --label-soft: var(--business-soft); }
-.ck-content .section-locked img { opacity: 0.6; }
+.ck-content > .section-editable {
+  border-left: 3px solid transparent;
+  padding-left: 12px;
+}
+.ck-content > .section-locked {
+  border-left-color: var(--label-soft, var(--read-only-soft));
+}
+.ck-content > .section-editable {
+  border-left-color: var(--label, var(--read-only));
+}
+.ck-content [data-section-owner='finance'] {
+  --label: var(--finance);
+  --label-soft: var(--finance-soft);
+}
+.ck-content [data-section-owner='legal'] {
+  --label: var(--legal);
+  --label-soft: var(--legal-soft);
+}
+.ck-content [data-section-owner='risk'] {
+  --label: var(--risk);
+  --label-soft: var(--risk-soft);
+}
+.ck-content [data-section-owner='business'] {
+  --label: var(--business);
+  --label-soft: var(--business-soft);
+}
+.ck-content .section-locked img {
+  opacity: 0.6;
+}
 .ck-content .section-locked.table td,
-.ck-content .section-locked.table th { background: #fafafa; }
+.ck-content .section-locked.table th {
+  background: #fafafa;
+}
 
-.ck-content h2[data-section-label] { scroll-margin-top: 16px; }
+.ck-content h2[data-section-label] {
+  scroll-margin-top: 16px;
+}
 .ck-content [data-section-label]::after {
   content: attr(data-section-label);
-  display: inline-block; margin-left: 10px; padding: 1px 9px; border-radius: 999px; vertical-align: 3px;
-  background: var(--label-soft, var(--read-only-soft)); color: var(--label, var(--read-only));
-  font-size: 11.5px; font-weight: 500; letter-spacing: 0;
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  vertical-align: 3px;
+  background: var(--label-soft, var(--read-only-soft));
+  color: var(--label, var(--read-only));
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
-.ck-content .section-editable[data-section-label]::after { box-shadow: inset 0 0 0 1px currentColor; }
-/* A locked section says so with the lock of the outline, in front of the name of its owner. */
+.ck-content .section-editable[data-section-label]::after {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 .ck-content .section-locked[data-section-label]::after {
-  padding-left: 22px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2371717a' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: 8px 50%; background-size: 11px;
+  padding-left: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2371717a' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 8px 50%;
+  background-size: 11px;
 }
-/* The label of the title of the report sits next to it, at the size of the other labels. */
-.ck-content h1[data-section-label]::after { vertical-align: 6px; }
+.ck-content h1[data-section-label]::after {
+  vertical-align: 6px;
+}
 
-/* The chat field grows with the text, up to about eight lines, so the whole message stays visible. */
-.assistant__input { field-sizing: content; min-height: 4.5lh; max-height: 11lh; overflow-y: auto; }
+.assistant__input {
+  field-sizing: content;
+  min-height: 4.5lh;
+  max-height: 11lh;
+  overflow-y: auto;
+}
 
-/* The tag of the step that rejects a turn: "not your section". */
-.step__tag_not-your-section { background: #fee2e2; color: #b91c1c; }
+.step__tag_not-your-section {
+  background: #fee2e2;
+  color: #b91c1c;
+}

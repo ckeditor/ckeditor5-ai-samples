@@ -13,10 +13,6 @@ export function getJob(): Promise<JobState> {
   return requestJson('/job');
 }
 
-/**
- * Starts a run of the job. In your application, a trigger in the backend starts it. A run that is under way already
- * stays as it is, and the answer is `false` (HTTP 409). Any other failure throws.
- */
 export async function runJob(): Promise<boolean> {
   const response = await fetch('/job/run', { method: 'POST' });
 
@@ -25,7 +21,7 @@ export async function runJob(): Promise<boolean> {
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null) as { error?: string } | null;
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
 
     throw new Error(body?.error ?? `The run did not start (HTTP ${response.status}).`);
   }
@@ -33,7 +29,6 @@ export async function runJob(): Promise<boolean> {
   return true;
 }
 
-/** Calls `onChange` with the whole run when the page connects, and after each change of it. */
 export function listenToJob(onChange: (state: JobState) => void): void {
   new EventSource('/job/events').addEventListener('message', event => onChange(JSON.parse(event.data)));
 }

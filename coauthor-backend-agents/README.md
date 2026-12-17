@@ -89,19 +89,19 @@ The agent cannot leave suggest mode: the backend sets it when it opens the sessi
 
 ## The files
 
-| File                                                           | What it holds                                                                              |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`backend/src/job.ts`](backend/src/job.ts)                     | `PolicyJob`: one run creates the policies, then for each policy and each agent opens a session, runs the agent, and closes the session |
-| [`backend/src/agent.ts`](backend/src/agent.ts)                 | The two agents and their prompts, and `PolicyAgent`, the agent loop                        |
-| [`backend/src/cloud-services.ts`](backend/src/cloud-services.ts) | `PolicyStore`: creates the policies in Cloud Services before a run                       |
-| [`backend/src/documents.ts`](backend/src/documents.ts)         | The policies, the change notice and the regulation                                         |
-| [`backend/src/steps.ts`](backend/src/steps.ts)                 | The steps of an agent, and the run sent to the page as server-sent events                  |
-| [`backend/src/server.ts`](backend/src/server.ts)               | The people, the setup with the Coauthor sessions, and the HTTP routes of the page: `/config`, `/token`, `/job`, `/job/events` and `/job/run` |
-| [`frontend/src/main.ts`](frontend/src/main.ts)                 | The workspace: Automations, Inbox and the policies                                         |
-| [`frontend/src/policy-editor.ts`](frontend/src/policy-editor.ts) | The editor on a live policy, and who has the policy open                                 |
-| [`frontend/src/styles.css`](frontend/src/styles.css)           | What the page adds to the look of the samples: the views, the run of the job, and a policy with its suggestions |
-| [`editor/plugins.ts`](editor/plugins.ts)                       | The plugins that the browser editor and the editor bundle share                            |
-| [`editor/bundle.ts`](editor/bundle.ts)                         | The editor bundle that `npm run upload-bundle` builds and uploads                          |
+| File                                                             | What it holds                                                                                                                                |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`backend/src/job.ts`](backend/src/job.ts)                       | `PolicyJob`: one run creates the policies, then for each policy and each agent opens a session, runs the agent, and closes the session       |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                   | The two agents and their prompts, and `PolicyAgent`, the agent loop                                                                          |
+| [`backend/src/cloud-services.ts`](backend/src/cloud-services.ts) | `PolicyStore`: creates the policies in Cloud Services before a run                                                                           |
+| [`backend/src/documents.ts`](backend/src/documents.ts)           | The policies, the change notice and the regulation                                                                                           |
+| [`backend/src/steps.ts`](backend/src/steps.ts)                   | The steps of an agent, and the run sent to the page as server-sent events                                                                    |
+| [`backend/src/server.ts`](backend/src/server.ts)                 | The people, the setup with the Coauthor sessions, and the HTTP routes of the page: `/config`, `/token`, `/job`, `/job/events` and `/job/run` |
+| [`frontend/src/main.ts`](frontend/src/main.ts)                   | The workspace: Automations, Inbox and the policies                                                                                           |
+| [`frontend/src/policy-editor.ts`](frontend/src/policy-editor.ts) | The editor on a live policy, and who has the policy open                                                                                     |
+| [`frontend/src/styles.css`](frontend/src/styles.css)             | What the page adds to the look of the samples: the views, the run of the job, and a policy with its suggestions                              |
+| [`editor/plugins.ts`](editor/plugins.ts)                         | The plugins that the browser editor and the editor bundle share                                                                              |
+| [`editor/bundle.ts`](editor/bundle.ts)                           | The editor bundle that `npm run upload-bundle` builds and uploads                                                                            |
 
 The logs, the choice of the model, the editor token, the `/config` and `/token` routes, the Coauthor sessions
 (`CoauthorLiveSessions`), the signed calls to the REST API of Cloud Services, the editor plugins, and the look of the page come
