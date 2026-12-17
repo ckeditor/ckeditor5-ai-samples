@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SHARED_ROOT = join(ROOT, 'shared');
 const SHARED_PACKAGE = 'ckeditor5-ai-samples-shared';
-const LEFT_OUT = new Set(['node_modules', 'dist', '.env', '.mcp.json', '.DS_Store']);
+const LEFT_OUT = new Set(['node_modules', 'dist', '.env', '.mcp.json', '.n8n', '.cache', '.DS_Store']);
 const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs', '.css']);
 
 const sample = process.argv[2]?.replace(/\/$/, '');

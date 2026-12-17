@@ -1,4 +1,7 @@
 import { SignJWT, type JWTPayload } from 'jose';
+import { toolkitUrl } from './env.js';
+
+export { toolkitUrl };
 
 /** Your environment in Cloud Services, from `.env`. */
 export type CoauthorEnvironment = {
@@ -29,11 +32,6 @@ export const COAUTHOR_DOCUMENT_TOOLS = [
 
 const TOKEN_LIFETIME_SECONDS = 60 * 60;
 const DEFAULT_MAX_APPLY_ATTEMPTS = 20;
-
-/** The address of Coauthor in your environment. The REST paths and `/mcp` come after it. */
-export function toolkitUrl({ url, environmentId }: CoauthorEnvironment): string {
-  return new URL(`/toolkit/v1/environments/${environmentId}`, url).href;
-}
 
 /**
  * Signs a backend token with the access key of the environment. `claims` says what the token allows, for example

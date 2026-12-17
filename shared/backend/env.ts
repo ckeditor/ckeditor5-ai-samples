@@ -27,6 +27,10 @@ export function cloudServicesOrigin(webSocketUrl: string): string {
   return `${protocol === 'ws:' ? 'http:' : 'https:'}//${host}`;
 }
 
+export function toolkitUrl({ url, environmentId }: { url: string; environmentId: string }): string {
+  return new URL(`/toolkit/v1/environments/${environmentId}`, url).href;
+}
+
 function exit(message: string): never {
   console.error(message);
   process.exit(1);

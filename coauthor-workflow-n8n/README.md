@@ -89,7 +89,7 @@ The agent gets a session token, which works for its own session only. In n8n, th
 | [`backend/src/server.ts`](backend/src/server.ts) | The backend of the page: the token of the editor, and the reviews that the workflow asks for |
 | [`backend/src/config.ts`](backend/src/config.ts) | The ID of the document, and the addresses of the page and n8n |
 | [`frontend/src/main.ts`](frontend/src/main.ts) | The editor, connected to the document in Cloud Services |
-| [`frontend/src/workflow-panel.ts`](frontend/src/workflow-panel.ts) | The summary and the **Complete review** button |
+| [`frontend/src/review-bar.ts`](frontend/src/review-bar.ts) | The summary and the **Complete review** button |
 | [`editor/plugins.ts`](editor/plugins.ts), [`editor/bundle.ts`](editor/bundle.ts) | The plugins that the browser editor and the editor bundle share |
 
 The look of the page, the token of the editor and the upload of the bundle come from [`shared/`](../shared), which all the

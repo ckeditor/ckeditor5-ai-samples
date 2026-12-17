@@ -3,6 +3,14 @@ import { HttpError } from './http.js';
 
 export type RtcUser = { id: string; name: string };
 
+export type RtcPageConfig<U extends RtcUser = RtcUser> = {
+  licenseKey: string;
+  webSocketUrl: string;
+  bundleVersion: string;
+  documentId: string;
+  users: U[];
+};
+
 export function requireUser<U extends RtcUser>(users: readonly U[], id: unknown): U {
   const user = typeof id === 'string' ? users.find(candidate => candidate.id === id) : undefined;
 

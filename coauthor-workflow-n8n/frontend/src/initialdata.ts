@@ -1,5 +1,3 @@
-// The contract before the deal changes. The fee, the payment terms and the support tier each appear in more than one
-// place, so the workflow has to keep the text and the table in step.
 export const initialData = `
 <h2>Master services agreement</h2>
 <p>This agreement is between <strong>Northwind Ltd</strong> (the "Provider") and <strong>Contoso GmbH</strong> (the "Customer"). It sets the terms under which the Provider delivers the Northwind platform to the Customer.</p>

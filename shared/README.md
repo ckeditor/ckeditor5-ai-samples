@@ -16,7 +16,7 @@ The package has no build step. The samples run its TypeScript files as they are,
 
 | File | What it holds |
 | --- | --- |
-| [`backend/env.ts`](backend/env.ts) | `readEnv()`: reads `.env` and stops with a clear message when a value is missing |
+| [`backend/env.ts`](backend/env.ts) | `readEnv()`, `cloudServicesOrigin()`, and `toolkitUrl()` |
 | [`backend/model.ts`](backend/model.ts) | `createModel()`: the model of the agent, from `MODEL_PROVIDER`, `MODEL` and `MODEL_API_KEY` |
 | [`backend/log.ts`](backend/log.ts) | `logFlow()`: the log in the terminal, with the ID of the request on each line |
 | [`backend/agent-log.ts`](backend/agent-log.ts) | The callbacks that print each step and tool call of a `ToolLoopAgent` |

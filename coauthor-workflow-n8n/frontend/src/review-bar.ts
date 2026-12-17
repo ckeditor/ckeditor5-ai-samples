@@ -3,7 +3,6 @@ import { requestJson } from 'ckeditor5-ai-samples-shared/frontend/request';
 
 type ReviewRequest = { summary: string; suggestions: number };
 
-// The document is usable on its own. Show one action for all pending requests, as handled by the backend.
 export function showReviews(user: Person): void {
   const review = document.querySelector<HTMLElement>('#review')!;
   const count = review.querySelector<HTMLElement>('#count')!;
@@ -35,14 +34,12 @@ export function showReviews(user: Person): void {
         return paragraph;
       }));
     } catch {
-      // A temporary connection failure should not clear a pending review.
     } finally {
       if (current === generation) timer = window.setTimeout(refresh, 2000);
     }
   }
 
   done.addEventListener('click', async () => {
-    // Ignore any poll that started before the reviewer clicked.
     generation++;
     window.clearTimeout(timer);
     done.disabled = true;
@@ -51,8 +48,8 @@ export function showReviews(user: Person): void {
       review.hidden = true;
       previous = '';
       notice.textContent = '';
-    } catch {
-      notice.textContent = 'Could not complete the review. Please try again.';
+    } catch (error) {
+      notice.textContent = error instanceof Error ? error.message : 'Could not complete the review. Please try again.';
     } finally {
       done.disabled = false;
       void refresh();
