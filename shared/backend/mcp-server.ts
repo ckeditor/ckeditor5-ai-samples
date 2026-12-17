@@ -4,18 +4,44 @@ import type { RequestHandler } from 'express';
 
 export type { CallToolResult, Tool };
 
+export type McpResource = {
+  uri: string;
+  name: string;
+  mimeType: string;
+  text: string;
+  _meta?: Record<string, unknown>;
+};
+
 export type McpTools = {
   instructions?: string;
   tools: readonly Tool[];
+  resources?: readonly McpResource[];
   call(name: string, args: Record<string, unknown> | undefined): Promise<CallToolResult>;
 };
 
 export function serveMcpTools(name: string, mcp: McpTools): RequestHandler {
   const handler = createMcpHandler(() => {
-    const server = new Server({ name, version: '1.0.0' }, { capabilities: { tools: {} }, instructions: mcp.instructions });
+    const resources = mcp.resources ?? [];
+    const capabilities = resources.length ? { tools: {}, resources: {} } : { tools: {} };
+    const server = new Server({ name, version: '1.0.0' }, { capabilities, instructions: mcp.instructions });
 
     server.setRequestHandler('tools/list', () => ({ tools: [...mcp.tools] }));
     server.setRequestHandler('tools/call', request => mcp.call(request.params.name, request.params.arguments));
+
+    if (resources.length) {
+      server.setRequestHandler('resources/list', () => ({
+        resources: resources.map(resource => ({ uri: resource.uri, name: resource.name, mimeType: resource.mimeType })),
+      }));
+      server.setRequestHandler('resources/read', request => {
+        const resource = resources.find(item => item.uri === request.params.uri);
+
+        if (!resource) {
+          throw new Error(`The MCP server has no resource ${request.params.uri}.`);
+        }
+
+        return { contents: [{ uri: resource.uri, mimeType: resource.mimeType, text: resource.text, _meta: resource._meta }] };
+      });
+    }
 
     return server;
   });
