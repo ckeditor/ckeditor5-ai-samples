@@ -1,9 +1,5 @@
 import { ClassicEditor, CloudServices } from 'ckeditor5';
-import {
-  RealTimeCollaborativeComments,
-  RealTimeCollaborativeEditing,
-  RealTimeCollaborativeTrackChanges,
-} from 'ckeditor5-premium-features';
+import { RealTimeCollaborativeComments, RealTimeCollaborativeEditing, RealTimeCollaborativeTrackChanges } from 'ckeditor5-premium-features';
 import { COLLABORATION_PLUGINS, CONTENT_PLUGINS } from './plugins.js';
 
 class CKEditorCS extends ClassicEditor {}

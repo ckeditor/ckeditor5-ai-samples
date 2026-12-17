@@ -19,7 +19,7 @@ test('each supported provider creates a model', () => {
   }
 });
 
-test('requests carry the given API key, not the provider\'s own environment variable', async t => {
+test("requests carry the given API key, not the provider's own environment variable", async t => {
   const originalFetch = globalThis.fetch;
   const originalKey = process.env.ANTHROPIC_API_KEY;
   let sentKey: string | null = null;
@@ -73,6 +73,8 @@ test('Amazon Bedrock uses the given API key as a Bedrock API key, in the AWS_REG
 });
 
 test('an unknown provider names the supported ones', () => {
-  assert.throws(() => createModel('mistral', 'some-model', 'key'),
-    /Unsupported MODEL_PROVIDER "mistral"\. Supported: openai, anthropic, xai, google, amazon-bedrock\./);
+  assert.throws(
+    () => createModel('mistral', 'some-model', 'key'),
+    /Unsupported MODEL_PROVIDER "mistral"\. Supported: openai, anthropic, xai, google, amazon-bedrock\./,
+  );
 });

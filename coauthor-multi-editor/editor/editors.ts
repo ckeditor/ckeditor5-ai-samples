@@ -2,8 +2,9 @@ export const EDITORS = [
   {
     id: 'summary',
     title: 'Summary',
-    description: 'The executive summary of the quarterly business review: a few short paragraphs and a list of key points. '
-      + 'Plain text with bold, italic, links and lists. No headings, tables or images.',
+    description:
+      'The executive summary of the quarterly business review: a few short paragraphs and a list of key points. ' +
+      'Plain text with bold, italic, links and lists. No headings, tables or images.',
     documentId: 'coauthor-multi-editor-summary-demo',
     bundleVersion: 'coauthor-multi-editor-summary-1',
   },
@@ -17,8 +18,9 @@ export const EDITORS = [
   {
     id: 'appendix',
     title: 'Data appendix',
-    description: 'The figures behind the report: data tables, each under a heading, with short notes. '
-      + 'One heading level, tables and lists. No images.',
+    description:
+      'The figures behind the report: data tables, each under a heading, with short notes. ' +
+      'One heading level, tables and lists. No images.',
     documentId: 'coauthor-multi-editor-appendix-demo',
     bundleVersion: 'coauthor-multi-editor-appendix-1',
   },
@@ -26,7 +28,7 @@ export const EDITORS = [
 
 export const CONTEXT_CHANNEL_ID = 'coauthor-multi-editor-demo';
 
-export type EditorInfo = typeof EDITORS[number];
+export type EditorInfo = (typeof EDITORS)[number];
 export type EditorId = EditorInfo['id'];
 
 export const EDITOR_IDS = EDITORS.map(editor => editor.id) as [EditorId, ...EditorId[]];

@@ -149,16 +149,18 @@ export function createAssistant<Reply>(container: HTMLElement, options: Assistan
 
         if (!conversations.length) return showText('No conversations yet.');
 
-        items.replaceChildren(...conversations.map(({ id, title }) => {
-          const item = document.createElement('li');
-          const link = Object.assign(document.createElement('button'), { type: 'button', textContent: title, title });
+        items.replaceChildren(
+          ...conversations.map(({ id, title }) => {
+            const item = document.createElement('li');
+            const link = Object.assign(document.createElement('button'), { type: 'button', textContent: title, title });
 
-          link.classList.toggle('is-active', id === currentId?.());
-          link.addEventListener('click', () => openConversation(id));
-          item.append(link);
+            link.classList.toggle('is-active', id === currentId?.());
+            link.addEventListener('click', () => openConversation(id));
+            item.append(link);
 
-          return item;
-        }));
+            return item;
+          }),
+        );
       } catch (error) {
         showText(errorMessage(error));
       }

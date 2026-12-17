@@ -60,15 +60,14 @@ export class SectionScopedAgent {
 
   private scopeInstructions({ user, editable, readOnly }: AgentScope): string {
     const list = (items: Section[]) => items.map(section => `- ${section.title}`).join('\n');
-    const owned = (items: Section[]) => items
-      .map(section => `- ${section.title} (${section.readOnly ? 'read-only for everyone' : `${section.owner} team`})`)
-      .join('\n');
+    const owned = (items: Section[]) =>
+      items.map(section => `- ${section.title} (${section.readOnly ? 'read-only for everyone' : `${section.owner} team`})`).join('\n');
 
     return [
       `You work for ${user.name} of the ${user.team} team. You can read the whole report, but you can change only the sections of the ${user.team} team:\n${list(editable)}`,
       `You cannot change any other section. If the person asks for a change in one of them, make no edit, and say whose section it is. The other sections are:\n${owned(readOnly)}`,
-      'Each section starts with an h2 heading. Never add, remove, move, or edit an h2 heading, and change nothing before the first h2 heading. '
-        + 'Otherwise the backend rejects all your edits of the request.',
+      'Each section starts with an h2 heading. Never add, remove, move, or edit an h2 heading, and change nothing before the first h2 heading. ' +
+        'Otherwise the backend rejects all your edits of the request.',
     ].join('\n\n');
   }
 }

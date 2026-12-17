@@ -72,7 +72,10 @@ writeFileSync(join(outShared, 'README.md'), renderSharedReadme(usedSharedFiles))
 const readmePath = join(out, 'README.md');
 
 if (existsSync(readmePath)) {
-  writeFileSync(readmePath, readFileSync(readmePath, 'utf8').replaceAll('](../shared/', '](shared/').replaceAll('](../shared)', '](shared)'));
+  writeFileSync(
+    readmePath,
+    readFileSync(readmePath, 'utf8').replaceAll('](../shared/', '](shared/').replaceAll('](../shared)', '](shared)'),
+  );
 }
 
 execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund', '--workspaces=false'], {
@@ -119,9 +122,7 @@ function extractSpecifiers(filePath: string): string[] {
     return specifiers;
   }
 
-  const cleaned = source
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
+  const cleaned = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
 
   const patterns = [
     /^\s*(?:import|export)\s+(?:type\s+)?(?:[\w$*,\s{}]+?\s+from\s+)?['"]([^'"]+)['"]/gm,

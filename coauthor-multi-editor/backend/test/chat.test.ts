@@ -104,9 +104,11 @@ function createFakeCoauthor({ failingEditor }: { failingEditor?: EditorId } = {}
         finish: async () => {
           state.finished++;
 
-          return Array.from(tracker.sessions, ([editor, session]): EditorOutcome => editor === failingEditor
-            ? { editor, edited: false, error: 'Applying the edits failed.' }
-            : { editor, edited: written.has(session) });
+          return Array.from(tracker.sessions, ([editor, session]): EditorOutcome =>
+            editor === failingEditor
+              ? { editor, edited: false, error: 'Applying the edits failed.' }
+              : { editor, edited: written.has(session) },
+          );
         },
         close: async () => {
           state.closed++;
@@ -130,24 +132,32 @@ test('POST /chat lets the agent open a session per editor, says what happened in
   });
   const fake = createFakeCoauthor();
   const url = await startApp(t, new MultiEditorChat(fake.coauthor, new MultiEditorAgent(model)));
-  const post = (body: unknown) => fetch(`${url}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const post = (body: unknown) =>
+    fetch(`${url}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
   const response = await post(request);
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.assistantMsg, 'I renamed the heading of the report to Review.');
-  assert.deepEqual(data.editors, [{ editor: 'summary', edited: false }, { editor: 'report', edited: true }]);
+  assert.deepEqual(data.editors, [
+    { editor: 'summary', edited: false },
+    { editor: 'report', edited: true },
+  ]);
   assert.equal(data.mode, 'suggest');
   assert.equal(fake.state.html.report, '<h2>Review</h2>');
   assert.equal(fake.state.html.summary, '<p>Old summary</p>');
-  assert.deepEqual(fake.state.opened, [
-    { documentId: documentId('summary'), mode: 'suggest' },
-    { documentId: documentId('report'), mode: 'suggest' },
-  ], 'each session opens in the mode of the person, whatever the agent asks for');
+  assert.deepEqual(
+    fake.state.opened,
+    [
+      { documentId: documentId('summary'), mode: 'suggest' },
+      { documentId: documentId('report'), mode: 'suggest' },
+    ],
+    'each session opens in the mode of the person, whatever the agent asks for',
+  );
   assert.equal(fake.state.closed, 1, 'the sessions close after the turn');
 
   const followup = await post({ conversationId: data.conversationId, userId: 'alex', userMsg: 'What is the heading?', mode: 'direct' });
@@ -195,7 +205,10 @@ test('SessionTracker keeps one session per editor, enforces mode, rejects unknow
   assert.deepEqual(opened[0], { documentId: documentId('report'), mode: 'direct' });
 
   await tracker.openSession({ documentId: documentId('summary') });
-  assert.deepEqual(Array.from(tracker.sessions), [['report', sessionId(1)], ['summary', sessionId(2)]]);
+  assert.deepEqual(Array.from(tracker.sessions), [
+    ['report', sessionId(1)],
+    ['summary', sessionId(2)],
+  ]);
 
   const unknown = await tracker.openSession({ documentId: 'payroll' });
   assert.equal(unknown.isError, true);
@@ -242,10 +255,12 @@ test('the page gets its configuration, and the editor token of the person it nam
   assert.equal((await fetch(`${url}/token?user=nobody`)).status, 400);
 });
 
-test('the agents of two people work at the same time, each as that person\'s assistant', async () => {
+test("the agents of two people work at the same time, each as that person's assistant", async () => {
   const fake = createFakeCoauthor();
   let release!: () => void;
-  const bothRunning = new Promise<void>(resolve => { release = resolve; });
+  const bothRunning = new Promise<void>(resolve => {
+    release = resolve;
+  });
   let running = 0;
   const chat = new MultiEditorChat(fake.coauthor, {
     async run() {
@@ -261,7 +276,10 @@ test('the agents of two people work at the same time, each as that person\'s ass
 
   const replies = await Promise.all([chat.sendMessage(request, alex), chat.sendMessage({ ...request, userId: 'sam' }, sam)]);
 
-  assert.deepEqual(replies.map(r => r.assistantMsg), ['Done.', 'Done.']);
+  assert.deepEqual(
+    replies.map(r => r.assistantMsg),
+    ['Done.', 'Done.'],
+  );
   assert.deepEqual(fake.state.connected, ['alex', 'sam']);
 });
 

@@ -89,7 +89,9 @@ export class SnapshotChat {
       }
 
       feed.addNotice(
-        turn.applyMode === 'suggest' ? 'The changes were added to the document as suggestions.' : 'The changes were applied to the document.',
+        turn.applyMode === 'suggest'
+          ? 'The changes were added to the document as suggestions.'
+          : 'The changes were applied to the document.',
       );
     } catch (error) {
       feed.addError(`Could not apply the changes: ${describeCompareError(error)}`);

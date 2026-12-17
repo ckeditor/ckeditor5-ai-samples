@@ -13,7 +13,10 @@ export function logFlow(title: string, details: Record<string, unknown> = {}, le
   const fields = Object.entries(details).map(([label, value]) => {
     const formatted = formatValue(value);
     return formatted.includes('\n')
-      ? `  ${label}:\n${formatted.split('\n').map(line => `    ${line}`).join('\n')}`
+      ? `  ${label}:\n${formatted
+          .split('\n')
+          .map(line => `    ${line}`)
+          .join('\n')}`
       : `  ${label}: ${formatted}`;
   });
   const block = [`\n[${new Date().toISOString().slice(11, 19)}]${prefix} ${title}`, ...fields].join('\n');
@@ -22,7 +25,5 @@ export function logFlow(title: string, details: Record<string, unknown> = {}, le
 }
 
 export function errorDetails(error: unknown) {
-  return error instanceof Error
-    ? { name: error.name, message: error.message }
-    : { name: 'UnknownError', message: String(error) };
+  return error instanceof Error ? { name: error.name, message: error.message } : { name: 'UnknownError', message: String(error) };
 }

@@ -21,7 +21,7 @@ export async function runJob(): Promise<boolean> {
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null) as { error?: string } | null;
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
 
     throw new Error(body?.error ?? `The run did not start (HTTP ${response.status}).`);
   }

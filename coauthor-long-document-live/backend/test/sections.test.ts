@@ -66,7 +66,10 @@ test('a section whose heading repeats the id of an earlier heading belongs to no
   assert.deepEqual(!check.ok && check.touchedSectionIds, ['(a section with no id)']);
   assert.equal(checker.sectionOfBlock(copied, 'e21'), null);
 
-  assert.deepEqual(checker.check(copied, copied.replace('Risk text.', 'Fewer risks.'), legal), { ok: true, changedSectionIds: ['item-1a'] });
+  assert.deepEqual(checker.check(copied, copied.replace('Risk text.', 'Fewer risks.'), legal), {
+    ok: true,
+    changedSectionIds: ['item-1a'],
+  });
 });
 
 test('the section of a block is found by its data-id', () => {

@@ -29,7 +29,12 @@ export function createStepStream(): StepStream {
 }
 
 export const COAUTHOR_WRITE_TOOLS: ReadonlySet<string> = new Set([
-  'editDocument', 'replaceBlocks', 'rewriteBlocks', 'insertBlocks', 'removeBlocks', 'moveBlocks',
+  'editDocument',
+  'replaceBlocks',
+  'rewriteBlocks',
+  'insertBlocks',
+  'removeBlocks',
+  'moveBlocks',
 ]);
 
 export type CoauthorToolCall = {
@@ -41,8 +46,8 @@ export type CoauthorToolCall = {
 };
 
 export function readCoauthorToolCall({ toolCall, toolOutput }: ToolExecutionEndEvent): CoauthorToolCall {
-  const output = toolOutput.type === 'tool-error' ? '' : JSON.stringify(toolOutput.output) ?? '';
-  const input = toolCall.input && typeof toolCall.input === 'object' ? toolCall.input as Record<string, unknown> : {};
+  const output = toolOutput.type === 'tool-error' ? '' : (JSON.stringify(toolOutput.output) ?? '');
+  const input = toolCall.input && typeof toolCall.input === 'object' ? (toolCall.input as Record<string, unknown>) : {};
 
   return {
     toolName: toolCall.toolName,

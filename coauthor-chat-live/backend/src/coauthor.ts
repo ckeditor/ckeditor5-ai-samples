@@ -37,9 +37,15 @@ const DOCUMENT_TOOLS = [
 const BACKEND_PERMISSIONS = ['sessions:open', 'sessions:read', 'sessions:apply', 'sessions:close'];
 
 export function createDocumentSessionOpener({ documentId, ...environment }: CoauthorConfig) {
-  const send = createCoauthorRequest(environment, () => signToolkitToken(environment, {
-    auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: { [documentId]: {} } } },
-  }, 'chat-backend'));
+  const send = createCoauthorRequest(environment, () =>
+    signToolkitToken(
+      environment,
+      {
+        auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: { [documentId]: {} } } },
+      },
+      'chat-backend',
+    ),
+  );
 
   const closeSession = (sessionId: string) => send<void>('POST', `/sessions/${sessionId}/close`);
 

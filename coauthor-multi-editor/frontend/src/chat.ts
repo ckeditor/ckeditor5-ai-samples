@@ -55,9 +55,11 @@ export class MultiEditorAssistant {
       if (error) {
         feed.addError(`${title}: ${error}`);
       } else if (edited) {
-        feed.addNotice(turn.mode === 'suggest'
-          ? `${title}: the changes are in the document as suggestions.`
-          : `${title}: the changes are in the document.`);
+        feed.addNotice(
+          turn.mode === 'suggest'
+            ? `${title}: the changes are in the document as suggestions.`
+            : `${title}: the changes are in the document.`,
+        );
       }
     }
 

@@ -6,7 +6,12 @@ import { EDITOR_PLUGINS } from '../../editor/plugins.js';
 import type { PageConfig, User } from './api.js';
 
 export async function createPolicyEditor(
-  { editorElement, sidebarElement, presenceElement, pane }: {
+  {
+    editorElement,
+    sidebarElement,
+    presenceElement,
+    pane,
+  }: {
     editorElement: HTMLElement;
     sidebarElement: HTMLElement;
     presenceElement: HTMLElement;
@@ -24,8 +29,21 @@ export async function createPolicyEditor(
     licenseKey,
     plugins: [...EDITOR_PLUGINS, PresenceList],
     toolbar: [
-      'undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'link', '|', 'bulletedList', 'numberedList', 'insertTable', '|',
-      'comment', 'trackChanges',
+      'undo',
+      'redo',
+      '|',
+      'heading',
+      '|',
+      'bold',
+      'italic',
+      'link',
+      '|',
+      'bulletedList',
+      'numberedList',
+      'insertTable',
+      '|',
+      'comment',
+      'trackChanges',
     ],
     image: STANDARD_IMAGE_CONFIG,
     table: STANDARD_TABLE_CONFIG,

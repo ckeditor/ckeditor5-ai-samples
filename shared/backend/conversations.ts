@@ -43,9 +43,8 @@ export class ConversationStore<Turn extends BaseTurn> {
 
   findTurn(id: string, turnId: string, ownerId?: string): Turn {
     const conversation = this.conversations.get(id);
-    const turn = conversation && conversation.ownerId === ownerId
-      ? conversation.turns.find(candidate => candidate.id === turnId)
-      : undefined;
+    const turn =
+      conversation && conversation.ownerId === ownerId ? conversation.turns.find(candidate => candidate.id === turnId) : undefined;
 
     if (!turn) {
       throw new HttpError(404, 'Reply not found');
@@ -95,10 +94,7 @@ export function logTurn<Turn extends BaseTurn>(
   });
 }
 
-export function toModelMessages<Turn extends BaseTurn>(
-  turns: readonly Turn[],
-  describeOutcome: DescribeOutcome<Turn>,
-): ModelMessage[] {
+export function toModelMessages<Turn extends BaseTurn>(turns: readonly Turn[], describeOutcome: DescribeOutcome<Turn>): ModelMessage[] {
   return turns.flatMap((turn): ModelMessage[] => [
     { role: 'user', content: turn.userMsg },
     {

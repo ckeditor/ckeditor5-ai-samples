@@ -65,7 +65,7 @@ export function proposeChanges(
   }
 
   const collection = new ProposedChangesCollection(
-    changes.map((change, index) => states[index] ? { ...change, state: states[index] } : change),
+    changes.map((change, index) => (states[index] ? { ...change, state: states[index] } : change)),
   );
   const currentStates = collection.getChanges().map(change => change.state);
 
@@ -148,8 +148,8 @@ export class ReviewStateSaver {
 }
 
 const COMPARE_ERRORS: Record<string, string> = {
-  'documentcompare-session-mismatch': 'The changes belong to an earlier editing session, for example from before a page reload. ' +
-    'Send the request again.',
+  'documentcompare-session-mismatch':
+    'The changes belong to an earlier editing session, for example from before a page reload. Send the request again.',
   'documentcompare-invalid-patch': 'The changes no longer fit the document. Send the request again.',
 };
 

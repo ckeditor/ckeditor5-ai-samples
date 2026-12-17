@@ -3,19 +3,23 @@ import test from 'node:test';
 import { SectionSplitter } from '../src/sections.js';
 
 const splitter = new SectionSplitter();
-const snapshotHtml = '<h2 data-id="t">Agreement</h2><p data-id="i">Intro.</p>'
-  + '<h3 data-id="pay">Fees and payment</h3><p data-id="p1">Pay within <strong>ninety (90) days</strong>.</p><p data-id="p2">Interest applies.</p>'
-  + '<h3 data-id="dp">Data protection</h3><ul data-id="l"><li data-id="l1"><p data-id="l1p">Documented instructions.</p></li></ul>'
-  + '<h3 data-id="law">Governing law</h3><p data-id="g1">England and Wales.</p>';
+const snapshotHtml =
+  '<h2 data-id="t">Agreement</h2><p data-id="i">Intro.</p>' +
+  '<h3 data-id="pay">Fees and payment</h3><p data-id="p1">Pay within <strong>ninety (90) days</strong>.</p><p data-id="p2">Interest applies.</p>' +
+  '<h3 data-id="dp">Data protection</h3><ul data-id="l"><li data-id="l1"><p data-id="l1p">Documented instructions.</p></li></ul>' +
+  '<h3 data-id="law">Governing law</h3><p data-id="g1">England and Wales.</p>';
 const snapshot = splitter.split(snapshotHtml);
 
 test('SectionSplitter splits a document into the preamble and one section per heading', () => {
   assert.deepEqual(snapshot.preamble, ['<h2 data-id="t">Agreement</h2>', '<p data-id="i">Intro.</p>']);
-  assert.deepEqual(snapshot.sections.map(({ id, heading, text }) => ({ id, heading, text })), [
-    { id: 'pay', heading: 'Fees and payment', text: 'Pay within ninety (90) days.\nInterest applies.' },
-    { id: 'dp', heading: 'Data protection', text: 'Documented instructions.' },
-    { id: 'law', heading: 'Governing law', text: 'England and Wales.' },
-  ]);
+  assert.deepEqual(
+    snapshot.sections.map(({ id, heading, text }) => ({ id, heading, text })),
+    [
+      { id: 'pay', heading: 'Fees and payment', text: 'Pay within ninety (90) days.\nInterest applies.' },
+      { id: 'dp', heading: 'Data protection', text: 'Documented instructions.' },
+      { id: 'law', heading: 'Governing law', text: 'England and Wales.' },
+    ],
+  );
   assert.equal(splitter.find(snapshot.sections, ['payment'])?.id, 'pay');
   assert.equal(splitter.find(snapshot.sections, ['breach notification']), undefined);
 });

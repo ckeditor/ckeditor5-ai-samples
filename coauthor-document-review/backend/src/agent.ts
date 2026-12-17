@@ -38,9 +38,7 @@ export class ChecklistReviewAgent {
 function buildInstructions(checklist: Checklist): string {
   const titles = new Map(checklist.checks.map(check => [check.id, check.title]));
   const checks = checklist.checks.map(check => {
-    const missing = check.insertAfter
-      ? ` If the document has no such section, insert it after "${titles.get(check.insertAfter)}".`
-      : '';
+    const missing = check.insertAfter ? ` If the document has no such section, insert it after "${titles.get(check.insertAfter)}".` : '';
 
     return `- ${check.id}: ${check.title} (rule ${check.rule.id}).${missing}`;
   });

@@ -17,9 +17,9 @@ import { initialData } from './initialdata.js';
 import 'ckeditor5-ai-samples-shared/frontend/workspace.css';
 import './styles.css';
 
-const CONTEXT_PLUGINS = [
-  CloudServices, CloudServicesCommentsAdapter, CommentsRepository, PresenceList,
-] as unknown as NonNullable<ContextConfig['plugins']>;
+const CONTEXT_PLUGINS = [CloudServices, CloudServicesCommentsAdapter, CommentsRepository, PresenceList] as unknown as NonNullable<
+  ContextConfig['plugins']
+>;
 
 const TOOLBARS: Record<EditorId, EditorConfig> = {
   summary: {
@@ -27,8 +27,30 @@ const TOOLBARS: Record<EditorId, EditorConfig> = {
   },
   report: {
     toolbar: [
-      'undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'underline', 'strikethrough', '|', 'alignment', 'outdent', 'indent', '|',
-      'link', 'insertTable', 'blockQuote', 'horizontalLine', '|', 'bulletedList', 'numberedList', '|', 'comment', 'trackChanges',
+      'undo',
+      'redo',
+      '|',
+      'heading',
+      '|',
+      'bold',
+      'italic',
+      'underline',
+      'strikethrough',
+      '|',
+      'alignment',
+      'outdent',
+      'indent',
+      '|',
+      'link',
+      'insertTable',
+      'blockQuote',
+      'horizontalLine',
+      '|',
+      'bulletedList',
+      'numberedList',
+      '|',
+      'comment',
+      'trackChanges',
     ],
     image: {
       toolbar: ['imageStyle:inline', 'imageStyle:block', 'imageStyle:side', '|', 'toggleImageCaption', 'imageTextAlternative', 'linkImage'],
@@ -38,7 +60,22 @@ const TOOLBARS: Record<EditorId, EditorConfig> = {
     },
   },
   appendix: {
-    toolbar: ['undo', 'redo', '|', 'heading', '|', 'bold', 'italic', '|', 'insertTable', 'bulletedList', 'numberedList', '|', 'comment', 'trackChanges'],
+    toolbar: [
+      'undo',
+      'redo',
+      '|',
+      'heading',
+      '|',
+      'bold',
+      'italic',
+      '|',
+      'insertTable',
+      'bulletedList',
+      'numberedList',
+      '|',
+      'comment',
+      'trackChanges',
+    ],
     table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', 'toggleTableCaption'] },
   },
 };
@@ -77,8 +114,8 @@ export class MultiEditorPage {
       legend: 'AI changes',
       value: 'suggest',
       options: [
-        { value: 'suggest', label: 'Suggest', title: 'The agent\'s edits arrive as suggestions, which you accept or reject' },
-        { value: 'direct', label: 'Edit', title: 'The agent\'s edits change the document directly' },
+        { value: 'suggest', label: 'Suggest', title: "The agent's edits arrive as suggestions, which you accept or reject" },
+        { value: 'direct', label: 'Edit', title: "The agent's edits change the document directly" },
       ],
     });
 
@@ -117,10 +154,14 @@ export class MultiEditorPage {
       cloudServices: { bundleVersion: info.bundleVersion },
       collaboration: { channelId: info.documentId },
       initialData: initialData[info.id],
-    }).catch(error => this.onEditorError(new Error(
-      `"${info.title}": ${error instanceof Error ? error.message : String(error)}. Its editor bundle comes from npm run upload-bundle`,
-      { cause: error },
-    )));
+    }).catch(error =>
+      this.onEditorError(
+        new Error(
+          `"${info.title}": ${error instanceof Error ? error.message : String(error)}. Its editor bundle comes from npm run upload-bundle`,
+          { cause: error },
+        ),
+      ),
+    );
 
     editor.ui.focusTracker.on('change:isFocused', (_event, _name, isFocused) => {
       if (isFocused) {

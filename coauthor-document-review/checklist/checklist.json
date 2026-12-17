@@ -17,11 +17,7 @@
         "type": "number",
         "pattern": "\\((\\d+)\\)\\s*days",
         "unit": "days",
-        "bands": [
-          { "max": 30, "severity": "green" },
-          { "max": 60, "severity": "yellow" },
-          { "severity": "red" }
-        ]
+        "bands": [{ "max": 30, "severity": "green" }, { "max": 60, "severity": "yellow" }, { "severity": "red" }]
       },
       "reference": "late-payment-3-5"
     },
@@ -38,11 +34,7 @@
         "type": "number",
         "pattern": "\\((\\d+)\\)\\s*months?",
         "unit": "months",
-        "bands": [
-          { "min": 12, "severity": "green" },
-          { "min": 6, "severity": "yellow" },
-          { "severity": "red" }
-        ]
+        "bands": [{ "min": 12, "severity": "green" }, { "min": 6, "severity": "yellow" }, { "severity": "red" }]
       }
     },
     {
@@ -58,11 +50,7 @@
         "type": "number",
         "pattern": "\\((\\d+)\\)\\s*years?",
         "unit": "years",
-        "bands": [
-          { "min": 5, "severity": "green" },
-          { "min": 3, "severity": "yellow" },
-          { "severity": "red" }
-        ]
+        "bands": [{ "min": 5, "severity": "green" }, { "min": 3, "severity": "yellow" }, { "severity": "red" }]
       }
     },
     {
@@ -94,11 +82,7 @@
         "type": "number",
         "pattern": "\\((\\d+)\\)\\s*hours",
         "unit": "hours",
-        "bands": [
-          { "max": 48, "severity": "green" },
-          { "max": 72, "severity": "yellow" },
-          { "severity": "red" }
-        ]
+        "bands": [{ "max": 48, "severity": "green" }, { "max": 72, "severity": "yellow" }, { "severity": "red" }]
       },
       "missingSeverity": "red",
       "insertAfter": "data-protection",
@@ -117,11 +101,7 @@
         "type": "number",
         "pattern": "\\((\\d+)\\)\\s*days",
         "unit": "days",
-        "bands": [
-          { "max": 30, "severity": "green" },
-          { "max": 90, "severity": "yellow" },
-          { "severity": "red" }
-        ]
+        "bands": [{ "max": 30, "severity": "green" }, { "max": 90, "severity": "yellow" }, { "severity": "red" }]
       }
     },
     {

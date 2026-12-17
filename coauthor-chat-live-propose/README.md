@@ -115,23 +115,23 @@ the changes that you applied or rejected show that way, and are not offered agai
 
 ## The files
 
-| File                                                                              | What it holds                                                                                         |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`editor/plugins.ts`](editor/plugins.ts)                                          | The shared content and RTC plugins for the browser editor and the editor bundle                       |
-| [`editor/bundle.ts`](editor/bundle.ts)                                            | The editor bundle that `npm run upload-bundle` builds and uploads                                     |
-| [`frontend/src/main.ts`](frontend/src/main.ts)                                    | The RTC editor with the Proposed changes UI, presence list, and user switcher                         |
-| [`frontend/src/chat.ts`](frontend/src/chat.ts)                                    | `ProposeChat`: sends snapshots, renders proposed changes, and saves review decisions                  |
-| [`frontend/src/api.ts`](frontend/src/api.ts)                                      | Typed requests for `/config`, `/chat`, and review persistence                                         |
-| [`backend/src/server.ts`](backend/src/server.ts)                                  | Composition root and HTTP routes (`/config`, `/token`, `/conversations`, `/chat`, and review updates) |
-| [`backend/src/chat.ts`](backend/src/chat.ts)                                      | `ProposeChatService`: runs snapshot turns, returns proposals without applying, and stores reviews     |
-| [`backend/src/agent.ts`](backend/src/agent.ts)                                    | `PolicyChatAgent`: `ToolLoopAgent` with `lookupPolicyFacts` and Coauthor document tools               |
-| [`backend/src/types.ts`](backend/src/types.ts)                                    | Request validation schemas and response types                                                         |
-| [`shared/backend/coauthor-snapshot.ts`](../shared/backend/coauthor-snapshot.ts)   | `CoauthorSnapshotSessions`: snapshot session lifecycle (`open`, `readEdits`, `close`)                 |
-| [`shared/backend/conversations.ts`](../shared/backend/conversations.ts)           | `ConversationStore` and model message history formatting                                              |
-| [`shared/backend/routes.ts`](../shared/backend/routes.ts)                         | Shared `/config`, `/token`, and `/conversations` route helpers                                        |
-| [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts)             | Signs editor tokens for real-time collaboration                                                       |
-| [`shared/frontend/editing-toolkit.ts`](../shared/frontend/editing-toolkit.ts)     | `DocumentCompare` snapshots, `ProposedChanges` review UI, and `ReviewStateSaver`                      |
-| [`shared/frontend/conversation-client.ts`](../shared/frontend/conversation-client.ts) | `ConversationClient`: browser client and history adapter for `/conversations`                     |
+| File                                                                                  | What it holds                                                                                         |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`editor/plugins.ts`](editor/plugins.ts)                                              | The shared content and RTC plugins for the browser editor and the editor bundle                       |
+| [`editor/bundle.ts`](editor/bundle.ts)                                                | The editor bundle that `npm run upload-bundle` builds and uploads                                     |
+| [`frontend/src/main.ts`](frontend/src/main.ts)                                        | The RTC editor with the Proposed changes UI, presence list, and user switcher                         |
+| [`frontend/src/chat.ts`](frontend/src/chat.ts)                                        | `ProposeChat`: sends snapshots, renders proposed changes, and saves review decisions                  |
+| [`frontend/src/api.ts`](frontend/src/api.ts)                                          | Typed requests for `/config`, `/chat`, and review persistence                                         |
+| [`backend/src/server.ts`](backend/src/server.ts)                                      | Composition root and HTTP routes (`/config`, `/token`, `/conversations`, `/chat`, and review updates) |
+| [`backend/src/chat.ts`](backend/src/chat.ts)                                          | `ProposeChatService`: runs snapshot turns, returns proposals without applying, and stores reviews     |
+| [`backend/src/agent.ts`](backend/src/agent.ts)                                        | `PolicyChatAgent`: `ToolLoopAgent` with `lookupPolicyFacts` and Coauthor document tools               |
+| [`backend/src/types.ts`](backend/src/types.ts)                                        | Request validation schemas and response types                                                         |
+| [`shared/backend/coauthor-snapshot.ts`](../shared/backend/coauthor-snapshot.ts)       | `CoauthorSnapshotSessions`: snapshot session lifecycle (`open`, `readEdits`, `close`)                 |
+| [`shared/backend/conversations.ts`](../shared/backend/conversations.ts)               | `ConversationStore` and model message history formatting                                              |
+| [`shared/backend/routes.ts`](../shared/backend/routes.ts)                             | Shared `/config`, `/token`, and `/conversations` route helpers                                        |
+| [`shared/backend/editor-token.ts`](../shared/backend/editor-token.ts)                 | Signs editor tokens for real-time collaboration                                                       |
+| [`shared/frontend/editing-toolkit.ts`](../shared/frontend/editing-toolkit.ts)         | `DocumentCompare` snapshots, `ProposedChanges` review UI, and `ReviewStateSaver`                      |
+| [`shared/frontend/conversation-client.ts`](../shared/frontend/conversation-client.ts) | `ConversationClient`: browser client and history adapter for `/conversations`                         |
 
 The look of the page, the assistant panel, editor presets, model setup, and the REST and MCP calls to Coauthor come from
 [`shared/`](../shared), which all the samples use.

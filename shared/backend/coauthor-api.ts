@@ -39,8 +39,9 @@ export async function connectCoauthorMcp(
       tools: definitions.tools.filter(tool => toolNames.includes(tool.name)),
     });
 
-    const instructions = client.instructions ?? (await client.readResource({ uri: INSTRUCTIONS_URI }))
-      .contents.map(content => 'text' in content ? content.text : '').join('\n');
+    const instructions =
+      client.instructions ??
+      (await client.readResource({ uri: INSTRUCTIONS_URI })).contents.map(content => ('text' in content ? content.text : '')).join('\n');
 
     return { tools, instructions, close: () => client.close() };
   } catch (error) {

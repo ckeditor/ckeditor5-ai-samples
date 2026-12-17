@@ -25,7 +25,7 @@ const user = currentPerson(users);
 showPerson(
   { me: document.querySelector<HTMLElement>('#me')!, badge: document.querySelector<HTMLElement>('#whoami')! },
   { name: user.name, role: 'People team' },
-  'Reviews the assistant\'s changes',
+  "Reviews the assistant's changes",
 );
 showPersonLinks(document.querySelector<HTMLElement>('#people')!, users, user);
 document.title = `Remote work policy · ${user.name}`;
@@ -35,11 +35,7 @@ const onEditorError = showEditorErrors(document.querySelector<HTMLElement>('.edi
 const editor = await ClassicEditor.create({
   attachTo: document.querySelector<HTMLElement>('#editor')!,
   licenseKey,
-  plugins: [
-    ...EDITOR_PLUGINS,
-    ...EDITING_TOOLKIT_PLUGINS,
-    PresenceList,
-  ],
+  plugins: [...EDITOR_PLUGINS, ...EDITING_TOOLKIT_PLUGINS, PresenceList],
   toolbar: STANDARD_TOOLBAR,
   image: STANDARD_IMAGE_CONFIG,
   table: STANDARD_TABLE_CONFIG,

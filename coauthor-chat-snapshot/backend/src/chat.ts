@@ -16,7 +16,7 @@ const EDIT_OUTCOMES: Record<ConversationTurn['applyMode'], string> = {
   suggest: 'Edits added to the document as suggestions.',
 };
 
-const describeOutcome = (turn: ConversationTurn) => turn.proposal ? EDIT_OUTCOMES[turn.applyMode] : 'No document edits.';
+const describeOutcome = (turn: ConversationTurn) => (turn.proposal ? EDIT_OUTCOMES[turn.applyMode] : 'No document edits.');
 
 export function createChat({ openDocumentSession, runAgent }: ChatDependencies) {
   const conversations = createConversationStore<ConversationTurn>();

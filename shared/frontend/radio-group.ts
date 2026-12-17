@@ -2,7 +2,13 @@ export type RadioOption<Value extends string> = { value: Value; label: string; t
 
 export function createRadioGroup<Value extends string>(
   container: HTMLElement,
-  { name, legend, options, value, onChange }: {
+  {
+    name,
+    legend,
+    options,
+    value,
+    onChange,
+  }: {
     name: string;
     legend: string;
     options: ReadonlyArray<RadioOption<Value>>;

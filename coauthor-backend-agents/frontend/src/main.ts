@@ -22,7 +22,11 @@ let renderedView: string | null = null;
 let renderId = 0;
 const openSteps = new Set<string>();
 const BADGES: Record<JobState['status'], string> = {
-  idle: 'Scheduled', preparing: 'Running', running: 'Running', done: 'Done', failed: 'Failed',
+  idle: 'Scheduled',
+  preparing: 'Running',
+  running: 'Running',
+  done: 'Done',
+  failed: 'Failed',
 };
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -71,14 +75,18 @@ function renderChrome(): void {
   const view = currentView();
 
   showCrumbs(view);
-  document.querySelectorAll<HTMLElement>('[data-view]').forEach(link => link.classList.toggle('is-active', link.dataset.view === view.name));
-  document.querySelector('#doc-nav')!.replaceChildren(...config.documents.map(item => {
-    const link = el('a', { href: `#doc/${item.id}` }, item.title);
+  document
+    .querySelectorAll<HTMLElement>('[data-view]')
+    .forEach(link => link.classList.toggle('is-active', link.dataset.view === view.name));
+  document.querySelector('#doc-nav')!.replaceChildren(
+    ...config.documents.map(item => {
+      const link = el('a', { href: `#doc/${item.id}` }, item.title);
 
-    link.classList.toggle('is-active', view.name === 'document' && view.id === item.id);
+      link.classList.toggle('is-active', view.name === 'document' && view.id === item.id);
 
-    return link;
-  }));
+      return link;
+    }),
+  );
 }
 
 function showCrumbs(view: View): void {
@@ -126,32 +134,62 @@ async function render(): Promise<void> {
 }
 
 function automationsView(): HTMLElement {
-  const header = el('div', { class: 'page-head' },
-    el('div', {},
+  const header = el(
+    'div',
+    { class: 'page-head' },
+    el(
+      'div',
+      {},
       el('h1', {}, 'Regulation update'),
-      el('p', { class: 'muted' }, 'Runs when legal publishes a change notice. Agents update every affected policy on their own, and their changes wait as suggestions for review.'),
+      el(
+        'p',
+        { class: 'muted' },
+        'Runs when legal publishes a change notice. Agents update every affected policy on their own, and their changes wait as suggestions for review.',
+      ),
     ),
   );
 
-  const run = el('section', { class: 'job' },
-    el('div', { class: 'job__head' },
-      el('div', {},
-        el('div', { class: 'job__title' }, 'Remote Work Act 2026'),
-        el('div', { class: 'muted small' }, jobStatusText()),
-      ),
+  const run = el(
+    'section',
+    { class: 'job' },
+    el(
+      'div',
+      { class: 'job__head' },
+      el('div', {}, el('div', { class: 'job__title' }, 'Remote Work Act 2026'), el('div', { class: 'muted small' }, jobStatusText())),
       el('span', { class: `badge badge_${job.status}` }, BADGES[job.status]),
     ),
-    el('table', { class: 'job__table' },
+    el(
+      'table',
+      { class: 'job__table' },
       el('thead', {}, el('tr', {}, el('th', {}, 'Document'), ...config.agents.map(agent => el('th', {}, agentLabel(agent.name))))),
-      el('tbody', {}, ...config.documents.map(item => el('tr', {},
-        el('td', {}, el('a', { href: `#doc/${item.id}`, class: 'doc-link' }, item.title), el('div', { class: 'muted small' }, item.owner)),
-        ...config.agents.map(agent => el('td', {}, agentCell(item.id, agent.id))),
-      ))),
+      el(
+        'tbody',
+        {},
+        ...config.documents.map(item =>
+          el(
+            'tr',
+            {},
+            el(
+              'td',
+              {},
+              el('a', { href: `#doc/${item.id}`, class: 'doc-link' }, item.title),
+              el('div', { class: 'muted small' }, item.owner),
+            ),
+            ...config.agents.map(agent => el('td', {}, agentCell(item.id, agent.id))),
+          ),
+        ),
+      ),
     ),
   );
 
-  const actions = el('div', { class: 'job__foot' },
-    el('span', { class: 'muted small' }, 'Each agent works in its own session on the live document, in suggest mode. Nothing changes until a person accepts.'),
+  const actions = el(
+    'div',
+    { class: 'job__foot' },
+    el(
+      'span',
+      { class: 'muted small' },
+      'Each agent works in its own session on the live document, in suggest mode. Nothing changes until a person accepts.',
+    ),
   );
 
   if (!['preparing', 'running'].includes(job.status)) {
@@ -204,16 +242,18 @@ function agentCell(documentId: string, agentId: string): HTMLElement {
   }
 
   if (progress.status === 'error') {
-    return el('div', {},
+    return el(
+      'div',
+      {},
       el('span', { class: 'state state_failed' }, 'Failed'),
       el('div', { class: 'summary' }, progress.summary),
       stepsOf(documentId, agentId, progress),
     );
   }
 
-  const result = progress.suggestions ?
-    el('span', { class: 'state state_review' }, `${plural(progress.suggestions, 'suggestion')} to review`) :
-    el('span', { class: 'state state_ok' }, 'No changes needed');
+  const result = progress.suggestions
+    ? el('span', { class: 'state state_review' }, `${plural(progress.suggestions, 'suggestion')} to review`)
+    : el('span', { class: 'state state_ok' }, 'No changes needed');
 
   return el('div', {}, result, el('div', { class: 'summary' }, progress.summary), stepsOf(documentId, agentId, progress));
 }
@@ -239,7 +279,9 @@ function stepsOf(documentId: string, agentId: string, progress: AgentProgress): 
   const time = progress.finishedAt ? ` · ${duration(progress.finishedAt - progress.startedAt)}` : '';
   const details = el('details', { class: 'coauthor-steps' });
 
-  const summary = el('summary', {},
+  const summary = el(
+    'summary',
+    {},
     icon(['M4 2h5l3 3v9H4z', 'M9 2v3h3M6.5 8.5h3M6.5 11h3']),
     el('b', {}, 'Coauthor'),
     el('span', {}, `${plural(progress.steps.length, 'step')}${time}`),
@@ -260,7 +302,9 @@ function stepsOf(documentId: string, agentId: string, progress: AgentProgress): 
 }
 
 function stepItem(step: Step): HTMLElement {
-  return el('li', { class: `step step_${step.kind}`, title: step.call ?? '' },
+  return el(
+    'li',
+    { class: `step step_${step.kind}`, title: step.call ?? '' },
     el('span', { class: 'step__text' }, step.text),
     step.tag ? el('span', { class: `step__tag step__tag_${step.tag.replace(/\s+/g, '-')}` }, step.tag) : null,
   );
@@ -270,24 +314,39 @@ function inboxView(): HTMLElement {
   const items = job.status === 'done' ? config.documents.filter(item => pendingIn(item.id)) : [];
 
   if (!items.length) {
-    return el('div', { class: 'page' }, el('div', { class: 'page-head' }, el('h1', {}, 'Inbox')), el('p', { class: 'muted' }, 'Nothing waits for you.'));
+    return el(
+      'div',
+      { class: 'page' },
+      el('div', { class: 'page-head' }, el('h1', {}, 'Inbox')),
+      el('p', { class: 'muted' }, 'Nothing waits for you.'),
+    );
   }
 
-  return el('div', { class: 'page' },
+  return el(
+    'div',
+    { class: 'page' },
     el('div', { class: 'page-head' }, el('h1', {}, 'Inbox')),
-    el('div', { class: 'inbox' }, ...items.map(item => {
-      const authors = config.agents.filter(agent => job.documents[item.id][agent.id]?.suggestions).map(agent => agent.name);
+    el(
+      'div',
+      { class: 'inbox' },
+      ...items.map(item => {
+        const authors = config.agents.filter(agent => job.documents[item.id][agent.id]?.suggestions).map(agent => agent.name);
 
-      return el('a', { class: 'inbox__item', href: `#doc/${item.id}` },
-        el('span', { class: 'inbox__dot' }),
-        el('div', { class: 'inbox__text' },
-          el('b', {}, item.title),
-          el('div', { class: 'muted' }, `${plural(pendingIn(item.id), 'suggestion')} from ${authors.join(' and ')} wait for your review`),
-        ),
-        el('span', { class: 'muted small' }, 'Regulation update'),
-        el('span', { class: 'btn' }, 'Review'),
-      );
-    })),
+        return el(
+          'a',
+          { class: 'inbox__item', href: `#doc/${item.id}` },
+          el('span', { class: 'inbox__dot' }),
+          el(
+            'div',
+            { class: 'inbox__text' },
+            el('b', {}, item.title),
+            el('div', { class: 'muted' }, `${plural(pendingIn(item.id), 'suggestion')} from ${authors.join(' and ')} wait for your review`),
+          ),
+          el('span', { class: 'muted small' }, 'Regulation update'),
+          el('span', { class: 'btn' }, 'Review'),
+        );
+      }),
+    ),
   );
 }
 

@@ -55,32 +55,47 @@ export class SectionAccess extends Plugin {
 
     this.registerSectionHeading();
 
-    this.listenTo<ModelCanEditAtEvent>(model, 'canEditAt', (event, [selection]) => {
-      if (selection && Array.from(selection.getRanges()).some(range => !this.canEditRange(range))) {
-        event.return = false;
-        event.stop();
-      }
-    }, { priority: 'high' });
+    this.listenTo<ModelCanEditAtEvent>(
+      model,
+      'canEditAt',
+      (event, [selection]) => {
+        if (selection && Array.from(selection.getRanges()).some(range => !this.canEditRange(range))) {
+          event.return = false;
+          event.stop();
+        }
+      },
+      { priority: 'high' },
+    );
 
-    this.listenTo<ModelDeleteContentEvent>(model, 'deleteContent', (event, [selection]) => {
-      if (Array.from(selection.getRanges()).some(range => !this.canEditRange(range))) {
-        event.stop();
+    this.listenTo<ModelDeleteContentEvent>(
+      model,
+      'deleteContent',
+      (event, [selection]) => {
+        if (Array.from(selection.getRanges()).some(range => !this.canEditRange(range))) {
+          event.stop();
 
-        const ranges = Array.from(model.document.selection.getRanges());
-        const backward = model.document.selection.isBackward;
+          const ranges = Array.from(model.document.selection.getRanges());
+          const backward = model.document.selection.isBackward;
 
-        model.enqueueChange({ isUndoable: false }, writer => writer.setSelection(ranges, { backward }));
-      }
-    }, { priority: 'high' });
+          model.enqueueChange({ isUndoable: false }, writer => writer.setSelection(ranges, { backward }));
+        }
+      },
+      { priority: 'high' },
+    );
 
     const headingCommand = editor.commands.get('heading');
 
     if (headingCommand) {
-      this.listenTo(headingCommand, 'execute', (event, [options]: [{ value?: string }?]) => {
-        if (options?.value === SECTION_HEADING.model) {
-          event.stop();
-        }
-      }, { priority: 'high' });
+      this.listenTo(
+        headingCommand,
+        'execute',
+        (event, [options]: [{ value?: string }?]) => {
+          if (options?.value === SECTION_HEADING.model) {
+            event.stop();
+          }
+        },
+        { priority: 'high' },
+      );
     }
 
     if (editor.plugins.has(ClipboardPipeline)) {

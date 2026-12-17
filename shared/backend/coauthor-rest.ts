@@ -37,11 +37,7 @@ export function toolkitUrl({ url, environmentId }: CoauthorEnvironment): string 
   return new URL(`/toolkit/v1/environments/${environmentId}`, url).href;
 }
 
-export function signToolkitToken(
-  { environmentId, accessKey }: CoauthorEnvironment,
-  claims: JWTPayload,
-  subject?: string,
-): Promise<string> {
+export function signToolkitToken({ environmentId, accessKey }: CoauthorEnvironment, claims: JWTPayload, subject?: string): Promise<string> {
   const issuedAt = Math.floor(Date.now() / 1000);
   const token = new SignJWT(claims)
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
@@ -68,7 +64,7 @@ export function createCoauthorRequest(environment: CoauthorEnvironment, getToken
       throw new Error(`Coauthor ${method} ${path} failed (HTTP ${response.status}): ${await response.text()}`);
     }
 
-    return response.status === 204 ? undefined as T : await response.json() as T;
+    return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
   };
 }
 

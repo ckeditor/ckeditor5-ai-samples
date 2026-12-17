@@ -27,11 +27,15 @@ const usage = {
 };
 const call = (toolName: string, input: object) => ({
   content: [{ type: 'tool-call' as const, toolCallId: toolName, toolName, input: JSON.stringify(input) }],
-  finishReason: { unified: 'tool-calls' as const, raw: undefined }, usage, warnings: [],
+  finishReason: { unified: 'tool-calls' as const, raw: undefined },
+  usage,
+  warnings: [],
 });
 const reply = (text: string) => ({
   content: [{ type: 'text' as const, text }],
-  finishReason: { unified: 'stop' as const, raw: undefined }, usage, warnings: [],
+  finishReason: { unified: 'stop' as const, raw: undefined },
+  usage,
+  warnings: [],
 });
 async function listen(server: Server) {
   server.listen(0, '127.0.0.1');
@@ -61,26 +65,30 @@ function createFakeCoauthor() {
         }),
       },
       readWorkingCopy: async () => ({ html: '', workingCopyVersion: 0 }),
-      apply: async () => { throw new Error('the job never applies: Coauthor writes each edit at once'); },
-      close: async () => { log.push(`close ${documentId} ${actor.id}`); },
+      apply: async () => {
+        throw new Error('the job never applies: Coauthor writes each edit at once');
+      },
+      close: async () => {
+        log.push(`close ${documentId} ${actor.id}`);
+      },
     };
   };
 
   return { log, edits, sessions: { open } };
 }
 
-function jobWith(
-  run: PolicyJobConfig['agent']['run'],
-  overrides: Partial<PolicyJobConfig> = {},
-  startsFresh = false,
-) {
+function jobWith(run: PolicyJobConfig['agent']['run'], overrides: Partial<PolicyJobConfig> = {}, startsFresh = false) {
   const coauthor = createFakeCoauthor();
   const changes: JobState[] = [];
   let resets = 0;
   const job = new PolicyJob({
     documents: DOCUMENTS,
     agents: AGENTS,
-    store: { reset: async () => { resets++; } },
+    store: {
+      reset: async () => {
+        resets++;
+      },
+    },
     sessions: coauthor.sessions,
     agent: { run },
     startsFresh,
@@ -130,23 +138,30 @@ test('a run gives each policy to Policy bot, then to Compliance check, each in i
   assert.ok(changes.some(state => state.status === 'running'));
 
   for (const document of DOCUMENTS) {
-    assert.deepEqual(coauthor.log.filter(line => line.includes(document.id)), [
-      `open ${document.id} policy-bot`,
-      `close ${document.id} policy-bot`,
-      `open ${document.id} compliance-check`,
-      `close ${document.id} compliance-check`,
-    ], 'the next agent opens its session after the one before it closed');
+    assert.deepEqual(
+      coauthor.log.filter(line => line.includes(document.id)),
+      [
+        `open ${document.id} policy-bot`,
+        `close ${document.id} policy-bot`,
+        `open ${document.id} compliance-check`,
+        `close ${document.id} compliance-check`,
+      ],
+      'the next agent opens its session after the one before it closed',
+    );
   }
 
   const hybrid = job.state.documents['hybrid-work-policy']['policy-bot'];
   assert.equal(hybrid.status, 'done');
   assert.equal(hybrid.summary, 'Policy bot is done.');
   assert.equal(hybrid.suggestions, 3);
-  assert.deepEqual(hybrid.steps.map(step => [step.text, step.tag]), [
-    ['Opened the live document', 'suggestions only'],
-    ['Read the document', undefined],
-    ['Changed text', 'checked'],
-  ]);
+  assert.deepEqual(
+    hybrid.steps.map(step => [step.text, step.tag]),
+    [
+      ['Opened the live document', 'suggestions only'],
+      ['Read the document', undefined],
+      ['Changed text', 'checked'],
+    ],
+  );
   assert.ok(hybrid.finishedAt);
 
   const quiet = job.state.documents['equipment-policy']['compliance-check'];
@@ -172,7 +187,11 @@ test('a failed agent stops only itself: its session closes, and the next agent s
 
 test('a run whose policies cannot be created fails, opens no session, and says why', async () => {
   const { job, coauthor } = jobWith(async () => ({ text: '' }), {
-    store: { reset: async () => { throw new Error('Cloud Services refused'); } },
+    store: {
+      reset: async () => {
+        throw new Error('Cloud Services refused');
+      },
+    },
   });
 
   await job.run();
@@ -199,11 +218,13 @@ test('POST /job/run runs both agents on every policy, and the page follows the r
   const agent = new PolicyAgent(model);
   const events = new JobEventStream();
   let letRunStart = () => {};
-  const started = new Promise<void>(resolve => { letRunStart = resolve; });
-  const { job, coauthor } = jobWith(
-    (definition, document, session, onToolCall) => agent.run(definition, document, session, onToolCall),
-    { onChange: state => events.emit(state), store: { reset: () => started } },
-  );
+  const started = new Promise<void>(resolve => {
+    letRunStart = resolve;
+  });
+  const { job, coauthor } = jobWith((definition, document, session, onToolCall) => agent.run(definition, document, session, onToolCall), {
+    onChange: state => events.emit(state),
+    store: { reset: () => started },
+  });
   const server = createServer(createServerApp({ job, events, pageConfig, signEditorToken: async user => `token-of-${user.id}` }));
   t.after(() => server.close());
   const url = await listen(server);
@@ -233,8 +254,10 @@ test('POST /job/run runs both agents on every policy, and the page follows the r
     buffer = events.pop()!;
     streamed.push(...events.map(event => (JSON.parse(event.replace(/^data: /, '')) as JobState).status));
   }
-  assert.ok(streamed.includes('preparing') && streamed.includes('running') && streamed.includes('done'),
-    `the page sees the run start and finish, it saw: ${[...new Set(streamed)].join(', ')}`);
+  assert.ok(
+    streamed.includes('preparing') && streamed.includes('running') && streamed.includes('done'),
+    `the page sees the run start and finish, it saw: ${[...new Set(streamed)].join(', ')}`,
+  );
 
   const state: JobState = await (await fetch(`${url}/job`)).json();
   assert.equal(state.status, 'done');
@@ -245,12 +268,17 @@ test('POST /job/run runs both agents on every policy, and the page follows the r
     assert.equal(state.documents[document.id]['compliance-check'].suggestions, 2);
   }
   assert.equal(coauthor.edits.length, DOCUMENTS.length * AGENTS.length);
-  assert.ok(coauthor.edits.every(edit => edit.oldString === (edit.actor === 'policy-bot' ? 'by e-mail' : 'urgent messages')),
-    'each agent edits with its own prompt');
+  assert.ok(
+    coauthor.edits.every(edit => edit.oldString === (edit.actor === 'policy-bot' ? 'by e-mail' : 'urgent messages')),
+    'each agent edits with its own prompt',
+  );
   assert.equal(coauthor.log.filter(line => line.startsWith('close')).length, DOCUMENTS.length * AGENTS.length);
 
   const config = await (await fetch(`${url}/config`)).json();
-  assert.deepEqual(config.agents, [{ id: 'policy-bot', name: 'Policy bot' }, { id: 'compliance-check', name: 'Compliance check' }]);
+  assert.deepEqual(config.agents, [
+    { id: 'policy-bot', name: 'Policy bot' },
+    { id: 'compliance-check', name: 'Compliance check' },
+  ]);
   assert.ok(!JSON.stringify(config).includes('<h2>'), 'the page gets no policy HTML: it loads the policies from Cloud Services');
 
   assert.equal(await (await fetch(`${url}/token?user=alex`)).text(), 'token-of-alex');
@@ -266,7 +294,10 @@ test('each agent gets its own prompt, the Coauthor tools and guide, and the titl
 
   assert.equal(result.text, 'Complies, no changes needed.');
   const firstCall = model.doGenerateCalls[0];
-  assert.deepEqual(firstCall.tools?.map(definition => definition.name), ['editDocument']);
+  assert.deepEqual(
+    firstCall.tools?.map(definition => definition.name),
+    ['editDocument'],
+  );
   const prompt = JSON.stringify(firstCall.prompt);
   assert.ok(prompt.includes('You are Compliance check'));
   assert.ok(prompt.includes(JSON.stringify(REGULATION).slice(1, -1)), 'Compliance check reads the full regulation');
@@ -291,10 +322,20 @@ test('a step says whether the check of the editor let a write through', () => {
     toolCall: { toolName: 'replaceBlocks', input: { from: 'e3' } },
     toolOutput: { type: 'tool-result', output: { content: [{ type: 'text', text: 'Written as 2 suggestions.' }] } },
   });
-  assert.deepEqual(checked, { step: { kind: 'edit', text: 'Replaced a block', tag: 'checked', call: 'MCP tool: replaceBlocks' }, suggestions: 2 });
+  assert.deepEqual(checked, {
+    step: { kind: 'edit', text: 'Replaced a block', tag: 'checked', call: 'MCP tool: replaceBlocks' },
+    suggestions: 2,
+  });
 
-  const otherWords = describeToolCall({ toolCall: { toolName: 'insertBlocks', input: {} }, toolOutput: { type: 'tool-result', output: 'Done.' } });
-  assert.deepEqual([otherWords.step.tag, otherWords.suggestions], ['checked', 0], 'a write that Coauthor did not refuse is checked, whatever its words');
+  const otherWords = describeToolCall({
+    toolCall: { toolName: 'insertBlocks', input: {} },
+    toolOutput: { type: 'tool-result', output: 'Done.' },
+  });
+  assert.deepEqual(
+    [otherWords.step.tag, otherWords.suggestions],
+    ['checked', 0],
+    'a write that Coauthor did not refuse is checked, whatever its words',
+  );
 
   const refused = describeToolCall({
     toolCall: { toolName: 'editDocument', input: { edits: [{}] } },
@@ -302,12 +343,25 @@ test('a step says whether the check of the editor let a write through', () => {
   });
   assert.deepEqual([refused.step.text, refused.step.tag, refused.suggestions], ['Changed text', 'refused', 0]);
 
-  const failed = describeToolCall({ toolCall: { toolName: 'insertBlocks', input: {} }, toolOutput: { type: 'tool-error', error: new Error('HTTP 500') } });
+  const failed = describeToolCall({
+    toolCall: { toolName: 'insertBlocks', input: {} },
+    toolOutput: { type: 'tool-error', error: new Error('HTTP 500') },
+  });
   assert.equal(failed.step.tag, 'refused');
 
-  const search = describeToolCall({ toolCall: { toolName: 'searchDocument', input: { query: 'e-mail' } }, toolOutput: { type: 'tool-result', output: '' } });
+  const search = describeToolCall({
+    toolCall: { toolName: 'searchDocument', input: { query: 'e-mail' } },
+    toolOutput: { type: 'tool-result', output: '' },
+  });
   assert.deepEqual(search, { step: { kind: 'read', text: 'Searched for “e-mail”', call: 'MCP tool: searchDocument' }, suggestions: 0 });
 
-  const ownTool = describeToolCall({ toolCall: { toolName: 'lookupPolicy', input: {} }, toolOutput: { type: 'tool-result', output: 'ok' } });
-  assert.deepEqual(ownTool.step, { kind: 'read', text: 'Called lookupPolicy', call: 'MCP tool: lookupPolicy' }, 'a tool of your own is not a write');
+  const ownTool = describeToolCall({
+    toolCall: { toolName: 'lookupPolicy', input: {} },
+    toolOutput: { type: 'tool-result', output: 'ok' },
+  });
+  assert.deepEqual(
+    ownTool.step,
+    { kind: 'read', text: 'Called lookupPolicy', call: 'MCP tool: lookupPolicy' },
+    'a tool of your own is not a write',
+  );
 });

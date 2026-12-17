@@ -17,7 +17,13 @@ import { FULL, ITEM_4, SECTIONS } from './fixture.js';
 
 const checker = new SectionBoundaryChecker(SECTIONS);
 const request: ChatRequest = { userId: 'finn', userMsg: 'Shorten the liquidity paragraph.' };
-const pageConfig = { licenseKey: 'test-license-key', webSocketUrl: 'wss://test', bundleVersion: 'test-1', documentId: 'report', users: USERS };
+const pageConfig = {
+  licenseKey: 'test-license-key',
+  webSocketUrl: 'wss://test',
+  bundleVersion: 'test-1',
+  documentId: 'report',
+  users: USERS,
+};
 const scope: AgentScope = {
   user: USERS[0],
   editable: SECTIONS.filter(section => section.id === 'item-7'),
@@ -67,8 +73,12 @@ function createFakeSessions() {
       }),
     },
     readWorkingCopy: async () => ({ html: state.html, workingCopyVersion: state.version }),
-    apply: async () => { state.applied++; },
-    close: async () => { state.closed++; },
+    apply: async () => {
+      state.applied++;
+    },
+    close: async () => {
+      state.closed++;
+    },
   };
 
   return {
@@ -135,11 +145,12 @@ test('POST /chat runs the agent on the live report, applies edits as suggestions
 
   t.after(() => server.close());
   const url = await listen(server);
-  const post = (body: unknown) => fetch(`${url}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const post = (body: unknown) =>
+    fetch(`${url}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
   const controller = new AbortController();
   const sseResponse = await fetch(`${url}/steps?user=finn`, { signal: controller.signal });
@@ -165,12 +176,10 @@ test('POST /chat runs the agent on the live report, applies edits as suggestions
     actor: { id: 'assistant-finn', name: "Finn Carter's assistant" },
     mode: 'suggest',
   });
-  assert.deepEqual(recordedSteps.map(step => step.text), [
-    'Opened the live report',
-    'Edited text in Item 7',
-    'Checked the edits: only Item 7',
-    'Added the edits to the report as suggestions',
-  ]);
+  assert.deepEqual(
+    recordedSteps.map(step => step.text),
+    ['Opened the live report', 'Edited text in Item 7', 'Checked the edits: only Item 7', 'Added the edits to the report as suggestions'],
+  );
 
   let streamedText = '';
 
@@ -212,12 +221,14 @@ test('POST /chat runs the agent on the live report, applies edits as suggestions
 
 test('GET /me names the sections that the person can change, from the section map of the backend', async t => {
   const { chat } = chatWith(async () => ({ text: '' }));
-  const server = createServer(createServerApp({
-    chat,
-    steps: new StepStream(),
-    pageConfig,
-    signEditorToken: async () => '',
-  }));
+  const server = createServer(
+    createServerApp({
+      chat,
+      steps: new StepStream(),
+      pageConfig,
+      signEditorToken: async () => '',
+    }),
+  );
 
   t.after(() => server.close());
   const url = await listen(server);
@@ -275,7 +286,9 @@ test('a turn with no edits applies nothing, and a failed agent still closes the 
   assert.equal(quiet.fake.state.closed, 1);
   assert.equal(quiet.steps.at(-1)?.text, 'No edits to the report');
 
-  const failing = chatWith(async () => { throw new Error('Provider failure'); });
+  const failing = chatWith(async () => {
+    throw new Error('Provider failure');
+  });
 
   await assert.rejects(failing.chat.sendMessage(request), /Provider failure/);
   assert.equal(failing.fake.state.closed, 1);
@@ -292,7 +305,10 @@ test('the agent gets the Coauthor tools and guide, the sections of its team and 
   assert.equal(result.text, 'Item 1A is a section of the legal team.');
   const firstCall = model.doGenerateCalls[0];
 
-  assert.deepEqual(firstCall.tools?.map(definition => definition.name), ['editDocument']);
+  assert.deepEqual(
+    firstCall.tools?.map(definition => definition.name),
+    ['editDocument'],
+  );
   const prompt = JSON.stringify(firstCall.prompt);
 
   assert.ok(prompt.includes('Coauthor guide.'));

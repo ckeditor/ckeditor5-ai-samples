@@ -19,9 +19,11 @@ export function addressFor(person: Person): string {
 export function showPersonLinks(container: HTMLElement, people: readonly Person[], current: Person): void {
   container.append(
     `You are ${current.name}. Open as `,
-    ...people.filter(other => other.id !== current.id).flatMap((other, index) => [
-      index ? ' or ' : '',
-      Object.assign(document.createElement('a'), { href: addressFor(other), target: '_blank', textContent: other.name }),
-    ]),
+    ...people
+      .filter(other => other.id !== current.id)
+      .flatMap((other, index) => [
+        index ? ' or ' : '',
+        Object.assign(document.createElement('a'), { href: addressFor(other), target: '_blank', textContent: other.name }),
+      ]),
   );
 }

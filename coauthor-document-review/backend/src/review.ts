@@ -69,11 +69,7 @@ export class DocumentReviewer {
           .filter(check => reported.has(check.id))
           .map(check => this.splitter.find(snapshot.sections, check.headings)?.id ?? null),
       );
-      const skipped = this.splitter.changedSections(
-        baseline,
-        this.splitter.split((await session.readWorkingCopy()).html),
-        proposed,
-      );
+      const skipped = this.splitter.changedSections(baseline, this.splitter.split((await session.readWorkingCopy()).html), proposed);
 
       if (skipped.length) {
         console.warn(`[review] Skipped edits outside reported checks: ${skipped.join(', ')}`);
@@ -126,8 +122,8 @@ export class DocumentReviewer {
       } as ToolSet[string],
       reportFinding: tool({
         description:
-          'Report the finding for one check of the checklist to the review panel. Call it once for each check, '
-          + `after ${CHECK_TOOL} and after your edits to the section of that check.`,
+          'Report the finding for one check of the checklist to the review panel. Call it once for each check, ' +
+          `after ${CHECK_TOOL} and after your edits to the section of that check.`,
         inputSchema: z.object({
           checkId: z.string().describe('The ID of the check in the checklist.'),
           rationale: z.string().min(1).describe('One or two plain sentences: what the section says and what the rule requires.'),

@@ -24,8 +24,7 @@ export type Verdict = 'aligned' | 'deviation' | 'missing';
 export type Band = { max?: number; min?: number; severity: Severity };
 
 export type TextTest =
-  | { type: 'number'; pattern: string; unit: string; bands: Band[] }
-  | { type: 'contains'; phrases: string[]; otherwise: Severity };
+  { type: 'number'; pattern: string; unit: string; bands: Band[] } | { type: 'contains'; phrases: string[]; otherwise: Severity };
 
 export type Source = {
   title: string;

@@ -64,23 +64,20 @@ function firstBlockId(input: Record<string, unknown> | null): string | null {
     return null;
   }
 
-  const firstItem = (list: unknown) => Array.isArray(list) ? list[0] : undefined;
+  const firstItem = (list: unknown) => (Array.isArray(list) ? list[0] : undefined);
   const fromEntry = (entry: unknown) => {
     const record = asRecord(entry);
 
     return record ? (record.inBlock ?? record.from ?? record.block) : entry;
   };
-  const candidate = input.from
-    ?? input.block
-    ?? firstItem(input.targets)
-    ?? fromEntry(firstItem(input.blocks))
-    ?? fromEntry(firstItem(input.edits));
+  const candidate =
+    input.from ?? input.block ?? firstItem(input.targets) ?? fromEntry(firstItem(input.blocks)) ?? fromEntry(firstItem(input.edits));
 
   return typeof candidate === 'string' ? candidate : null;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' ? value as Record<string, unknown> : null;
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
 function shorten(text: string): string {

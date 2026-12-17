@@ -30,7 +30,11 @@ export class SectionSplitter {
         id: section.heading!.attr('data-id'),
         heading: section.heading!.text,
         blocks: section.blocks.map(block => block.html),
-        text: section.blocks.slice(1).map(block => block.text).filter(Boolean).join('\n'),
+        text: section.blocks
+          .slice(1)
+          .map(block => block.text)
+          .filter(Boolean)
+          .join('\n'),
       })),
     };
   }
@@ -53,7 +57,10 @@ export class SectionSplitter {
     }
 
     return {
-      html: join(snapshot.preamble, snapshot.sections.map(section => section.id === sectionId ? after : section)),
+      html: join(
+        snapshot.preamble,
+        snapshot.sections.map(section => (section.id === sectionId ? after : section)),
+      ),
       before: before.text,
       after: after.text,
     };

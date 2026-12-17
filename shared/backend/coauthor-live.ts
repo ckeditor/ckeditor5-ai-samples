@@ -59,9 +59,15 @@ export class CoauthorLiveSessions {
     this.clientName = clientName;
     this.toolNames = toolNames;
     this.applyOn = applyOn;
-    this.send = createCoauthorRequest(environment, () => signToolkitToken(environment, {
-      auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: Object.fromEntries(documentIds.map(id => [id, {}])) } },
-    }, clientName));
+    this.send = createCoauthorRequest(environment, () =>
+      signToolkitToken(
+        environment,
+        {
+          auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: Object.fromEntries(documentIds.map(id => [id, {}])) } },
+        },
+        clientName,
+      ),
+    );
   }
 
   async open({ actor, mode = 'suggest', documentId = this.documentId }: LiveSessionOptions): Promise<LiveDocumentSession> {
@@ -95,7 +101,11 @@ export class CoauthorLiveSessions {
     }
   }
 
-  private async openRestSession(documentId: string, actor: CoauthorActor, mode: 'suggest' | 'direct'): Promise<{ id: string; token: string }> {
+  private async openRestSession(
+    documentId: string,
+    actor: CoauthorActor,
+    mode: 'suggest' | 'direct',
+  ): Promise<{ id: string; token: string }> {
     const body = {
       target: {
         type: 'live',

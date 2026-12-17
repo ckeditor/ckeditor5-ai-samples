@@ -34,8 +34,23 @@ await ClassicEditor.create({
   licenseKey,
   plugins: [...CONTENT_PLUGINS, ...RTC_PLUGINS, PresenceList, SectionAccess, TrackChangesMenu],
   toolbar: [
-    'undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'underline', '|', 'link', 'insertTable', '|',
-    'bulletedList', 'numberedList', '|', 'comment', 'trackChangesMenu',
+    'undo',
+    'redo',
+    '|',
+    'heading',
+    '|',
+    'bold',
+    'italic',
+    'underline',
+    '|',
+    'link',
+    'insertTable',
+    '|',
+    'bulletedList',
+    'numberedList',
+    '|',
+    'comment',
+    'trackChangesMenu',
   ],
   image: {
     toolbar: ['imageStyle:inline', 'imageStyle:block', '|', 'toggleImageCaption', 'imageTextAlternative'],
@@ -74,7 +89,9 @@ function showOutline({ sections, editableSectionIds }: Access): void {
     link.querySelector('.outline__title')!.textContent = section.title;
     link.addEventListener('click', event => {
       event.preventDefault();
-      document.querySelector(`.ck-editor__editable h2[id="${CSS.escape(section.id)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document
+        .querySelector(`.ck-editor__editable h2[id="${CSS.escape(section.id)}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     outline.append(link);
   }

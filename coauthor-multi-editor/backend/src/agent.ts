@@ -34,10 +34,13 @@ export class MultiEditorAgent {
     });
 
     const result = await agent.generate({
-      messages: [...history, {
-        role: 'user',
-        content: focused ? `${request.userMsg}\n\n[The person worked last in the editor "${focused.title}".]` : request.userMsg,
-      }],
+      messages: [
+        ...history,
+        {
+          role: 'user',
+          content: focused ? `${request.userMsg}\n\n[The person worked last in the editor "${focused.title}".]` : request.userMsg,
+        },
+      ],
     });
 
     if (!result.text) {

@@ -52,10 +52,12 @@ export class SessionTracker {
 
     if (!editor) {
       return Promise.resolve({
-        content: [{
-          type: 'text',
-          text: `There is no document '${documentId}'. The documents are: ${this.editors.map(candidate => `'${candidate.documentId}'`).join(', ')}.`,
-        }],
+        content: [
+          {
+            type: 'text',
+            text: `There is no document '${documentId}'. The documents are: ${this.editors.map(candidate => `'${candidate.documentId}'`).join(', ')}.`,
+          },
+        ],
         isError: true,
       });
     }
@@ -65,7 +67,10 @@ export class SessionTracker {
     if (!answer) {
       answer = this.openFor(editor, options);
       this.answers.set(editor.id, answer);
-      answer.then(result => result.isError && this.answers.delete(editor.id), () => this.answers.delete(editor.id));
+      answer.then(
+        result => result.isError && this.answers.delete(editor.id),
+        () => this.answers.delete(editor.id),
+      );
     }
 
     return answer;
@@ -111,7 +116,7 @@ export class MultiEditorCoauthor {
     const tracker = new SessionTracker(
       this.editors,
       mode,
-      async (input, options) => await openSession.execute!(input, options as never) as ToolResult,
+      async (input, options) => (await openSession.execute!(input, options as never)) as ToolResult,
     );
 
     return {
@@ -123,9 +128,7 @@ export class MultiEditorCoauthor {
         } as ToolSet[string],
       },
       instructions: mcp.instructions,
-      finish: () => Promise.all(
-        Array.from(tracker.sessions, ([editor, sessionId]) => this.finishSession(send, editor, sessionId)),
-      ),
+      finish: () => Promise.all(Array.from(tracker.sessions, ([editor, sessionId]) => this.finishSession(send, editor, sessionId))),
       close: async () => {
         await mcp.close();
         await Promise.all(Array.from(tracker.sessions.values(), sessionId => send<void>('POST', `/sessions/${sessionId}/close`)));

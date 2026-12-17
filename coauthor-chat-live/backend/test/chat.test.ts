@@ -15,7 +15,11 @@ const alex: User = { id: 'alex', name: 'Alex Kim' };
 const sam: User = { id: 'sam', name: 'Sam Lee' };
 const request: ChatRequest = { userId: 'alex', userMsg: 'Rename the heading to Report.', mode: 'suggest' };
 const pageConfig = {
-  licenseKey: 'license', webSocketUrl: 'wss://example.test/ws', bundleVersion: 'bundle-1', documentId: 'doc', users: [alex, sam],
+  licenseKey: 'license',
+  webSocketUrl: 'wss://example.test/ws',
+  bundleVersion: 'bundle-1',
+  documentId: 'doc',
+  users: [alex, sam],
 };
 const usage = {
   inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
@@ -23,11 +27,15 @@ const usage = {
 };
 const call = (toolName: string, input: object) => ({
   content: [{ type: 'tool-call' as const, toolCallId: toolName, toolName, input: JSON.stringify(input) }],
-  finishReason: { unified: 'tool-calls' as const, raw: undefined }, usage, warnings: [],
+  finishReason: { unified: 'tool-calls' as const, raw: undefined },
+  usage,
+  warnings: [],
 });
 const reply = (text: string) => ({
   content: [{ type: 'text' as const, text }],
-  finishReason: { unified: 'stop' as const, raw: undefined }, usage, warnings: [],
+  finishReason: { unified: 'stop' as const, raw: undefined },
+  usage,
+  warnings: [],
 });
 async function listen(server: Server) {
   server.listen(0, '127.0.0.1');
@@ -60,7 +68,9 @@ function createFakeSession() {
       }),
     },
     finish: async () => ({ edited: state.writes > 0 }),
-    close: async () => { state.closed++; },
+    close: async () => {
+      state.closed++;
+    },
   };
   const open = async (mode: EditMode, user: User) => {
     state.opened++;
@@ -74,21 +84,27 @@ function createFakeSession() {
 }
 
 test('POST /chat runs the agent in the chosen mode, says whether it edited, and keeps HTML out of history', async t => {
-  const model = new MockLanguageModelV4({ doGenerate: [
-    call('editDocument', { newHtml: '<h1>Report</h1>' }),
-    reply('I renamed the heading to Report.'),
-    reply('The heading is Report.'),
-  ] });
-  const fake = createFakeSession();
-  const url = await startApp(t, createChat({
-    openDocumentSession: fake.open,
-    runAgent: (req, history, session) => runAgent(model, req, history, session),
-  }));
-  const post = (body: unknown) => fetch(`${url}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+  const model = new MockLanguageModelV4({
+    doGenerate: [
+      call('editDocument', { newHtml: '<h1>Report</h1>' }),
+      reply('I renamed the heading to Report.'),
+      reply('The heading is Report.'),
+    ],
   });
+  const fake = createFakeSession();
+  const url = await startApp(
+    t,
+    createChat({
+      openDocumentSession: fake.open,
+      runAgent: (req, history, session) => runAgent(model, req, history, session),
+    }),
+  );
+  const post = (body: unknown) =>
+    fetch(`${url}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
   const response = await post(request);
   assert.equal(response.status, 200);
@@ -128,10 +144,12 @@ test('the page gets its configuration, and the editor token of the person it nam
   assert.equal((await fetch(`${url}/token?user=nobody`)).status, 400);
 });
 
-test('the agents of two people work on the document at the same time, each as that person\'s assistant', async () => {
+test("the agents of two people work on the document at the same time, each as that person's assistant", async () => {
   const fake = createFakeSession();
   let release!: () => void;
-  const bothRunning = new Promise<void>(resolve => { release = resolve; });
+  const bothRunning = new Promise<void>(resolve => {
+    release = resolve;
+  });
   let running = 0;
   const chat = createChat({
     openDocumentSession: fake.open,
@@ -144,15 +162,17 @@ test('the agents of two people work on the document at the same time, each as th
 
   const replies = await Promise.all([chat.sendMessage(request, alex), chat.sendMessage({ ...request, userId: 'sam' }, sam)]);
 
-  assert.deepEqual(replies.map(reply => reply.assistantMsg), ['Done.', 'Done.']);
+  assert.deepEqual(
+    replies.map(reply => reply.assistantMsg),
+    ['Done.', 'Done.'],
+  );
   assert.deepEqual(fake.state.users, ['alex', 'sam']);
 });
 
 test('the agent gets its own tools, the Coauthor tools and the Coauthor guide, and no document content', async () => {
-  const model = new MockLanguageModelV4({ doGenerate: [
-    call('lookupPolicyFacts', { topic: 'core-hours' }),
-    reply('APAC core hours are 09:00–14:00 SGT.'),
-  ] });
+  const model = new MockLanguageModelV4({
+    doGenerate: [call('lookupPolicyFacts', { topic: 'core-hours' }), reply('APAC core hours are 09:00–14:00 SGT.')],
+  });
   const fake = createFakeSession();
 
   const result = await runAgent(model, request, [], await fake.open('suggest', alex));
@@ -178,7 +198,9 @@ test('a turn with no edits says so, and a failed agent still closes the session'
 
   const failing = createChat({
     openDocumentSession: fake.open,
-    runAgent: async () => { throw new Error('Provider failure'); },
+    runAgent: async () => {
+      throw new Error('Provider failure');
+    },
   });
   await assert.rejects(failing.sendMessage(request, alex), /Provider failure/);
   assert.equal(fake.state.closed, 2);

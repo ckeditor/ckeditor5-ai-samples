@@ -10,9 +10,8 @@ export type ChatDependencies = {
   runAgent: (request: ChatRequest, history: ModelMessage[], session: DocumentSession) => Promise<{ text: string }>;
 };
 
-const describeOutcome = (turn: ConversationTurn) => turn.edited ?
-  `Edits made in the document${turn.mode === 'suggest' ? ', as suggestions' : ''}.` :
-  'No document edits.';
+const describeOutcome = (turn: ConversationTurn) =>
+  turn.edited ? `Edits made in the document${turn.mode === 'suggest' ? ', as suggestions' : ''}.` : 'No document edits.';
 
 export function createChat({ openDocumentSession, runAgent }: ChatDependencies) {
   const conversations = createConversationStore<ConversationTurn>();

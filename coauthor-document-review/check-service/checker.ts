@@ -84,9 +84,9 @@ export class CheckTools implements McpTools {
       {
         name: CHECK_TOOL,
         description:
-          'Run one check of the review checklist on one section of the document. Returns the rule, the outside '
-          + 'sources, the verdict, and the severity. Pass the full text of the section as it is in the document, '
-          + 'or an empty string when the document has no such section.',
+          'Run one check of the review checklist on one section of the document. Returns the rule, the outside ' +
+          'sources, the verdict, and the severity. Pass the full text of the section as it is in the document, ' +
+          'or an empty string when the document has no such section.',
         inputSchema: {
           type: 'object',
           properties: {

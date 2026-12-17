@@ -49,5 +49,7 @@ export class SectionFocus extends Plugin {
 }
 
 function textOf(block: ModelElement): string {
-  return Array.from(block.getChildren(), child => child.is('$text') ? child.data : '').join('').trim();
+  return Array.from(block.getChildren(), child => (child.is('$text') ? child.data : ''))
+    .join('')
+    .trim();
 }

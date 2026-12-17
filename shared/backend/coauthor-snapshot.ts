@@ -55,9 +55,15 @@ export class CoauthorSnapshotSessions {
     this.defaultActor = actor;
     this.clientName = clientName;
     this.toolNames = toolNames;
-    this.send = createCoauthorRequest(environment, () => signToolkitToken(environment, {
-      auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: { '*': {} } } },
-    }, clientName));
+    this.send = createCoauthorRequest(environment, () =>
+      signToolkitToken(
+        environment,
+        {
+          auth: { toolkit: { permissions: BACKEND_PERMISSIONS, documents: { '*': {} } } },
+        },
+        clientName,
+      ),
+    );
   }
 
   async open(target: SnapshotSessionTarget, actor: CoauthorActor = this.defaultActor): Promise<SnapshotDocumentSession> {

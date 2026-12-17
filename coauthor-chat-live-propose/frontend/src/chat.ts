@@ -2,12 +2,7 @@ import type { Editor } from 'ckeditor5';
 import { createAssistant, type AssistantFeed } from 'ckeditor5-ai-samples-shared/frontend/assistant';
 import { captureCollaborationData } from 'ckeditor5-ai-samples-shared/frontend/collaboration-data';
 import { ConversationClient } from 'ckeditor5-ai-samples-shared/frontend/conversation-client';
-import {
-  describeCompareError,
-  proposeChanges,
-  ReviewStateSaver,
-  takeSnapshot,
-} from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
+import { describeCompareError, proposeChanges, ReviewStateSaver, takeSnapshot } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
 import { saveReview, sendMessage, type ConversationTurn, type User } from './api.js';
 
 export class ProposeChat {

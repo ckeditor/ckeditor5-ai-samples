@@ -73,11 +73,13 @@ export class PolicyJob {
     this.state.status = 'running';
     this.emit();
 
-    await Promise.all(this.documents.map(async document => {
-      for (const agent of this.agents) {
-        await this.runOne(document, agent);
-      }
-    }));
+    await Promise.all(
+      this.documents.map(async document => {
+        for (const agent of this.agents) {
+          await this.runOne(document, agent);
+        }
+      }),
+    );
 
     Object.assign(this.state, { status: 'done', finishedAt: Date.now() });
     this.emit();
@@ -93,7 +95,12 @@ export class PolicyJob {
 
     try {
       session = await this.sessions.open({ documentId: document.id, actor: { id: agent.id, name: agent.name }, mode: 'suggest' });
-      progress.steps.push({ kind: 'open', text: 'Opened the live document', tag: 'suggestions only', call: 'REST: POST /sessions (mode: suggest)' });
+      progress.steps.push({
+        kind: 'open',
+        text: 'Opened the live document',
+        tag: 'suggestions only',
+        call: 'REST: POST /sessions (mode: suggest)',
+      });
       this.emit();
 
       const result = await this.agent.run(agent, document, session, event => {

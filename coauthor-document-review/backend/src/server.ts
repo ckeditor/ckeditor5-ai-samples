@@ -91,7 +91,9 @@ function escapeHtml(text: string): string {
 
 async function main(): Promise<void> {
   const env = readEnv(['LICENSE_KEY', 'ENVIRONMENT_ID', 'WEBSOCKET_URL', 'ACCESS_KEY', 'MODEL', 'MODEL_API_KEY']);
-  const checklist = JSON.parse(readFileSync(fileURLToPath(new URL('../../checklist/checklist.json', import.meta.url)), 'utf8')) as Checklist;
+  const checklist = JSON.parse(
+    readFileSync(fileURLToPath(new URL('../../checklist/checklist.json', import.meta.url)), 'utf8'),
+  ) as Checklist;
   const model = createModel(process.env.MODEL_PROVIDER || 'anthropic', env.MODEL, env.MODEL_API_KEY);
 
   let checkServiceUrl = process.env.CHECK_SERVICE_URL;
