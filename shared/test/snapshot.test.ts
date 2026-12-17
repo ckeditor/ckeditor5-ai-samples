@@ -9,7 +9,6 @@ const snapshot: DocumentSnapshot = {
   content: { main: '<h1 data-id="browser-id">Old</h1>' },
   selection: {},
   editorConfig: {},
-  // Fields the backend does not know about must survive the round trip.
   futureField: { kept: true },
 };
 const request = { snapshot };

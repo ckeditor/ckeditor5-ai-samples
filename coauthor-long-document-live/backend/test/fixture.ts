@@ -1,7 +1,5 @@
 import type { Section } from '../src/sections.js';
 
-// A small report with the shape of the real one: business owns two sections that are not next to each other, one
-// section is read-only, one heading was added by hand and has no `id`, and a table cell holds an `h2`.
 export const SECTIONS: Section[] = [
   { id: 'item-1', title: 'Item 1. Business', owner: 'business', readOnly: false },
   { id: 'item-1a', title: 'Item 1A. Risk Factors', owner: 'legal', readOnly: false },

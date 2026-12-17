@@ -26,10 +26,6 @@ function describeOutcome(turn: ConversationTurn): string {
   return turn.edited ? 'Edits added to the report as suggestions.' : 'No document edits.';
 }
 
-/**
- * Coordinates chat turns on the live report: opens a Coauthor session, runs the agent, checks section boundaries,
- * and applies edits as suggestions only when every change is inside the user's team sections.
- */
 export class SectionChatService {
   private readonly sections: SectionBoundaryChecker;
   private readonly sessions: Pick<CoauthorLiveSessions, 'open'>;

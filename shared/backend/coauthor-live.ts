@@ -11,24 +11,17 @@ import {
 import type { CoauthorActor, WorkingCopy } from './coauthor-rest.js';
 
 export type CoauthorLiveConfig = CoauthorEnvironment & {
-  /** The document of every session. Leave it out and give `documentIds` when the sessions work on several documents. */
   documentId?: string;
-  /** The documents that the backend token gives access to. `open()` then names the document of each session. */
   documentIds?: readonly string[];
   bundleVersion?: string;
   clientName?: string;
   toolNames?: readonly string[];
-  /**
-   * `request` (the default): the edits wait in the working copy until `apply()` writes them to the document.
-   * `everyWrite`: Coauthor writes each edit to the document at once, so every open editor shows it while the agent works.
-   */
   applyOn?: 'request' | 'everyWrite';
 };
 
 export type LiveSessionOptions = {
   actor: CoauthorActor;
   mode?: 'suggest' | 'direct';
-  /** The document of this session. Needed when the config gives `documentIds`. */
   documentId?: string;
 };
 
@@ -42,10 +35,6 @@ export type LiveDocumentSession = {
 
 const BACKEND_PERMISSIONS = ['sessions:open', 'sessions:read', 'sessions:apply', 'sessions:close'];
 
-/**
- * Opens and manages Coauthor sessions on live Cloud Services documents (`target.type: 'live'`).
- * By default, edits wait in the working copy (`applyOn: 'request'`) until `apply()` writes them to the document.
- */
 export class CoauthorLiveSessions {
   private readonly environment: CoauthorEnvironment;
   private readonly documentId?: string;
@@ -95,7 +84,6 @@ export class CoauthorLiveSessions {
         readWorkingCopy: () => this.send<WorkingCopy>('GET', `/sessions/${session.id}/working-copy`),
         apply: () => applySession(this.send, session.id),
         close: async () => {
-          // The session closes even when the MCP connection is gone already.
           await mcp.close().catch(() => {});
           await this.closeSession(session.id);
         },
@@ -122,7 +110,6 @@ export class CoauthorLiveSessions {
     try {
       return await this.send<{ id: string; token: string }>('POST', '/sessions', body);
     } catch (error) {
-      // A session that an earlier run left open, for example when the backend stopped halfway, is closed first.
       const stale = String(error).match(/Session '([0-9a-f-]+)' is already open/);
 
       if (!stale) {

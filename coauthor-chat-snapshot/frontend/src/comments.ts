@@ -2,14 +2,7 @@ import { Plugin } from 'ckeditor5';
 import { CommentsRepository, type CommentThreadDataJSON } from 'ckeditor5-premium-features';
 import { UsersIntegration } from './users.js';
 
-// The loading half of a simple "load and save" comments integration: comment threads are loaded when the editor
-// starts. Their authors are defined by `UsersIntegration`. The data lives in memory only, so it resets on every page
-// load.
-// See https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments-integration.html
-
 const appData: { commentThreads: Array<CommentThreadDataJSON> } = {
-  // Referenced from the document by `<comment-start name="…">` and `<comment-end name="…">` markers
-  // (see `initialdata.ts`).
   commentThreads: [
     {
       threadId: 'thread-eligibility',
@@ -46,10 +39,6 @@ const appData: { commentThreads: Array<CommentThreadDataJSON> } = {
   ],
 };
 
-/**
- * Loads the comment threads before the editor data that references them is loaded. `UsersIntegration` is required so
- * their authors are defined first.
- */
 export class CommentsIntegration extends Plugin {
   static get requires() {
     return [UsersIntegration, CommentsRepository] as const;

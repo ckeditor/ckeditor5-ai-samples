@@ -3,10 +3,6 @@ import { errorDetails, logFlow } from './log.js';
 
 const LOGGED_RESULT_LENGTH = 600;
 
-/**
- * The callbacks of a `ToolLoopAgent` that print each step of the agent in the terminal: the model's text, and each tool
- * call with its arguments and its result. Spread them into the settings of the agent.
- */
 export function agentLogHooks() {
   return {
     onStepEnd: ({ stepNumber, text, finishReason }: StepEnd) => {
@@ -24,15 +20,12 @@ export function agentLogHooks() {
   };
 }
 
-// The parts of the events of `ToolLoopAgent` that the log prints. They fit the agent with any tools.
 type StepEnd = { stepNumber: number; text: string; finishReason: string };
 export type ToolCall = { toolName: string; input: unknown };
 export type ToolOutput = { type: 'tool-error'; error: unknown } | { type: 'tool-result'; output: unknown };
 
-/** The end of one tool call of a `ToolLoopAgent` (`onToolExecutionEnd`): the call and what the tool answered. */
 export type ToolExecutionEndEvent = { toolCall: ToolCall; toolOutput: ToolOutput };
 
-/** Prints what the agent starts with: the model, the tools, and the fields that the example adds. */
 export function logAgentInput(model: LanguageModel, tools: ToolSet, details: Record<string, unknown> = {}): void {
   logFlow('Agent input', {
     Model: typeof model === 'string' ? model : model.modelId,

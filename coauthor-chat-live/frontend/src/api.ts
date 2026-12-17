@@ -1,8 +1,5 @@
 import { requestJson } from 'ckeditor5-ai-samples-shared/frontend/request';
 
-// Mirrors `backend/src/types.ts`.
-
-/** `suggest`: the agent's edits arrive as suggestions. `direct`: they change the text. */
 export type EditMode = 'suggest' | 'direct';
 
 export type User = { id: string; name: string };
@@ -34,7 +31,6 @@ export type PageConfig = {
   users: User[];
 };
 
-/** What the page needs from the backend to start the editor. */
 export function getPageConfig(): Promise<PageConfig> {
   return requestJson('/config');
 }

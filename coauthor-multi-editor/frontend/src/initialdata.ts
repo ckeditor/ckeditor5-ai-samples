@@ -1,7 +1,5 @@
 import type { EditorId } from '../../editor/editors.js';
 
-// The example content of each document: one quarterly business review, split over the three editors. The summary is out
-// of date on purpose, and the revenue table of the report has no APAC row, so there is something to ask the agent for.
 export const initialData: Record<EditorId, string> = {
   summary: `
 <p><strong>Q3 2026 in short.</strong> Revenue reached €4.0M, up 6% on the previous quarter. Growth came mostly from existing customers who moved to larger plans.</p>

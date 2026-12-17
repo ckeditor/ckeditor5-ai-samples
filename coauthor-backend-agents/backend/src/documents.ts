@@ -1,7 +1,5 @@
 import type { PolicyDocument } from './types.js';
 
-// The policies of the example, as they are before the regulation changes. The backend creates them in Cloud Services
-// when it starts and before each run of the job, so each run begins from the same text.
 export const DOCUMENTS: readonly PolicyDocument[] = [
   {
     id: 'hybrid-work-policy',
@@ -48,13 +46,10 @@ export const DOCUMENTS: readonly PolicyDocument[] = [
   },
 ];
 
-// What legal sends: a short change notice. Policy bot works from it.
 export const CHANGE_NOTICE = `Remote Work Act 2026 takes effect on 1 January 2027. Changes for our documents:
 1. The employer reimburses the costs of working from home (internet, electricity) with a monthly allowance of at least 30 EUR.
 2. Remote work needs a written agreement signed before it starts. An e-mail approval is not enough.`;
 
-// The regulation itself, as Compliance check reads it. It has one requirement more than the change notice, so the
-// second agent has something to find.
 export const REGULATION = `Remote Work Act 2026, requirements for employers (in force from 1 January 2027):
 R1. Costs: the employer reimburses the costs of working from home (internet, electricity) with a monthly allowance of at least 30 EUR.
 R2. Agreement: remote work needs a written agreement signed by both sides before it starts.

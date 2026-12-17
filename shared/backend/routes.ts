@@ -13,9 +13,6 @@ export function requireUser<U extends RtcUser>(users: readonly U[], id: unknown)
   return user;
 }
 
-/**
- * Registers `/config` and `/token` routes used by real-time collaboration samples.
- */
 export function addRtcRoutes<U extends RtcUser>(
   app: Express,
   options: {
@@ -33,9 +30,6 @@ export function addRtcRoutes<U extends RtcUser>(
   });
 }
 
-/**
- * Registers `/conversations` and `/conversations/:id` routes scoped to the requesting user.
- */
 export function addConversationRoutes<U extends RtcUser>(
   app: Express,
   options: {

@@ -1,12 +1,8 @@
 import { Plugin, type ModelElement } from 'ckeditor5';
 
 const MARKER = 'reviewFocus';
-// The model name of the heading that starts a section: `h3` in the HTML, as in `backend/src/sections.ts`.
 const SECTION_HEADING = 'heading2';
 
-/**
- * Highlights and scrolls to the document section of a finding using a non-persisted editor marker.
- */
 export class SectionFocus extends Plugin {
   static get pluginName() {
     return 'SectionFocus' as const;

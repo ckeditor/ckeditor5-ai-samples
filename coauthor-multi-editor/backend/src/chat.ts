@@ -19,9 +19,6 @@ function describeOutcome({ editors, mode }: ConversationTurn): string {
   return lines.length ? lines.join(' ') : 'No document edits.';
 }
 
-/**
- * Coordinates multi-editor chat turns and per-user conversation history in memory.
- */
 export class MultiEditorChat {
   private readonly coauthor: CoauthorConnector;
   private readonly agent: AgentRunner;

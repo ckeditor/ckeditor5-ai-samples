@@ -101,9 +101,6 @@ export function applyChanges(
   documentCompare.applyPatch(patch);
 }
 
-/**
- * Applies differences between `snapshot` and `html` as tracked suggestions and returns the newly created suggestions.
- */
 export function applyAsSuggestions(
   editor: Editor,
   snapshot: Snapshot,
@@ -119,9 +116,6 @@ export function applyAsSuggestions(
   return trackChanges.getSuggestions().filter(suggestion => !knownIds.has(suggestion.id));
 }
 
-/**
- * Serializes review state persistence so rapid bulk actions ("Apply all") only send the latest snapshot one at a time.
- */
 export class ReviewStateSaver {
   private pending: ReviewState[] | null = null;
   private saving = false;

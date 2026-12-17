@@ -35,10 +35,6 @@ export type SnapshotDocumentSession = {
 const BACKEND_PERMISSIONS = ['sessions:open', 'sessions:read', 'sessions:close'];
 const DEFAULT_ACTOR: CoauthorActor = { id: 'chat-agent', name: 'AI assistant' };
 
-/**
- * Opens and manages Coauthor sessions on browser snapshots (`target.type: 'snapshot'`).
- * Edits stay in the working copy and are never applied on the server.
- */
 export class CoauthorSnapshotSessions {
   private readonly environment: CoauthorEnvironment;
   private readonly bundleVersion: string;

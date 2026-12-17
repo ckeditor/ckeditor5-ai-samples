@@ -27,7 +27,6 @@ showPerson(
   'Legal · decides on each finding',
 );
 
-// The sidebar lists the rules of the checklist that the backend serves.
 document.querySelector<HTMLElement>('#checklist-name')!.textContent = checklistName;
 document.querySelector<HTMLElement>('#rules')!.append(...rules.map(rule => Object.assign(document.createElement('a'), {
   href: `/rules#${encodeURIComponent(rule.id)}`,
@@ -50,8 +49,6 @@ const editor = await ClassicEditor.create({
     ReviewButton,
     SectionFocus,
   ],
-  // The review and the track changes come first, so they never go under "⋮" on a narrow page: a dropdown in that group
-  // opens to the side, where the scrolling page cuts it off.
   toolbar: [
     'documentReview', '|', 'trackChanges', 'comment', '|', 'undo', 'redo', '|', 'heading', '|',
     'bold', 'italic', 'underline', '|', 'link', 'insertTable', 'bulletedList', 'numberedList',

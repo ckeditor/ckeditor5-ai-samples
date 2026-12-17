@@ -17,12 +17,6 @@ export type DocumentReviewerConfig = {
   agent: ReviewAgent;
 };
 
-/**
- * Runs one review of a document: it opens a Coauthor session on the snapshot, gives the agent the document tools, the
- * check service, and `reportFinding`, and turns each reported finding into an event with its own isolated change.
- *
- * Nothing here knows what the checklist is about. The checks, the check service, and the agent are passed in.
- */
 export class DocumentReviewer {
   private readonly checklist: Checklist;
   private readonly sessions: Pick<CoauthorSnapshotSessions, 'open'>;

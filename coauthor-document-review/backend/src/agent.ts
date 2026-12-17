@@ -5,11 +5,6 @@ import { CHECK_TOOL } from './check-service.js';
 
 const MAX_AGENT_STEPS = 200;
 
-/**
- * Runs a sequential `ToolLoopAgent` that goes through the checks of a checklist, one section of the document at a
- * time, with the Coauthor document tools and the check service. Its instructions come from the checklist, so a
- * different checklist needs no change here.
- */
 export class ChecklistReviewAgent {
   readonly instructions: string;
 

@@ -1,7 +1,3 @@
-/**
- * The three editors on the page, each with its own Cloud Services document and editor bundle.
- * Bump both `bundleVersion` and `documentId` after changing plugins in `plugins.ts`, then re-run `npm run upload-bundle`.
- */
 export const EDITORS = [
   {
     id: 'summary',
@@ -28,9 +24,6 @@ export const EDITORS = [
   },
 ] as const;
 
-/**
- * The channel of the context that the editors share. It holds the list of the people on the page, and no document.
- */
 export const CONTEXT_CHANNEL_ID = 'coauthor-multi-editor-demo';
 
 export type EditorInfo = typeof EDITORS[number];
@@ -38,9 +31,6 @@ export type EditorId = EditorInfo['id'];
 
 export const EDITOR_IDS = EDITORS.map(editor => editor.id) as [EditorId, ...EditorId[]];
 
-/**
- * Schema-affecting configuration shared by each browser editor and its Cloud Services bundle.
- */
 export const EDITOR_CONFIGS: Record<EditorId, Record<string, unknown>> = {
   summary: {},
   report: {},

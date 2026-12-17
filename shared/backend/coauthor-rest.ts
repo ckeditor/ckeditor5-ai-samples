@@ -1,26 +1,20 @@
 import { SignJWT, type JWTPayload } from 'jose';
 
-/** Your environment in Cloud Services, from `.env`. */
 export type CoauthorEnvironment = {
-  /** The address of Cloud Services, such as `https://your-organization.cke-cs.com`. */
   url: string;
   environmentId: string;
   accessKey: string;
 };
 
-/** Who works in a Coauthor session. Its edits, comments and suggestions carry this name. */
 export type CoauthorActor = { id: string; name: string };
 
-/** The working copy of a session: its HTML, and how many writes it has had. */
 export type WorkingCopy = {
   html: string;
   workingCopyVersion: number;
 };
 
-/** A REST call to Coauthor. It returns the parsed JSON answer, and throws on an HTTP error. */
 export type CoauthorRequest = <T>(method: 'GET' | 'POST', path: string, body?: unknown) => Promise<T>;
 
-/** The standard Coauthor tools for reading, checking and editing a document (without `apply`, `finish`, or comment writes). */
 export const COAUTHOR_DOCUMENT_TOOLS = [
   'getEditorGuidance',
   'readDocument',
@@ -39,15 +33,10 @@ export const COAUTHOR_DOCUMENT_TOOLS = [
 const TOKEN_LIFETIME_SECONDS = 60 * 60;
 const DEFAULT_MAX_APPLY_ATTEMPTS = 20;
 
-/** The address of Coauthor in your environment. The REST paths and `/mcp` come after it. */
 export function toolkitUrl({ url, environmentId }: CoauthorEnvironment): string {
   return new URL(`/toolkit/v1/environments/${environmentId}`, url).href;
 }
 
-/**
- * Signs a backend token with the access key of the environment. `claims` says what the token allows, for example
- * `{ auth: { toolkit: { permissions, documents } } }`.
- */
 export function signToolkitToken(
   { environmentId, accessKey }: CoauthorEnvironment,
   claims: JWTPayload,
@@ -63,7 +52,6 @@ export function signToolkitToken(
   return (subject ? token.setSubject(subject) : token).sign(new TextEncoder().encode(accessKey));
 }
 
-/** Returns the function that calls the REST API of Coauthor with the token that `getToken` gives. */
 export function createCoauthorRequest(environment: CoauthorEnvironment, getToken: () => Promise<string>): CoauthorRequest {
   const baseUrl = toolkitUrl(environment);
 
@@ -84,9 +72,6 @@ export function createCoauthorRequest(environment: CoauthorEnvironment, getToken
   };
 }
 
-/**
- * Applies a Coauthor session, retrying when Coauthor writes a large change in chunks (`409 apply-unfinished`).
- */
 export async function applySession(
   send: CoauthorRequest,
   sessionId: string,

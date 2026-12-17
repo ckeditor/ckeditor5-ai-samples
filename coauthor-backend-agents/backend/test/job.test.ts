@@ -41,8 +41,6 @@ async function listen(server: Server) {
   return `http://127.0.0.1:${address.port}`;
 }
 
-// Stands in for Coauthor: one session per agent and policy, with one write tool that answers as Coauthor does in
-// suggest mode with `applyOn: 'everyWrite'`. `log` records the order in which the sessions open and close.
 function createFakeCoauthor() {
   const log: string[] = [];
   const edits: Array<{ documentId: string; actor: string; oldString: string }> = [];
@@ -71,7 +69,6 @@ function createFakeCoauthor() {
   return { log, edits, sessions: { open } };
 }
 
-// A job with the fake Coauthor, an agent that `agent` stands in for, and a record of the changes of the run.
 function jobWith(
   run: PolicyJobConfig['agent']['run'],
   overrides: Partial<PolicyJobConfig> = {},
@@ -94,8 +91,6 @@ function jobWith(
   return { job, coauthor, changes, resets: () => resets };
 }
 
-// The model of both agents: the first call edits, the call after the tool result answers. The agents of the three
-// policies run at the same time, so the answer depends on the conversation, not on the order of the calls.
 function fakeModel() {
   return new MockLanguageModelV4({
     doGenerate: async ({ prompt }) => {
@@ -199,12 +194,10 @@ test('after a fresh start, the first run uses the policies as they are, and ever
   assert.equal(resets(), 1);
 });
 
-// Runs the real AI SDK loop and HTTP server; only the model, Cloud Services and the Coauthor sessions are fakes.
 test('POST /job/run runs both agents on every policy, and the page follows the run on /job/events', async t => {
   const model = fakeModel();
   const agent = new PolicyAgent(model);
   const events = new JobEventStream();
-  // The run waits in its first step until the test asked for a second run.
   let letRunStart = () => {};
   const started = new Promise<void>(resolve => { letRunStart = resolve; });
   const { job, coauthor } = jobWith(
@@ -228,7 +221,6 @@ test('POST /job/run runs both agents on every policy, and the page follows the r
   assert.equal((await fetch(`${url}/job/run`, { method: 'POST' })).status, 409, 'one run at a time');
   letRunStart();
 
-  // The page follows the run on `/job/events`: it gets each change until the run is done.
   const streamed: string[] = [];
   const deadline = Date.now() + 5000;
   let buffer = '';

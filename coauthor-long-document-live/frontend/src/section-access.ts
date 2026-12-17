@@ -36,11 +36,6 @@ const EDITABLE_CLASS = 'section-editable';
 const LABEL_ATTRIBUTE = 'data-section-label';
 const OWNER_ATTRIBUTE = 'data-section-owner';
 
-/**
- * Convenience lock in the browser that restricts editing to the body blocks of the user's team sections (identified by
- * top-level `h2[id]`) and marks locked sections in the editing view. Section headings themselves are read-only and
- * cannot be created from the heading dropdown, autoformat, or paste. Not a security boundary.
- */
 export class SectionAccess extends Plugin {
   static get pluginName() {
     return 'SectionAccess' as const;
@@ -71,9 +66,6 @@ export class SectionAccess extends Plugin {
       if (Array.from(selection.getRanges()).some(range => !this.canEditRange(range))) {
         event.stop();
 
-        // Backspace and Delete at the edge of a block widen a copy of the selection over the next block, and set it on
-        // the document after the delete, also a refused one. The selection would then reach into a locked block, and
-        // typing would do nothing until the person moves the caret. So put the selection back as it is now.
         const ranges = Array.from(model.document.selection.getRanges());
         const backward = model.document.selection.isBackward;
 
@@ -105,11 +97,6 @@ export class SectionAccess extends Plugin {
     this.listenTo(model.document, 'change:data', () => this.markSections(), { priority: 'lowest' });
   }
 
-  /**
-   * Registers the section heading model element (`heading2` <-> `h2`) and its GHS mapping when `heading2` is omitted
-   * from `heading.options` so users cannot create new section headings via the toolbar dropdown or `## ` autoformat,
-   * while keeping the exact same model schema as the Cloud Services bundle.
-   */
   private registerSectionHeading(): void {
     const { model, conversion, plugins } = this.editor;
 
@@ -126,10 +113,6 @@ export class SectionAccess extends Plugin {
     }
   }
 
-  /**
-   * Demotes any pasted or dropped `h2` headings to `h3` (or `p` where `h3` is not allowed) and strips their GHS `id`
-   * attributes so clipboard operations cannot introduce new section boundaries.
-   */
   private demoteSectionHeadings(fragment: ModelDocumentFragment): void {
     const { model } = this.editor;
 
@@ -201,7 +184,6 @@ export class SectionAccess extends Plugin {
       let label: string | null = null;
       let owner: string | null = null;
 
-      // An `h2` in a list item is `<li><h2>` in the data, so it is not a top-level `h2` and starts no section.
       if (block.is('element', SECTION_HEADING.model) && !block.hasAttribute('listItemId')) {
         isHeading = true;
         const id = sectionId(block);
@@ -213,14 +195,11 @@ export class SectionAccess extends Plugin {
         owner = section && !section.readOnly ? section.owner : 'read-only';
         sectionOwner = owner;
       } else {
-        // The title and the notes before the first section belong to nobody: the first block says so.
         if (blocks.length === 0) label = lockLabel(undefined);
 
-        // Each block of a section carries the owner too, so the page can mark the whole section, not only its heading.
         owner = sectionOwner;
       }
 
-      // Section headings themselves stay read-only so users cannot split, delete, or convert them and lock themselves out.
       blocks.push({ editable: sectionEditable && !isHeading, dimmed: !sectionEditable, label, owner });
     }
 

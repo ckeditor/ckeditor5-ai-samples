@@ -23,19 +23,15 @@ showPerson(
   'Edits with the assistant',
 );
 
-// Shows a problem with the editor, such as a wrong value in `.env`, above the editor.
 const onEditorError = showEditorErrors(document.querySelector<HTMLElement>('.editor-pane')!);
 
 const editor = await ClassicEditor.create({
   attachTo: document.querySelector<HTMLElement>('#editor')!,
   licenseKey,
   plugins: [
-    // The same content and collaboration plugins as the editor bundle (`editor/plugins.ts`), so that the editor keeps
-    // every markup that Coauthor accepts from the agent.
     ...CONTENT_PLUGINS,
     ...COLLABORATION_PLUGINS,
     ...EDITING_TOOLKIT_PLUGINS,
-    // Track Changes needs the current user, and the comments of the example document.
     UsersIntegration, CommentsIntegration,
     SourceEditingEnhanced,
   ],
@@ -53,14 +49,11 @@ const editor = await ClassicEditor.create({
     contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', 'tableProperties', 'tableCellProperties', 'toggleTableCaption'],
   },
   ...editingToolkitConfig('coauthor-chat-snapshot'),
-  // The editor for comments.
   comments: { editorConfig: { extraPlugins: [Autoformat, Bold, Italic, List] } },
-  // Lets you paste your own HTML into the document. The page has no real-time collaboration, which the option warns about.
   sourceEditingEnhanced: { allowCollaborationFeatures: true },
   initialData,
 }).catch(onEditorError);
 
-// What happens with the agent's changes. The chat reads the choice when a message is sent.
 const applyMode = createRadioGroup<ApplyMode>(document.querySelector<HTMLElement>('#apply-mode')!, {
   name: 'apply-mode',
   legend: 'AI changes',

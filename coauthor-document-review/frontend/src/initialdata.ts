@@ -1,7 +1,3 @@
-// The document of the example: an agreement as a supplier sent it. Each section is an `h3` heading with the blocks
-// below it. Against the checklist in `checklist/checklist.json`, two sections deviate (payment, limitation of
-// liability) and one is missing (breach notification). The people and the companies are invented.
-// Any document with `h3` sections works with a checklist of your own.
 export const initialData = `
 <h2>Master Services Agreement</h2>
 <p>This Agreement is made between <strong>Harbour Retail Group Ltd</strong> (the "Customer") and <strong>Lumen Platform Ltd</strong> (the "Supplier"). It sets the terms on which the Supplier provides its commerce platform to the Customer.</p>

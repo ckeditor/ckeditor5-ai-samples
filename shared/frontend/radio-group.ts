@@ -1,9 +1,5 @@
 export type RadioOption<Value extends string> = { value: Value; label: string; title?: string };
 
-/**
- * A row of radio buttons with a legend, such as the choice of what happens with the agent's changes. Read `value` when
- * you need it, or pass `onChange`.
- */
 export function createRadioGroup<Value extends string>(
   container: HTMLElement,
   { name, legend, options, value, onChange }: {

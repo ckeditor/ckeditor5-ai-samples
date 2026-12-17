@@ -10,9 +10,6 @@ import {
 } from 'ckeditor5-ai-samples-shared/frontend/editing-toolkit';
 import { saveReview, sendMessage, type ConversationTurn, type User } from './api.js';
 
-/**
- * Assistant panel for proposing AI edits against browser snapshots and persisting review decisions.
- */
 export class ProposeChat {
   private readonly editor: Editor;
   private readonly user: User;

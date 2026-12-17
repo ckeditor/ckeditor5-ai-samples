@@ -21,7 +21,6 @@ const request: ChatRequest = {
     content: { main: '<h1 data-id="browser-id">Old</h1>' },
     selection: {},
     editorConfig: { heading: { options: [{ view: 'h1', title: 'Heading 1' }] } },
-    // Fields the backend does not know about must survive the round trip.
     futureField: { kept: true },
   },
   collaborationData: { commentThreads: [], suggestions: [] },
@@ -47,7 +46,6 @@ async function listen(server: Server) {
   return `http://127.0.0.1:${address.port}`;
 }
 
-// Stands in for a Coauthor session: one write tool that changes the working copy, and the record of what happened.
 function createFakeSession() {
   const state = { workingCopy: null as string | null, opened: 0, closed: 0, requests: [] as ChatRequest[] };
   const session: DocumentSession = {
@@ -75,7 +73,6 @@ function createFakeSession() {
   return { state, open };
 }
 
-// Runs the real AI SDK loop and HTTP server; only the model and the Coauthor session are fakes.
 test('POST returns the working copy with the browser snapshot, and keeps HTML out of history', async t => {
   const model = new MockLanguageModelV4({ doGenerate: [
     call('editDocument', { newHtml: editedHtml }),

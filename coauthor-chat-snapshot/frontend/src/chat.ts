@@ -13,10 +13,6 @@ import { saveReview, sendMessage, type ApplyMode, type ConversationTurn } from '
 
 type Proposal = NonNullable<ConversationTurn['proposal']>;
 
-/**
- * The assistant panel. It sends a snapshot of the document with each message. A reply that changes the document comes
- * back with the agent's HTML: the panel proposes the changes for review, or applies them at once.
- */
 export class SnapshotChat {
   private readonly editor: Editor;
   private readonly getApplyMode: () => ApplyMode;

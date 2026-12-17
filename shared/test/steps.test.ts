@@ -4,7 +4,6 @@ import test from 'node:test';
 import type { Response } from 'express';
 import { createStepStream, readCoauthorToolCall } from '../backend/steps.js';
 
-// A response that keeps what the stream writes, and closes like a browser that leaves the page.
 function fakeResponse() {
   const written: string[] = [];
   const response = Object.assign(new EventEmitter(), {

@@ -14,11 +14,6 @@ const SUGGESTION_COMMANDS = [
   { commandName: 'discardSelectedSuggestions', label: 'Discard all selected suggestions' },
 ];
 
-/**
- * The track changes dropdown of the toolbar, without "Accept all suggestions" and "Discard all suggestions". Those two
- * do nothing when one suggestion is in a place that the person cannot change, and the report usually holds suggestions
- * in the sections of other teams.
- */
 export class TrackChangesMenu extends Plugin {
   static get pluginName() {
     return 'TrackChangesMenu' as const;

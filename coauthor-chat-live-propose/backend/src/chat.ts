@@ -17,9 +17,6 @@ export interface SnapshotSessionOpener {
 
 const describeOutcome = (turn: ConversationTurn) => turn.proposal ? 'Edits proposed to the person.' : 'No document edits.';
 
-/**
- * Coordinates snapshot-based chat turns, returning proposed HTML edits for browser review without applying on the server.
- */
 export class ProposeChatService {
   private readonly sessions: SnapshotSessionOpener;
   private readonly agent: ChatAgent;

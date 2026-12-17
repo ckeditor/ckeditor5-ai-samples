@@ -1,10 +1,3 @@
-// Packs one sample as a folder that works on its own, outside this repository, and zips it:
-//
-//   npm run pack-sample -- coauthor-chat-snapshot
-//
-// The result is `dist/<sample>/` and `dist/<sample>.zip`. The sample gets only the files from `shared/` that it
-// imports, linked as a local package (`file:./shared`), with pruned `peerDependencies` and its own `shared/README.md`.
-// Its own `package-lock.json` is made fresh. `.env`, `.mcp.json`, `node_modules/` and `dist/` stay out.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, posix } from 'node:path';
@@ -30,10 +23,8 @@ const copyFilter = (source: string) => !LEFT_OUT.has(basename(source));
 rmSync(out, { recursive: true, force: true });
 rmSync(`${out}.zip`, { force: true });
 
-// 1. Copy the sample files.
 cpSync(join(ROOT, sample), out, { recursive: true, filter: copyFilter });
 
-// 2. Trace only the `shared/` files that this sample imports (directly or transitively) and the npm packages they use.
 const { files: usedSharedFiles, packages: usedExternalPackages } = traceSharedUsage(out);
 
 for (const relPath of usedSharedFiles) {
@@ -43,7 +34,6 @@ for (const relPath of usedSharedFiles) {
   cpSync(join(SHARED_ROOT, relPath), destination);
 }
 
-// 3. Point the sample at its local copy of `shared/` and prune `shared/package.json` and `shared/tsconfig.json`.
 const packageJsonPath = join(out, 'package.json');
 const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
 
@@ -79,20 +69,17 @@ if (Array.isArray(sharedTsconfig.include)) {
 writeFileSync(join(outShared, 'tsconfig.json'), `${JSON.stringify(sharedTsconfig, null, 2)}\n`);
 writeFileSync(join(outShared, 'README.md'), renderSharedReadme(usedSharedFiles));
 
-// 4. Rewrite the links in the sample README to point at the local copy.
 const readmePath = join(out, 'README.md');
 
 if (existsSync(readmePath)) {
   writeFileSync(readmePath, readFileSync(readmePath, 'utf8').replaceAll('](../shared/', '](shared/').replaceAll('](../shared)', '](shared)'));
 }
 
-// 5. Generate a fresh lockfile so `npm ci` works in the folder.
 execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund', '--workspaces=false'], {
   cwd: out,
   stdio: 'inherit',
 });
 
-// 6. Create the ZIP.
 execFileSync('zip', ['-qr', `${sample}.zip`, sample, '-x', '*/node_modules/*'], { cwd: join(ROOT, 'dist'), stdio: 'inherit' });
 
 console.log(`Packed ${sample}: dist/${sample}/ and dist/${sample}.zip (${usedSharedFiles.length} files from shared/)`);
@@ -132,7 +119,6 @@ function extractSpecifiers(filePath: string): string[] {
     return specifiers;
   }
 
-  // Strip block and line comments so comments mentioning imports are ignored.
   const cleaned = source
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');

@@ -16,10 +16,6 @@ The backend writes all your edits into the documents right after you finish, bef
 The documents are the source of truth. The person may have rejected suggestions that you made earlier.
 When you finish, reply in plain text, in at most three sentences.`;
 
-/**
- * Runs one tool-calling agent loop across all editors on the page using Coauthor's
- * `openSession` and document tools.
- */
 export class MultiEditorAgent {
   private readonly model: LanguageModel;
 

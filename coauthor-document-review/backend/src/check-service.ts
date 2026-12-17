@@ -9,9 +9,6 @@ export type CheckServiceConnection = {
   close(): Promise<void>;
 };
 
-/**
- * Connects to the check service, an MCP server outside the backend, and exposes its `runCheck` tool to the agent.
- */
 export class CheckServiceClient {
   private readonly url: string;
 

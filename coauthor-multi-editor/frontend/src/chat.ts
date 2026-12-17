@@ -10,10 +10,6 @@ export type MultiEditorAssistantOptions = {
   getFocusedEditor: () => EditorId | undefined;
 };
 
-/**
- * Single assistant panel shared across all editors on the page.
- * Tracks conversation state via `ConversationClient` and renders per-editor outcomes.
- */
 export class MultiEditorAssistant {
   private readonly user: User;
   private readonly getMode: () => EditMode;

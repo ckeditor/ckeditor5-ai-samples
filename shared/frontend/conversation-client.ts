@@ -1,10 +1,6 @@
 import type { AssistantHistory, ConversationSummary } from './assistant.js';
 import { requestJson } from './request.js';
 
-/**
- * Browser client for `/conversations` endpoints, holding the active conversation ID
- * and exposing an `AssistantHistory` adapter for `createAssistant()`.
- */
 export class ConversationClient<Turn extends { userMsg: string }> {
   private currentId: string | undefined;
   private readonly userId: string | undefined;

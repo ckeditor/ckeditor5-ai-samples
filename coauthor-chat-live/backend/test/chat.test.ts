@@ -44,8 +44,6 @@ async function startApp(t: test.TestContext, chat: ChatService) {
   return listen(server);
 }
 
-// Stands in for a Coauthor session on the live document: one write tool that changes the document, and the record of
-// what happened.
 function createFakeSession() {
   const state = { html: '<h1>Old</h1>', writes: 0, opened: 0, closed: 0, modes: [] as EditMode[], users: [] as string[] };
   const session: DocumentSession = {
@@ -75,7 +73,6 @@ function createFakeSession() {
   return { state, open };
 }
 
-// Runs the real AI SDK loop and HTTP server; only the model and the Coauthor session are fakes.
 test('POST /chat runs the agent in the chosen mode, says whether it edited, and keeps HTML out of history', async t => {
   const model = new MockLanguageModelV4({ doGenerate: [
     call('editDocument', { newHtml: '<h1>Report</h1>' }),
@@ -118,7 +115,6 @@ test('POST /chat runs the agent in the chosen mode, says whether it edited, and 
   assert.equal((await post({ ...request, mode: 'propose' })).status, 400);
   assert.equal((await post({ ...request, userId: 'nobody' })).status, 400);
 
-  // Each person sees only their own conversations.
   assert.equal((await (await fetch(`${url}/conversations?user=sam`)).json()).conversations.length, 0);
   assert.equal((await fetch(`${url}/conversations/${data.conversationId}?user=sam`)).status, 404);
   assert.equal((await post({ ...request, userId: 'sam', conversationId: data.conversationId })).status, 404);

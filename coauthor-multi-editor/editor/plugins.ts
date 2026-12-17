@@ -32,9 +32,6 @@ import {
 import { RTC_PLUGINS } from 'ckeditor5-ai-samples-shared/editor/presets';
 import type { EditorId } from './editors.js';
 
-/**
- * Plugins for each editor, shared by the browser editors and their Cloud Services bundles.
- */
 export const EDITOR_PLUGINS: Record<EditorId, PluginConstructor[]> = {
   summary: [Essentials, Paragraph, Bold, Italic, Link, List, Autoformat, ...RTC_PLUGINS],
   report: [

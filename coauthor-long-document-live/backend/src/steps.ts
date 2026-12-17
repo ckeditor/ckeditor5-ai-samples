@@ -11,9 +11,6 @@ const WRITE_TOOLS: Record<string, string> = {
   moveBlocks: 'Moved a passage',
 };
 
-/**
- * Translates Coauthor agent tool calls into human-readable progress steps for the assistant panel.
- */
 export class ReportStepReporter {
   private readonly baselineHtml: string;
   private readonly sections: SectionBoundaryChecker;

@@ -21,7 +21,6 @@ export function logFlow(title: string, details: Record<string, unknown> = {}, le
   else console.log(block);
 }
 
-// Avoid serializing SDK errors wholesale: they can contain request bodies and headers.
 export function errorDetails(error: unknown) {
   return error instanceof Error
     ? { name: error.name, message: error.message }

@@ -4,14 +4,11 @@ import { z } from 'zod';
 export const chatRequestSchema = z.object({
   conversationId: z.string().min(1).optional(),
   userMsg: z.string().min(1),
-  // What the browser does with the agent's changes: review them, apply them, or add them as suggestions. The backend
-  // only stores it, so a conversation loaded from history shows each reply the way it was handled.
   applyMode: z.enum(['propose', 'apply', 'suggest']).default('propose'),
   snapshot: snapshotSchema,
   collaborationData: collaborationDataSchema.default({ commentThreads: [], suggestions: [] }),
 });
 
-// The person's decision on each change of a proposal, in the order of the changes in the browser.
 export const reviewSchema = z.object({
   states: z.array(z.enum(['pending', 'accepted', 'rejected'])),
 });

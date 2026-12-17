@@ -20,9 +20,6 @@ Never invent a fact or a figure.
 Your edits arrive in the report as suggestions after you finish. Never say that a change is accepted. Say what you changed.
 When you finish, reply in plain text, in at most three sentences.`;
 
-/**
- * Runs one AI SDK agent loop against a live Coauthor session, scoped to a user's team sections.
- */
 export class SectionScopedAgent {
   private readonly model: LanguageModel;
 

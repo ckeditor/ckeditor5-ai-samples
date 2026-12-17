@@ -29,7 +29,6 @@ const ACTOR = { id: 'review-agent', name: 'Document review' };
 
 export type PageConfig = {
   licenseKey: string;
-  /** The name of the checklist, as the page shows it above the rules. */
   checklistName: string;
   rules: Array<{ id: string; title: string; text: string }>;
 };
@@ -41,7 +40,6 @@ export function createReviewApp(reviewer: DocumentReviewer, pageConfig: PageConf
     res.json(pageConfig);
   });
 
-  // A stand-in for the place where your rules live, such as a wiki. Each finding links to its rule here.
   app.get('/rules', (_req, res) => {
     const name = escapeHtml(pageConfig.checklistName);
     const rules = pageConfig.rules

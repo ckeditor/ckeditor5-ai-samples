@@ -2,10 +2,6 @@ import { createAssistant, type AssistantFeed } from 'ckeditor5-ai-samples-shared
 import { ConversationClient } from 'ckeditor5-ai-samples-shared/frontend/conversation-client';
 import { sendMessage, type ConversationTurn, type EditMode, type User } from './api.js';
 
-/**
- * The assistant panel. It sends the message and the chosen mode to the backend. The agent's edits do not come back with
- * the reply: they reach the editor through real-time collaboration while the agent works.
- */
 export class LiveChat {
   private readonly user: User;
   private readonly getMode: () => EditMode;

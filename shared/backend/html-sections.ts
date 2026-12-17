@@ -20,11 +20,6 @@ export type HtmlSection = {
   readonly blocks: HtmlBlock[];
 };
 
-/**
- * Splits a top-level HTML fragment into sections started by `headingTag` (e.g. `'h2'` or `'h3'`).
- * Content before the first matching heading is returned as the leading section with `heading: null`.
- * Headings nested inside other blocks (such as table cells) do not start new sections.
- */
 export class HtmlSectionSplitter {
   private readonly headingTag: string;
 

@@ -18,10 +18,6 @@ export type SectionChange = {
   after: string;
 };
 
-/**
- * Splits document HTML into sections, one for each `h3` heading with the blocks below it, and isolates the edits of
- * one section against a snapshot baseline. A section is the unit of the review: one check covers one section.
- */
 export class SectionSplitter {
   private readonly splitter = new HtmlSectionSplitter('h3');
 

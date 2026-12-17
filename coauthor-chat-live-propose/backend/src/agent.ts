@@ -46,9 +46,6 @@ export interface ChatAgent {
   run(userMsg: string, history: ModelMessage[], session: AgentSession): Promise<{ text: string }>;
 }
 
-/**
- * Runs one tool-calling agent turn with policy lookup tools and the Coauthor document tools.
- */
 export class PolicyChatAgent implements ChatAgent {
   private readonly model: LanguageModel;
 

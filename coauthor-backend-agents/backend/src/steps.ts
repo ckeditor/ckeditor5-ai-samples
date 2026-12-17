@@ -3,17 +3,9 @@ import type { ToolExecutionEndEvent } from 'ckeditor5-ai-samples-shared/backend/
 import { readCoauthorToolCall } from 'ckeditor5-ai-samples-shared/backend/steps';
 import type { JobState, Step } from './types.js';
 
-/**
- * The run of the job, sent to every open page as server-sent events. A page gets the whole run when it connects, and
- * again after each change.
- *
- * `StepStream` of `shared/` sends the steps of one person's chat turn. Here every page follows the same run, so the
- * stream sends the whole run to every page.
- */
 export class JobEventStream {
   private readonly listeners = new Set<Response>();
 
-  /** Keeps the response open, sends it `current`, and then each change. */
   subscribe(res: Response, current: JobState): void {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     this.send(res, current);
@@ -41,15 +33,6 @@ const WRITE_TOOLS: Record<string, string> = {
   moveBlocks: 'Moved a block',
 };
 
-/**
- * One line of what the agent did through Coauthor, and the suggestions that it made. A write says whether the check of
- * the editor let it through ("checked") or refused it. The words differ from "accepted" and "rejected" on purpose,
- * because those are what a person does with a suggestion.
- *
- * In suggest mode with `applyOn: 'everyWrite'`, Coauthor answers a write that reached the document with how many
- * suggestions it made of it, such as "as 2 suggestions". A tool of your own, such as a lookup in your systems, shows as a
- * quiet step.
- */
 export function describeToolCall(event: ToolExecutionEndEvent): { step: Step; suggestions: number } {
   const { toolName, input, write, refused, output } = readCoauthorToolCall(event);
   const call = `MCP tool: ${toolName}`;

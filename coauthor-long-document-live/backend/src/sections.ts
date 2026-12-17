@@ -13,9 +13,6 @@ export type BoundaryCheck =
 
 type SectionPart = { id: string | null; start: number; headingHtml: string; html: string };
 
-/**
- * Verifies that agent edits in a Coauthor working copy stay within a team's assigned top-level `h2` sections.
- */
 export class SectionBoundaryChecker {
   readonly all: readonly Section[];
 

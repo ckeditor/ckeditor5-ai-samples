@@ -18,7 +18,6 @@ const AI_SOURCE = 'documentReview';
 
 type Decision = 'open' | 'accepted' | 'rejected' | 'none';
 
-// The proposed change of a finding, shown and decided in the Proposed Changes view of the Editing Toolkit.
 type Proposal = { controller: ProposedChangesController; element: HTMLElement; destroy(): void };
 
 type Row = {
@@ -33,15 +32,6 @@ const VERDICT_LABELS = { aligned: 'OK', deviation: 'Change needed', missing: 'Mi
 const DECISION_LABELS: Record<Decision, string> = { open: 'To decide', accepted: 'Accepted', rejected: 'Rejected', none: 'No change' };
 const SEVERITY_STATES = { green: 'state_done', yellow: 'state_warning', red: 'state_failed' };
 
-/**
- * Renders the review sidebar and streams findings from the backend. The proposed change of each finding is a view of
- * the Editing Toolkit (`ProposedChanges`): it shows the diff, previews the change in the document, and inserts it as a
- * tracked suggestion or rejects it. The panel adds a comment with the rule and its sources to each accepted suggestion.
- *
- * The document stays editable during the review: the toolkit keeps each proposed change in step with the current
- * document, and marks one as outdated when someone removes its content. It shows whatever checklist the backend serves,
- * so it has no text about one kind of document.
- */
 export class ReviewPanel {
   private readonly container: HTMLElement;
   private readonly editor: Editor;
@@ -56,12 +46,9 @@ export class ReviewPanel {
   private failed = false;
   private message: { text: string; isError: boolean } | null = null;
   private connection: AbortController | null = null;
-  // The suggestions that already have their comment, or that were in the document before. A suggestion that the
-  // toolkit inserts for a finding is one that is not in this set yet.
   private knownSuggestions = new Set<string>();
   private statusElement: HTMLElement | null = null;
   private rowsElement: HTMLElement | null = null;
-  // The element of each row, with the state that it shows. A row is built again only when its state changes.
   private rowElements = new WeakMap<Row, { state: string; element: HTMLElement }>();
 
   constructor(container: HTMLElement, editor: Editor, checklist: { name: string; rules: Rule[] }) {
@@ -154,8 +141,6 @@ export class ReviewPanel {
     row.proposal = proposal ?? undefined;
   }
 
-  // The Proposed Changes view of one finding. It offers "suggest" and "reject": a change of the review always goes into
-  // the document as a tracked suggestion.
   private propose(row: Row, finding: Finding): Proposal | null {
     const changes = this.editor.plugins.get(DocumentCompare)
       .computeChanges(this.snapshot!, finding.change!.html, { aiSource: AI_SOURCE });
@@ -188,7 +173,6 @@ export class ReviewPanel {
     };
   }
 
-  // A finding is decided when none of its changes waits any more. It is accepted when the person suggested at least one.
   private onProposalUpdated(row: Row, collection: ProposedChangesCollection): void {
     const changes = collection.getChanges();
 
@@ -201,7 +185,6 @@ export class ReviewPanel {
     this.render();
   }
 
-  // Adds the rule and its sources to the suggestions that the toolkit has just inserted for the finding.
   private commentNewSuggestions(finding: Finding): void {
     const suggestions = this.editor.plugins.get(TrackChanges).getSuggestions()
       .filter(suggestion => suggestion.aiSource === AI_SOURCE && !this.knownSuggestions.has(suggestion.id));
@@ -308,7 +291,6 @@ export class ReviewPanel {
       return h('div', { class: 'state' }, `${open} ${open === 1 ? 'finding' : 'findings'} to decide.`);
     }
 
-    // A review that failed has no summary: the message under the status says why it stopped.
     if (this.failed) {
       return null;
     }
@@ -360,8 +342,6 @@ export class ReviewPanel {
       return;
     }
 
-    // Only the rows that changed are built again and put in place. The others, with the Proposed Changes view of their
-    // finding, stay in the page as they are, so they do not flicker while the review runs, and the list keeps its scroll.
     this.rows.forEach((row, index) => {
       const element = this.rowElement(row);
 

@@ -13,10 +13,6 @@ import type { Band, Check, CheckResult, Checklist, Severity, Source, Verdict } f
 
 export const CHECK_TOOL = 'runCheck';
 
-/**
- * Scores the text of one document section against one check of the checklist, and adds the outside source that the
- * check cites. This is the rules engine of the example. Your own check service can decide in any other way.
- */
 export class ChecklistChecker {
   readonly checkIds: readonly string[];
 
@@ -77,9 +73,6 @@ export class ChecklistChecker {
   }
 }
 
-/**
- * Exposes `runCheck` as an MCP tool backed by `ChecklistChecker`.
- */
 export class CheckTools implements McpTools {
   readonly tools: readonly Tool[];
 
