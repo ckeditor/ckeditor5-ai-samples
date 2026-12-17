@@ -96,10 +96,16 @@ test('POST returns the working copy with the browser snapshot, and keeps HTML ou
     body: JSON.stringify(body),
   });
 
-  const response = await post({ ...request, applyMode: 'suggest' });
+  const start = request.snapshot.content.main.indexOf('Old');
+  const snapshot = { ...request.snapshot, selection: { main: [{ start, end: start + 3 }] } };
+  const response = await post({ ...request, snapshot, applyMode: 'suggest' });
   assert.equal(response.status, 200);
   const data = await response.json();
-  assert.deepEqual(data.proposal, { snapshot: request.snapshot, modifiedHtml: editedHtml });
+  assert.deepEqual(data.proposal, { snapshot, modifiedHtml: editedHtml });
+  const firstPrompt = JSON.stringify(model.doGenerateCalls[0].prompt);
+  assert.ok(firstPrompt.includes('Old'));
+  assert.ok(firstPrompt.includes('browser-id'));
+  assert.ok(!firstPrompt.includes('</h1>'));
   assert.equal(data.applyMode, 'suggest');
   assert.equal(data.assistantMsg, 'I renamed the heading to Report.');
   assert.equal(fake.state.closed, 1, 'the session closes after the turn');
@@ -111,6 +117,8 @@ test('POST returns the working copy with the browser snapshot, and keeps HTML ou
   const prompt = JSON.stringify(model.doGenerateCalls[2].prompt);
   assert.ok(prompt.includes('Rename the heading to Report.'));
   assert.ok(prompt.includes('Edits added to the document as suggestions.'));
+  assert.ok(!prompt.includes('browser-id'), 'no selection is replayed');
+  assert.ok(!prompt.includes('Old'));
   assert.ok(!prompt.includes('</h1>'), 'no document HTML is replayed');
   assert.ok(!prompt.includes('tool-call'), 'tool exchanges are not persisted');
   assert.equal(fake.state.opened, 2, 'every turn opens a session on the document of that turn');

@@ -6,6 +6,7 @@ import {
   ProposedChangesCollection,
   TrackChanges,
   type DocumentCompareSnapshot,
+  type DocumentCompareSnapshotOptions,
   type ProposedChangeState,
   type ProposedChangeUpdatedEvent,
   type Suggestion,
@@ -25,8 +26,8 @@ export function editingToolkitConfig(channelId: string): EditorConfig {
 export type Snapshot = DocumentCompareSnapshot;
 export type ReviewState = ProposedChangeState;
 
-export function takeSnapshot(editor: Editor): Snapshot {
-  const snapshot = editor.plugins.get(DocumentCompare).makeSnapshot();
+export function takeSnapshot(editor: Editor, options?: DocumentCompareSnapshotOptions): Snapshot {
+  const snapshot = editor.plugins.get(DocumentCompare).makeSnapshot(options);
 
   if (!snapshot) {
     throw new Error('The editor could not take a snapshot of the document. Check that your license key covers the Editing Toolkit.');

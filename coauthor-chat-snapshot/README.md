@@ -56,14 +56,33 @@ Suggestions from the agent's changes show an "AI-generated" pill.
 
 To try your own document, click **Edit source** in the toolbar, paste its HTML, and click **Save**.
 
+## Chat with a selection
+
+Select **10:00–15:00 local time** under **Expectations**. The chat previews the selection above the input. Send this message.
+
+_Replace this with regional hours from HR._
+
+The agent can use `lookupPolicyFacts` to check the hours and propose an edit to the selected phrase. Click the proposal to preview
+it in the paragraph, then choose **Apply**. To ask about the document without a selection, click **Remove selection** (×) or place
+the caret in the document.
+
+The preview follows the editor's model selection, even when focus moves to the chat. The browser captures the ranges when you send
+the message. The backend slices the original snapshot HTML at those offsets and finds the enclosing blocks by their `data-id` values.
+For example, selecting part of a paragraph in a table cell gives the agent that paragraph's ID. Selecting the entire table gives it
+the table's ID.
+
+The selection tells the agent what you mean by “this”. The agent can still read and edit the rest of the snapshot when needed.
+The selected HTML and IDs are added to the current prompt only. The chat history sent to the model keeps the original message.
+
 ## One chat turn
 
-1. The browser takes a snapshot with `DocumentCompare#makeSnapshot()`. It sends the snapshot to the backend with the message, the comment
-   threads and the suggestions. You can keep editing while the agent works.
+1. The browser takes a snapshot with `DocumentCompare#makeSnapshot()`, passing `{ selection }` for a non-empty selection.
+   It sends the snapshot to the backend with the message, the comment threads and the suggestions. You can keep editing while
+   the agent works.
 2. The backend opens a Coauthor session on the snapshot. Coauthor loads it in the editor bundle, with the comments and suggestions.
 3. Your agent runs with its own tools and the document tools of Coauthor. `lookupPolicyFacts` stands in for the systems that your agent
-   already reads. Coauthor checks each edit against the editor, so the agent corrects a rejected edit itself. The document never enters
-   the conversation: the agent searches and reads what it needs.
+   already reads. Coauthor checks each edit against the editor, so the agent corrects a rejected edit itself. Beyond the selection, the
+   agent reads what it needs with the document tools.
 4. The backend reads the working copy, closes the session, and returns the working copy with the browser's snapshot.
 5. The browser compares the working copy with its snapshot:
    - **Propose:** `computeChanges()` splits the differences into changes. A `ProposedChangesCollection` holds them, and the controller
@@ -83,6 +102,8 @@ the changes that you applied or rejected show that way, and are not offered agai
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [`editor/plugins.ts`](editor/plugins.ts)                                      | The plugins that the browser editor and the editor bundle share                      |
 | [`editor/bundle.ts`](editor/bundle.ts)                                        | The editor bundle that `npm run upload-bundle` builds and uploads                    |
+| [`frontend/src/selection.ts`](frontend/src/selection.ts)                      | Shows the selection in the chat and lets the person clear it                         |
+| [`backend/src/selection.ts`](backend/src/selection.ts)                        | Finds the selected HTML and block IDs for the prompt                                 |
 | [`frontend/src/chat.ts`](frontend/src/chat.ts)                                | The chat: sends the snapshot, shows the reply and the changes                        |
 | [`shared/frontend/editing-toolkit.ts`](../shared/frontend/editing-toolkit.ts) | Compare: the snapshot, the Proposed changes panel, and applying changes at once      |
 | [`backend/src/server.ts`](backend/src/server.ts)                              | Starts the example: reads `.env`, picks the model, serves the page                   |

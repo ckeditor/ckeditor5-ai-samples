@@ -7,6 +7,8 @@ export type ChatTurn = { id: string; userMsg: string; assistantMsg: string; proc
 
 /** How the panel talks to the backend of the example, and how it shows a reply. */
 export type ChatPanelOptions<Turn extends ChatTurn> = {
+  /** Optional context shown above the message input. */
+  promptContext?: HTMLElement;
   /** Sends a message. `conversationId` is missing for the first message of a conversation. */
   send(userMsg: string, conversationId: string | undefined): Promise<Turn & { conversationId: string }>;
   listConversations(): Promise<ConversationSummary[]>;
@@ -42,6 +44,10 @@ export function createChatPanel<Turn extends ChatTurn>(container: HTMLElement, o
   const feed = new ChatFeed();
   const history = new ChatHistory(id => loadConversation(id));
   const prompt = new ChatPrompt(userMsg => send(userMsg));
+
+  if (options.promptContext) {
+    prompt.element.prepend(options.promptContext);
+  }
 
   container.append(header, history.element, feed.element, prompt.element);
 

@@ -7,7 +7,13 @@ export const chatRequestSchema = z.object({
   // What the browser does with the agent's changes: review them, apply them, or add them as suggestions. The backend
   // only stores it, so a conversation loaded from history shows each reply the way it was handled.
   applyMode: z.enum(['propose', 'apply', 'suggest']).default('propose'),
-  snapshot: snapshotSchema,
+  snapshot: snapshotSchema.refine(({ content, selection }) => {
+    // Disjoint ranges keep the selected HTML at most as large as the snapshot.
+    const ranges = [...(selection.main ?? [])].sort((a, b) => a.start - b.start);
+    return ranges.every(({ start, end }, i) =>
+      start >= (ranges[i - 1]?.end ?? 0) && start <= end && end <= content.main.length,
+    );
+  }, 'Selection ranges must be disjoint and within the snapshot.'),
   collaborationData: collaborationDataSchema.default({ commentThreads: [], suggestions: [] }),
 });
 

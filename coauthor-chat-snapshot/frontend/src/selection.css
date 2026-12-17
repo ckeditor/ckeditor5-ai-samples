@@ -1,0 +1,42 @@
+.selection-preview:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 10px 12px;
+  border-left: 3px solid var(--app-accent);
+  border-radius: 3px var(--app-radius-sm) var(--app-radius-sm) 3px;
+  background: var(--app-surface-muted);
+  line-height: 1.45;
+}
+
+.selection-preview strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #006990;
+}
+
+.selection-preview__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.chat-pane .selection-preview button:not(.ck-button) {
+  align-self: flex-start;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 20px;
+}
+
+.chat-pane .selection-preview button:hover:not(:disabled) {
+  background: var(--app-border);
+  color: var(--app-text);
+}

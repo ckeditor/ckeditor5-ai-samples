@@ -17,6 +17,7 @@ import {
   type ApplyMode,
   type ConversationTurn,
 } from './api.js';
+import { createSelectionPreview } from './selection.js';
 
 type Proposal = NonNullable<ConversationTurn['proposal']>;
 
@@ -25,13 +26,17 @@ type Proposal = NonNullable<ConversationTurn['proposal']>;
  * with the agent's HTML: the chat proposes the changes for review, or applies them at once.
  */
 export function createChat(container: HTMLElement, editor: Editor, getApplyMode: () => ApplyMode): void {
+  const selection = editor.model.document.selection;
+
   createChatPanel(container, {
+    promptContext: createSelectionPreview(editor),
     // The snapshot goes to the backend with the message. The reply is compared with this snapshot.
     send: (userMsg, conversationId) => sendMessage({
       conversationId,
       userMsg,
       applyMode: getApplyMode(),
-      snapshot: takeSnapshot(editor),
+      // The model keeps its selection when focus moves to the chat. Capture it at send time.
+      snapshot: takeSnapshot(editor, selection.isCollapsed ? undefined : { selection: selection.getRanges() }),
       collaborationData: captureCollaborationData(editor),
     }),
     listConversations,
