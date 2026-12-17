@@ -28,15 +28,15 @@
         "patterns": [
           {
             "group": ["@ckeditor/*", "ckeditor5/src/*", "ckeditor5-premium-features/src/*"],
-            "message": "Import CKEditor 5 from `ckeditor5` and `ckeditor5-premium-features`, as its documentation does (AGENTS.md: CKEditor 5)."
+            "message": "Import CKEditor 5 from `ckeditor5` and `ckeditor5-premium-features`, as its documentation does (AGENTS.md: rule 6)."
           },
           {
             "regex": "^(\\.\\./)+shared/",
-            "message": "Import the shared parts from the package `ckeditor5-ai-samples-shared` (AGENTS.md: The shared package)."
+            "message": "Import the shared parts from the package `ckeditor5-ai-samples-shared` (AGENTS.md: rule 6)."
           },
           {
             "regex": "^(\\.\\./)+coauthor-",
-            "message": "A sample imports nothing from another sample. Move what both need to `shared/` (AGENTS.md: The shared package)."
+            "message": "A sample imports nothing from another sample. Move what both need to `shared/` (AGENTS.md: rule 5)."
           }
         ]
       }

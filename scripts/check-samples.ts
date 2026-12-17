@@ -31,8 +31,8 @@ const REQUIRED_STYLES = [
 ];
 
 const FORBIDDEN_HTML = [
-  { pattern: /<style[\s>]/i, message: 'has a <style> element (AGENTS.md: The look)' },
-  { pattern: /\sstyle=/i, message: 'has a style attribute (AGENTS.md: The look)' },
+  { pattern: /<style[\s>]/i, message: 'has a <style> element (AGENTS.md: rule 7)' },
+  { pattern: /\sstyle=/i, message: 'has a style attribute (AGENTS.md: rule 7)' },
 ];
 
 type PackageJson = {
@@ -59,14 +59,14 @@ function listFiles(dir: string): string[] {
 
 function checkFiles(sample: string): string[] {
   const missing = REQUIRED_FILES.filter(file => !existsSync(join(ROOT, sample, file))).map(
-    file => `${sample}: ${file} is missing (AGENTS.md: The shape of a sample)`,
+    file => `${sample}: ${file} is missing (AGENTS.md: rule 13)`,
   );
   const tests = existsSync(join(ROOT, sample, 'backend/test'))
     ? readdirSync(join(ROOT, sample, 'backend/test')).filter(file => file.endsWith('.test.ts'))
     : [];
 
   if (tests.length === 0) {
-    missing.push(`${sample}: backend/test has no *.test.ts (AGENTS.md: Tests)`);
+    missing.push(`${sample}: backend/test has no *.test.ts (AGENTS.md: rule 12)`);
   }
 
   return missing;
@@ -88,11 +88,11 @@ function checkStyles(sample: string): string[] {
       })),
     );
   const missing = REQUIRED_STYLES.filter(style => !imports.some(entry => entry.stylesheet === style)).map(
-    style => `${sample}/frontend: the page does not import '${style}' (AGENTS.md: The look)`,
+    style => `${sample}/frontend: the page does not import '${style}' (AGENTS.md: rule 7)`,
   );
   const forbidden = imports
     .filter(({ stylesheet }) => !REQUIRED_STYLES.includes(stylesheet) && !stylesheet.startsWith('./'))
-    .map(({ file, stylesheet }) => `${file}: imports '${stylesheet}', which is not a style of the samples (AGENTS.md: The look)`);
+    .map(({ file, stylesheet }) => `${file}: imports '${stylesheet}', which is not a style of the samples (AGENTS.md: rule 7)`);
 
   return [...missing, ...forbidden];
 }
@@ -107,15 +107,15 @@ function checkPackage(sample: string, sharedVersions: Record<string, string>, no
   const pkg = readJson(path);
   const scripts = Object.entries(REQUIRED_SCRIPTS)
     .filter(([name, command]) => pkg.scripts?.[name] !== command)
-    .map(([name, command]) => `${sample}/package.json: the script "${name}" must be "${command}" (AGENTS.md: The shape of a sample)`);
+    .map(([name, command]) => `${sample}/package.json: the script "${name}" must be "${command}" (AGENTS.md: rule 13)`);
   const versions = Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })
     .filter(([name, version]) => sharedVersions[name] !== undefined && sharedVersions[name] !== version)
-    .map(([name, version]) => `${sample}/package.json: ${name} is ${version}, shared/ uses ${sharedVersions[name]} (AGENTS.md: Packages)`);
+    .map(([name, version]) => `${sample}/package.json: ${name} is ${version}, shared/ uses ${sharedVersions[name]} (AGENTS.md: rule 11)`);
 
   const engines =
     pkg.engines?.node === node
       ? []
-      : [`${sample}/package.json: engines.node is ${pkg.engines?.node}, the root needs ${node} (AGENTS.md: Packages)`];
+      : [`${sample}/package.json: engines.node is ${pkg.engines?.node}, the root needs ${node} (AGENTS.md: rule 11)`];
 
   return [...scripts, ...versions, ...engines];
 }
@@ -136,7 +136,7 @@ function checkReadme(sample: string, rootReadme: string, node: string): string[]
   const path = join(ROOT, sample, 'README.md');
   const problems = rootReadme.includes(`](${sample})`)
     ? []
-    : [`README.md: the table of samples has no row for ${sample} (AGENTS.md: Add a sample)`];
+    : [`README.md: the table of samples has no row for ${sample} (AGENTS.md: rule 13)`];
 
   if (!existsSync(path)) {
     return problems;
@@ -144,13 +144,13 @@ function checkReadme(sample: string, rootReadme: string, node: string): string[]
 
   const readme = readFileSync(path, 'utf8');
   const headings = REQUIRED_README_HEADINGS.filter(heading => !readme.includes(`\n${heading}\n`)).map(
-    heading => `${sample}/README.md has no "${heading}" section (AGENTS.md: The README of a sample)`,
+    heading => `${sample}/README.md has no "${heading}" section (AGENTS.md: rule 14)`,
   );
 
   const nodeText = `Node.js ${node.replace('>=', '')} or later`;
   const nodeVersion = readme.includes(nodeText)
     ? []
-    : [`${sample}/README.md does not say "${nodeText}" under "What you need" (AGENTS.md: Packages)`];
+    : [`${sample}/README.md does not say "${nodeText}" under "What you need" (AGENTS.md: rule 11)`];
 
   return [...problems, ...headings, ...nodeVersion];
 }
