@@ -72,3 +72,8 @@ They run in every sample and in `shared/`. `npm run lint` runs the linter, and c
   Coauthor, and the guide of each use case.
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
+
+## License
+
+The code of the samples is available under the MIT License. CKEditor&nbsp;5 premium features and the Editing Toolkit need a commercial
+license. For the details, see [`LICENSE.md`](LICENSE.md).
