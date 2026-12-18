@@ -12,6 +12,7 @@ backend, frontend and editor bundle.
 | [`coauthor-long-document-live`](coauthor-long-document-live) | One long live report with many owners: each person's agent edits only the sections of their team                                            |
 | [`coauthor-multi-editor`](coauthor-multi-editor)             | Three live editors on one page, each with its own document, and one AI chat whose agent edits all of them                                   |
 | [`coauthor-backend-agents`](coauthor-backend-agents)         | A backend job runs two agents over several live documents. A person reviews their suggestions later                                         |
+| [`coauthor-custom-skill`](coauthor-custom-skill)             | Your own editor plugin, a product card, and a custom skill that teaches the agent its markup                                                |
 
 The parts that the samples share are in [`shared/`](shared): the setup of the backend, the logs, the calls to Coauthor, the look
 of the page and the assistant panel. Each sample imports them as the package `ckeditor5-ai-samples-shared`.
