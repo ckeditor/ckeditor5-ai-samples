@@ -4,6 +4,10 @@ An AI chat next to CKEditor&nbsp;5 with real-time collaboration. Several people 
 own assistant: your agent, which edits the document with the tools of Coauthor. When an assistant finishes, the backend applies
 its edits as suggestions or as direct edits. Everyone who has the document open sees them at once.
 
+The example follows the [custom chat implementation](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-custom-chat.html)
+and [parallel agents](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-parallel-agents.html)
+guides of the Editing Toolkit.
+
 ## What you need
 
 - **Node.js 22.18 or later.**

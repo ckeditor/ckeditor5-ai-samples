@@ -11,7 +11,7 @@ guide of the Editing Toolkit.
 
 - **Node.js 22.18 or later.**
 - **A Cloud Services environment with Coauthor turned on.** [Contact us](https://ckeditor.com/contact/) to turn it on.
-- **A license key** that covers Real-time Collaboration, Comments and Track Changes.
+- **A license key** that covers real-time collaboration, Comments, Track Changes and the Editing Toolkit.
 - **An API key of a model provider:** Anthropic, OpenAI, Google, xAI or Amazon Bedrock.
 
 ## Run it
