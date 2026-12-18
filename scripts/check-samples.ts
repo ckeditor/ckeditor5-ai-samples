@@ -22,7 +22,7 @@ const REQUIRED_SCRIPTS: Record<string, string> = {
   'upload-bundle': 'tsx scripts/upload-bundle.ts',
 };
 
-const REQUIRED_README_HEADINGS = ['## What you need', '## Run it', '## The files', '## Checks', '## Limits of the example'];
+const REQUIRED_README_HEADINGS = ['## What you need', '## Run it', '## How it works', '## Limits of the example'];
 
 const REQUIRED_STYLES = [
   'ckeditor5/ckeditor5.css',

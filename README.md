@@ -45,27 +45,6 @@ cd coauthor-chat-snapshot
 Then follow the README of the sample: you fill in `.env`, upload the editor bundle, and start the sample. `npm install` in the root
 installs the packages of every sample, because the repository is an npm workspace.
 
-## Give a sample to someone
-
-```sh
-npm run pack-sample -- coauthor-chat-snapshot
-```
-
-`dist/coauthor-chat-snapshot.zip` holds the sample with the files of `shared/` that it uses, so it runs outside this repository.
-`.env` stays out.
-
-## Checks
-
-```sh
-npm run format:check
-npm run lint
-npm run typecheck
-npm test
-```
-
-They run in every sample and in `shared/`. `npm run lint` runs the linter, and checks that each sample has the parts that
-[`AGENTS.md`](AGENTS.md) asks for. `AGENTS.md` says how a sample looks and how to add one.
-
 ## Read more
 
 - [Editing Toolkit](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-overview.html): Compare,

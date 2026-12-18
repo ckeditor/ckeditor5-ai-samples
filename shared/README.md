@@ -60,22 +60,3 @@ Every sample has the same look: a made-up workspace with a sidebar, the document
 | [`frontend/radio-group.ts`](frontend/radio-group.ts)                 | A choice in the top bar, such as what happens with the agent's changes                                                     |
 | [`frontend/editor-errors.ts`](frontend/editor-errors.ts)             | Shows a problem with the editor or the license key above the editor                                                        |
 | [`frontend/request.ts`](frontend/request.ts)                         | `requestJson()` and `postSse()`: JSON and SSE calls to the backend of the sample                                           |
-
-## A sample on its own
-
-A sample in this repository finds the package through the npm workspace. To give a sample to someone as one folder, pack it in
-the root of the repository:
-
-```sh
-npm run pack-sample -- coauthor-chat-snapshot
-```
-
-`dist/coauthor-chat-snapshot.zip` then holds the sample with only the files from `shared/` that it imports, linked as `file:./shared`,
-with pruned `peerDependencies` and a lockfile of its own. `.env` stays out.
-
-## Checks
-
-```sh
-npm run typecheck
-npm test
-```
