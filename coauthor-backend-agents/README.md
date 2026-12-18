@@ -11,6 +11,33 @@ Each agent works in its own Coauthor session on the live document, in suggest mo
 accepts reaches the document at once, as a suggestion of the agent. A person opens the policy later from the inbox, and accepts or
 rejects each suggestion.
 
+```mermaid
+flowchart LR
+    subgraph Browser["Browser"]
+        direction TB
+        Automations["<b>Automations</b><br/>Run now · the steps of each agent"]
+        Inbox["<b>Inbox and policy editor</b><br/>Accept or reject each suggestion"]
+    end
+
+    subgraph Backend["Your backend"]
+        direction TB
+        Job["<b>PolicyJob</b><br/>For each policy and agent:<br/>open · run · close"]
+        Bot["<b>Policy bot</b><br/>The change notice"]
+        Check["<b>Compliance check</b><br/>The full regulation"]
+        Job --> Bot
+        Job --> Check
+    end
+
+    Cloud["<b>Cloud Services and CKEditor Coauthor</b><br/>Three live policies<br/>Sessions in suggest mode, applyOn: everyWrite"]
+
+    Automations -- "POST /job/run" --> Job
+    Job -- "GET /job/events (the run, as server-sent events)" --> Automations
+    Job -- "REST (create the policies, open and close the sessions)" --> Cloud
+    Bot -- "MCP document tools" --> Cloud
+    Check -- "MCP document tools" --> Cloud
+    Cloud -- "Real-time collaboration" --> Inbox
+```
+
 The example follows the [backend agent workflows](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-backend-agents.html)
 guide of the Editing Toolkit.
 
@@ -23,8 +50,14 @@ guide of the Editing Toolkit.
 
 ## Run it
 
-1. Copy `.env.example` to `.env`, and fill in your values. `.env.example` says where to find each one in the
+Run the commands in this folder.
+
+1. Copy `.env.example` to `.env`, and fill in your values. `.env.example` says where to find each one. Most of them are in the
    [Customer Portal](https://portal.ckeditor.com/).
+
+   ```sh
+   cp .env.example .env
+   ```
 
 2. Install the packages:
 
@@ -49,8 +82,8 @@ guide of the Editing Toolkit.
    start with `DOCUMENT_PREFIX` from `.env`, `coauthor-backend-agents-1` by default, so the example leaves other documents in the
    environment as they are.
 
-5. Open [http://localhost:3000/#automations](http://localhost:3000/#automations). The page is Maria Novak's, the HR lead. Add
-   `?user=alex` to the address to open it as Alex Kim.
+5. Open [http://localhost:3000/#automations](http://localhost:3000/#automations). The page is Maria Novak's, the HR lead. To open
+   it as Alex Kim, use [http://localhost:3000/?user=alex#automations](http://localhost:3000/?user=alex#automations).
 
 6. Click **Run now**. The columns of Policy bot and Compliance check change while the agents work. A run takes about half a minute.
    Click **Coauthor** under a result to see each step of the agent, and whether the editor let each write through.
@@ -61,14 +94,18 @@ guide of the Editing Toolkit.
 You can also open a policy while the agents work. Their suggestions appear in it as they write. The first run after a start
 uses the policies that the start created, so a policy that you opened before **Run now** stays connected.
 
-**Run again** creates the policies again from their first text, and runs the agents on them. So does a new start of the example.
+**Run again** creates the policies again from their first text, and runs the agents on them. A new start of the example creates
+the policies again too.
+
+The page is on port 3000. To use another port, add `PORT` to `.env`.
 
 ## How a job runs
 
 1. **Trigger.** In the example, the **Run now** button starts the job (`POST /job/run`). In your application, a trigger in your
    backend starts it, such as a change notice from your legal team.
 2. **Backend: create the policies.** The backend creates the policies in Cloud Services from their first text, with the REST API
-   and the API secret. In your application, the documents are there already.
+   and the API secret. The first run after a start uses the policies that the start created. In your application, the documents
+   are there already.
 3. **Backend: open a session** for the first agent on each policy. The target is the live document. The actor is the agent, so
    its suggestions carry the agent's name. The mode is `suggest`, so every edit becomes a suggestion. `applyOn` is `everyWrite`,
    so the backend has nothing to apply. The backend token allows `sessions:open`, `sessions:read`, `sessions:apply` and `sessions:close`.
@@ -112,8 +149,8 @@ Two parts differ from the other samples on purpose:
 - **The sessions.** One backend token covers every policy of the job (`documentIds`), and each write of an agent reaches the
   policy at once (`applyOn: 'everyWrite'`), so the suggestions appear while the agents work. The other live samples hold the
   edits until the backend applies them.
-- **The steps.** There is no chat: the page shows the steps of each agent in the run of the job, with the step timeline of
-  the assistant panel. Every page follows the same run, so `backend/src/steps.ts` sends the whole run to each page.
+- **The steps.** There is no chat: the page shows the steps of each agent in the run of the job, with the look of the step
+  timeline of the assistant panel. Every page follows the same run, so `backend/src/steps.ts` sends the whole run to each page.
 
 ## Update to your setup
 
@@ -140,7 +177,17 @@ of the agents, and the steps.
 ## Limits of the example
 
 - The run is kept in memory. A stop of the backend loses it, and a new start creates the policies again.
-- A run removes the policies in Cloud Services and creates them again. Close the open policies before you run the job again.
+- Each run after the first removes the policies in Cloud Services and creates them again. Close the open policies before you run
+  the job again.
 - The page counts the suggestions of the last run. It does not count what the person accepted or rejected since.
 - The suggestions of the agents carry the agent's name, but no "AI" mark: Coauthor writes them without it.
 - The model does not always find the same things. Compliance check may find nothing to fix in a run.
+
+## Read more
+
+- [Backend agent workflows](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-backend-agents.html):
+  the guide that this example follows.
+- [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
+  an agent reads and edits documents on the server.
+- Related sample: in [`coauthor-chat-live`](../coauthor-chat-live), a person asks the agent in a chat, and the backend applies the
+  edits when the agent is done.
