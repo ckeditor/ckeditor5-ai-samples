@@ -26,6 +26,9 @@ The package has no build step. The samples run its TypeScript files as they are,
 | [`backend/coauthor-live.ts`](backend/coauthor-live.ts) | `CoauthorLiveSessions`: opens, applies (with retry), and closes Coauthor sessions on live documents |
 | [`backend/collaboration-data.ts`](backend/collaboration-data.ts) | The schemas of comment threads and suggestions that accompany document HTML |
 | [`backend/snapshot.ts`](backend/snapshot.ts) | For a session on a snapshot: the schema of the snapshot and its comments, and `toSnapshotTarget()` |
+| [`backend/uploaded-document.ts`](backend/uploaded-document.ts) | For a session on an uploaded document: the document of an editor as an upload, and back |
+| [`backend/section-store.ts`](backend/section-store.ts) | A stand-in for the database of an application that keeps a report as sections |
+| [`backend/section-routes.ts`](backend/section-routes.ts) | The routes that the page of the sections calls |
 | [`backend/html-sections.ts`](backend/html-sections.ts) | `HtmlSectionSplitter`: splits top-level HTML fragments into heading-delimited sections using `parse5` |
 | [`backend/mcp-server.ts`](backend/mcp-server.ts) | `serveMcpTools()`: an MCP server over Streamable HTTP, as an Express handler |
 | [`backend/editor-token.ts`](backend/editor-token.ts) | The token of the editor in the browser, for real-time collaboration |
@@ -54,6 +57,8 @@ Every sample has the same look: a made-up workspace with a sidebar, the document
 | [`frontend/workspace.ts`](frontend/workspace.ts) | `showPerson()`: the person who is signed in, at the bottom of the sidebar and in the top bar |
 | [`frontend/editing-toolkit.ts`](frontend/editing-toolkit.ts) | Compare helpers (`takeSnapshot`, `hasChanges`, `proposeChanges`, `applyChanges`, `applyAsSuggestions`, `ReviewStateSaver`) |
 | [`frontend/collaboration-data.ts`](frontend/collaboration-data.ts) | Captures comment threads and suggestions from the editor |
+| [`frontend/section-page.ts`](frontend/section-page.ts) | The page of a report in sections: one editor per section, all on the page, with their comments and suggestions |
+| [`frontend/sections.css`](frontend/sections.css) | The styles of the page of a report in sections |
 | [`frontend/users.ts`](frontend/users.ts) | `createSingleUserPlugin()`: CKEditor 5 plugin registering a single local user for Comments and Track Changes |
 | [`frontend/people.ts`](frontend/people.ts) | For a page with several people: the person that `?user=` names, and links to the others |
 | [`frontend/radio-group.ts`](frontend/radio-group.ts) | A choice in the top bar, such as what happens with the agent's changes |

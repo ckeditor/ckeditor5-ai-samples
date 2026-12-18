@@ -10,9 +10,11 @@ backend, frontend and editor bundle.
 | [`coauthor-chat-live-propose`](coauthor-chat-live-propose) | An AI chat next to a live document. The person reviews the agent's changes before they reach the others |
 | [`coauthor-document-review`](coauthor-document-review) | A custom review of a whole document against your own rules. Findings arrive in the application's own panel, and the person accepts each one |
 | [`coauthor-long-document-live`](coauthor-long-document-live) | One long live report with many owners: each person's agent edits only the sections of their team |
+| [`coauthor-mcp-proxy`](coauthor-mcp-proxy)           | An application with its own MCP server, which passes the tools of Coauthor on to the agent      |
 
 The parts that the samples share are in [`shared/`](shared): the setup of the backend, the logs, the calls to Coauthor, the look
-of the page and the assistant panel. Each sample imports them as the package `ckeditor5-ai-samples-shared`.
+of the page, the assistant panel, and the page of a report in sections. Each sample imports them as the package
+`ckeditor5-ai-samples-shared`.
 
 ## Run a sample
 

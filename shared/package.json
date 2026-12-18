@@ -1,7 +1,7 @@
 {
   "name": "ckeditor5-ai-samples-shared",
   "version": "1.0.0",
-  "description": "The parts that the AI samples share: backend setup, logs, the Coauthor API, editor presets, the look of the page, and the assistant panel.",
+  "description": "The parts that the AI samples share: backend setup, logs, the Coauthor API, editor presets, the look of the page, the assistant panel, and the page of a report in sections.",
   "private": true,
   "type": "module",
   "exports": {

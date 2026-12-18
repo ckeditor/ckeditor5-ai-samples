@@ -1,0 +1,79 @@
+.section-list {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 280px;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-list__item:hover {
+  border-color: var(--app-accent-400, var(--app-accent));
+}
+
+.section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-bottom: 24px;
+}
+
+.section-card {
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.section-card__header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.section-card__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+
+.editor-pane .section-card .ck-editor__editable_inline {
+  min-height: 160px;
+}
+
+.section-notice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--app-accent-ring);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-accent-soft);
+}
+
+.section-notice_error {
+  border-color: var(--app-error-border);
+  background: var(--app-error-bg);
+  color: var(--app-error-fg);
+}
+
+.app-header__person {
+  margin: 0 0 0 auto;
+  color: var(--app-muted);
+  font-size: 13px;
+}
