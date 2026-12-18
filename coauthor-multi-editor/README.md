@@ -69,4 +69,4 @@ so the page has one connection to Cloud Services for all of them.
 
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related sample: [`coauthor-chat-live`](../coauthor-chat-live) has the same chat for one editor and one document.
+- Related sample: [`coauthor-chat-live`](../coauthor-chat-live/README.md) has the same chat for one editor and one document.

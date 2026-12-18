@@ -134,7 +134,7 @@ function checkHtml(sample: string): string[] {
 
 function checkReadme(sample: string, rootReadme: string, node: string): string[] {
   const path = join(ROOT, sample, 'README.md');
-  const problems = rootReadme.includes(`](${sample})`)
+  const problems = rootReadme.includes(`](${sample}/README.md)`)
     ? []
     : [`README.md: the table of samples has no row for ${sample} (AGENTS.md: rule 13)`];
 

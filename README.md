@@ -2,28 +2,28 @@
 
 Samples of AI features built next to CKEditor&nbsp;5 with
 [Coauthor](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html), the backend part of
-the [Editing Toolkit](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-overview.html). With
-Coauthor, your own agent reads and edits a CKEditor&nbsp;5 document on the server, and the editor checks each edit.
+the [Editing Toolkit](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-overview.html).
 
-Each sample shows one idea, and you can run it. It is a folder of its own, with its own README, `.env.example`, backend, frontend
-and editor bundle.
+These samples are written in TypeScript and built on the [Vercel AI SDK](https://ai-sdk.dev/docs) to show one concrete agent setup.
+Coauthor works with any agent loop or harness, so you can bring the same pattern to your own integration.
 
 ## The samples
 
-| Sample                                                       | What it shows                                                                                                                               | Real-time collaboration | Guide                                                                                                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`coauthor-chat-snapshot`](coauthor-chat-snapshot)           | An AI chat whose agent edits a snapshot with Coauthor. The person reviews the changes in the browser                                        | No                      | [Custom chat implementation](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-custom-chat.html)       |
-| [`coauthor-chat-live`](coauthor-chat-live)                   | An AI chat whose agent edits the live document with Coauthor, next to several people at once                                                | Yes                     |                                                                                                                                                    |
-| [`coauthor-chat-live-propose`](coauthor-chat-live-propose)   | An AI chat next to a live document. The person reviews the agent's changes before they reach the others                                     | Yes                     | [Private AI drafts](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-live-chat-proposed-changes.html) |
-| [`coauthor-document-review`](coauthor-document-review)       | A custom review of a whole document against your own rules. Findings arrive in the application's own panel, and the person accepts each one | No                      | [Custom document review](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-document-review.html)       |
-| [`coauthor-long-document-live`](coauthor-long-document-live) | One long live report with many owners: each person's agent edits only the sections of their team                                            | Yes                     | [Section ownership](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-section-ownership.html)          |
-| [`coauthor-multi-editor`](coauthor-multi-editor)             | Three live editors on one page, each with its own document, and one AI chat whose agent edits all of them                                   | Yes                     | [Multiple editors](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-multiple-editors.html)            |
-| [`coauthor-backend-agents`](coauthor-backend-agents)         | A backend job runs two agents over several live documents. A person reviews their suggestions later                                         | Yes                     | [Backend agent workflows](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-backend-agents.html)       |
+| Sample                                                                 | What it shows                                                                                                                               | Real-time collaboration | Guide                                                                                                                                              |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`coauthor-chat-snapshot`](coauthor-chat-snapshot/README.md)           | An AI chat whose agent edits a snapshot with Coauthor. The person reviews the changes in the browser                                        | No                      | [Custom chat implementation](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-custom-chat.html)       |
+| [`coauthor-chat-live`](coauthor-chat-live/README.md)                   | An AI chat whose agent edits the live document with Coauthor, next to several people at once                                                | Yes                     |                                                                                                                                                    |
+| [`coauthor-chat-live-propose`](coauthor-chat-live-propose/README.md)   | An AI chat next to a live document. The person reviews the agent's changes before they reach the others                                     | Yes                     | [Private AI drafts](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-live-chat-proposed-changes.html) |
+| [`coauthor-document-review`](coauthor-document-review/README.md)       | A custom review of a whole document against your own rules. Findings arrive in the application's own panel, and the person accepts each one | No                      | [Custom document review](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-document-review.html)       |
+| [`coauthor-long-document-live`](coauthor-long-document-live/README.md) | One long live report with many owners: each person's agent edits only the sections of their team                                            | Yes                     | [Section ownership](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-section-ownership.html)          |
+| [`coauthor-multi-editor`](coauthor-multi-editor/README.md)             | Three live editors on one page, each with its own document, and one AI chat whose agent edits all of them                                   | Yes                     | [Multiple editors](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-multiple-editors.html)            |
+| [`coauthor-backend-agents`](coauthor-backend-agents/README.md)         | A backend job runs two agents over several live documents. A person reviews their suggestions later                                         | Yes                     | [Backend agent workflows](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-backend-agents.html)       |
 
-Start with [`coauthor-chat-snapshot`](coauthor-chat-snapshot). It is the smallest sample, and it needs no real-time collaboration.
+Start with [`coauthor-chat-snapshot`](coauthor-chat-snapshot/README.md). It is the smallest sample, and it needs no real-time
+collaboration.
 
-The parts that the samples share are in [`shared/`](shared): the setup of the backend, the logs, the calls to Coauthor, the look
-of the page and the assistant panel. Each sample imports them as the package `ckeditor5-ai-samples-shared`.
+The parts that the samples share are in [`shared/`](shared/README.md): the setup of the backend, the logs, the calls to Coauthor,
+the look of the page and the assistant panel. Each sample imports them as the package `ckeditor5-ai-samples-shared`.
 
 ## What you need
 
@@ -31,7 +31,8 @@ of the page and the assistant panel. Each sample imports them as the package `ck
 - **A Cloud Services environment with Coauthor turned on.** Coauthor is in early access. [Contact us](https://ckeditor.com/contact/)
   to turn it on.
 - **A license key.** The README of each sample says which features the key covers.
-- **An API key of a model provider:** Anthropic, OpenAI, Google, xAI or Amazon Bedrock.
+- **An API key of a model provider.** Coauthor works with any model provider. In these samples, you can use Anthropic, OpenAI,
+  Google, or any other [Vercel AI SDK provider](https://ai-sdk.dev/providers/ai-sdk-providers).
 
 ## Run a sample
 

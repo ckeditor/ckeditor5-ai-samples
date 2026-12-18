@@ -65,4 +65,4 @@ and your own system decides the verdict.
   the Proposed changes panel.
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related sample: [`coauthor-chat-snapshot`](../coauthor-chat-snapshot) has a chat on a snapshot, with the same panel.
+- Related sample: [`coauthor-chat-snapshot`](../coauthor-chat-snapshot/README.md) has a chat on a snapshot, with the same panel.

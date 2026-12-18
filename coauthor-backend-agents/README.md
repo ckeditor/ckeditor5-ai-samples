@@ -1,7 +1,6 @@
-# Backend agents with Coauthor: a job edits live documents, and a person reviews the suggestions later
+# Backend agents with Coauthor
 
-A job in the backend updates three HR policies that are kept in CKEditor&nbsp;5 with real-time collaboration. Nobody watches the
-job. Two agents work on each policy, one after the other: **Policy bot** updates the policy from a short change notice, and
+A job in the backend updates three HR policies that are kept in CKEditor&nbsp;5 with real-time collaboration. Two agents work on each policy, one after the other: **Policy bot** updates the policy from a short change notice, and
 **Compliance check** checks the result against the full regulation. Each edit reaches the live document at once, as a suggestion
 of the agent. A person opens the policy later, and accepts or rejects each suggestion.
 
@@ -66,4 +65,4 @@ The agent cannot leave suggest mode: it gets no `setMode`, `setApplyOn`, `apply`
 
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related sample: in [`coauthor-chat-live`](../coauthor-chat-live), a person asks the agent in a chat.
+- Related sample: in [`coauthor-chat-live`](../coauthor-chat-live/README.md), a person asks the agent in a chat.

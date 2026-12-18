@@ -69,4 +69,4 @@ boundary: the boundary is the check on the backend.
   how an agent reads and edits a long document.
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related sample: [`coauthor-chat-live`](../coauthor-chat-live) has the same chat on a live document, without sections.
+- Related sample: [`coauthor-chat-live`](../coauthor-chat-live/README.md) has the same chat on a live document, without sections.

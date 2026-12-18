@@ -66,5 +66,5 @@ suggest a change: it shows in the window of Sam Lee at once.
   the Proposed changes panel.
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related samples: in [`coauthor-chat-live`](../coauthor-chat-live), the backend applies the edits at once.
-  [`coauthor-chat-snapshot`](../coauthor-chat-snapshot) has no real-time collaboration.
+- Related samples: in [`coauthor-chat-live`](../coauthor-chat-live/README.md), the backend applies the edits at once.
+  [`coauthor-chat-snapshot`](../coauthor-chat-snapshot/README.md) has no real-time collaboration.

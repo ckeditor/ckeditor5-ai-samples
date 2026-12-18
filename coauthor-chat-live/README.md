@@ -2,7 +2,7 @@
 
 An AI chat next to CKEditor&nbsp;5 with real-time collaboration. Several people work on one document, and each of them has their
 own assistant: your agent, which edits the document with the tools of Coauthor. When an assistant finishes, the backend applies
-its edits in one step, as suggestions or as direct edits. Everyone who has the document open sees them at once.
+its edits as suggestions or as direct edits. Everyone who has the document open sees them at once.
 
 ## What you need
 
@@ -51,14 +51,11 @@ To open the same document as another person, click **Sam Lee** in the sidebar: t
 
 ## Limits of the example
 
-- Every chat turn opens a new session. A turn that only answers a question pays for it too.
-- Coauthor writes a long change in portions, and answers `409 apply-unfinished` until it is done. The example reports the error.
-  `applySession()` in [`shared/backend/coauthor-rest.ts`](../shared/backend/coauthor-rest.ts) sends the call again for you.
 - Conversations are kept in memory, and lost when the backend stops.
 
 ## Read more
 
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related samples: [`coauthor-chat-snapshot`](../coauthor-chat-snapshot) has no real-time collaboration. In
-  [`coauthor-chat-live-propose`](../coauthor-chat-live-propose), the person reviews the changes first.
+- Related samples: [`coauthor-chat-snapshot`](../coauthor-chat-snapshot/README.md) has no real-time collaboration. In
+  [`coauthor-chat-live-propose`](../coauthor-chat-live-propose/README.md), the person reviews the changes first.

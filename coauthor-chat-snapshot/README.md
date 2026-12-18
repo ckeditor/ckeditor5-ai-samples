@@ -2,7 +2,7 @@
 
 An AI chat next to CKEditor&nbsp;5 without real-time collaboration. The browser sends a snapshot of the document with each message.
 Your own agent edits the snapshot with the tools of Coauthor, and the person reviews each change in the Proposed changes panel.
-Coauthor never writes into the document: the browser applies the changes.
+All the changes are then reviewed and applied by a person working in the browser.
 
 The example follows the [custom chat implementation](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/use-cases/editing-toolkit-custom-chat.html)
 guide of the Editing Toolkit.
@@ -51,7 +51,6 @@ it, or reject it.
 
 ## Limits of the example
 
-- Every chat turn opens a new session. A turn that only answers a question pays for it too.
 - A change can be applied only in the editing session in which its snapshot was taken, so not after a page reload.
 - Conversations are kept in memory, and lost when the backend stops.
 
@@ -61,5 +60,6 @@ it, or reject it.
   the Proposed changes panel.
 - [Coauthor (CKEditor MCP)](https://ckeditor.com/docs/ckeditor5/latest/features/editing-toolkit/editing-toolkit-coauthor.html): how
   an agent reads and edits documents on the server.
-- Related samples: [`coauthor-chat-live`](../coauthor-chat-live) and [`coauthor-chat-live-propose`](../coauthor-chat-live-propose)
-  have the same chat on a document with real-time collaboration.
+- Related samples: [`coauthor-chat-live`](../coauthor-chat-live/README.md) and
+  [`coauthor-chat-live-propose`](../coauthor-chat-live-propose/README.md) have the same chat on a document with real-time
+  collaboration.
