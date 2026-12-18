@@ -14,27 +14,28 @@ The package has no build step. The samples run its TypeScript files as they are,
 
 ## Backend
 
-| File                                                             | What it holds                                                                                             |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [`backend/env.ts`](backend/env.ts)                               | `readEnv()`: reads `.env` and stops with a clear message when a value is missing                          |
-| [`backend/model.ts`](backend/model.ts)                           | `createModel()`: the model of the agent, from `MODEL_PROVIDER`, `MODEL` and `MODEL_API_KEY`               |
-| [`backend/log.ts`](backend/log.ts)                               | `logFlow()`: the log in the terminal, with the ID of the request on each line                             |
-| [`backend/agent-log.ts`](backend/agent-log.ts)                   | The callbacks that print each step and tool call of a `ToolLoopAgent`                                     |
-| [`backend/coauthor-rest.ts`](backend/coauthor-rest.ts)           | The REST calls to Coauthor, backend token signing, `COAUTHOR_DOCUMENT_TOOLS`, and `applySession()`        |
-| [`backend/coauthor-api.ts`](backend/coauthor-api.ts)             | Re-exports `coauthor-rest.ts`, plus the AI SDK MCP connection with the tools that a sample picks          |
-| [`backend/coauthor-snapshot.ts`](backend/coauthor-snapshot.ts)   | `CoauthorSnapshotSessions`: opens and manages Coauthor sessions on browser snapshots                      |
-| [`backend/coauthor-live.ts`](backend/coauthor-live.ts)           | `CoauthorLiveSessions`: opens, applies (with retry), and closes Coauthor sessions on live documents       |
-| [`backend/collaboration-data.ts`](backend/collaboration-data.ts) | The schemas of comment threads and suggestions that accompany document HTML                               |
-| [`backend/snapshot.ts`](backend/snapshot.ts)                     | For a session on a snapshot: the schema of the snapshot and its comments, and `toSnapshotTarget()`        |
-| [`backend/html-sections.ts`](backend/html-sections.ts)           | `HtmlSectionSplitter`: splits top-level HTML fragments into heading-delimited sections using `parse5`     |
-| [`backend/mcp-server.ts`](backend/mcp-server.ts)                 | `serveMcpTools()`: an MCP server over Streamable HTTP, as an Express handler                              |
-| [`backend/editor-token.ts`](backend/editor-token.ts)             | The token of the editor in the browser, for real-time collaboration                                       |
-| [`backend/conversations.ts`](backend/conversations.ts)           | `ConversationStore`: in-memory conversations, history for the model, and turn logging                     |
-| [`backend/routes.ts`](backend/routes.ts)                         | `addRtcRoutes()` and `addConversationRoutes()`: standard `/config`, `/token`, and `/conversations` routes |
-| [`backend/http.ts`](backend/http.ts)                             | The Express app, the check of a request body, and the error answers                                       |
-| [`backend/steps.ts`](backend/steps.ts)                           | `StepStream`: sends the steps of a turn to the assistant panel over Server-Sent Events                    |
-| [`backend/dev-server.ts`](backend/dev-server.ts)                 | `serveExample()`: serves the page of the sample with Vite, on the port of the backend                     |
-| [`scripts/upload-bundle.ts`](scripts/upload-bundle.ts)           | `uploadEditorBundles()`: builds one or more editor bundles and uploads them to Cloud Services             |
+| File                                                             | What it holds                                                                                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`backend/env.ts`](backend/env.ts)                               | `readEnv()`: reads `.env` and stops with a clear message when a value is missing                                       |
+| [`backend/model.ts`](backend/model.ts)                           | `createModel()`: the model of the agent, from the values of `MODEL_PROVIDER`, `MODEL` and `MODEL_API_KEY`              |
+| [`backend/log.ts`](backend/log.ts)                               | `logFlow()`: the log in the terminal. An entry of a request starts with the short ID of that request                   |
+| [`backend/agent-log.ts`](backend/agent-log.ts)                   | The callbacks that print each step and tool call of a `ToolLoopAgent`                                                  |
+| [`backend/coauthor-rest.ts`](backend/coauthor-rest.ts)           | The REST calls to Coauthor, backend token signing, `COAUTHOR_DOCUMENT_TOOLS`, and `applySession()`                     |
+| [`backend/coauthor-api.ts`](backend/coauthor-api.ts)             | Re-exports the main parts of `coauthor-rest.ts`, and adds the AI SDK MCP connection with the tools that a sample picks |
+| [`backend/cloud-services.ts`](backend/cloud-services.ts)         | `callCloudServicesApi()`: the signed calls to the REST API of Cloud Services                                           |
+| [`backend/coauthor-snapshot.ts`](backend/coauthor-snapshot.ts)   | `CoauthorSnapshotSessions`: opens and manages Coauthor sessions on browser snapshots                                   |
+| [`backend/coauthor-live.ts`](backend/coauthor-live.ts)           | `CoauthorLiveSessions`: opens, applies (with retry), and closes Coauthor sessions on live documents                    |
+| [`backend/collaboration-data.ts`](backend/collaboration-data.ts) | The schemas of comment threads and suggestions that accompany document HTML                                            |
+| [`backend/snapshot.ts`](backend/snapshot.ts)                     | For a session on a snapshot: the schema of the snapshot and its comments, and `toSnapshotTarget()`                     |
+| [`backend/html-sections.ts`](backend/html-sections.ts)           | `HtmlSectionSplitter`: splits top-level HTML fragments into heading-delimited sections using `parse5`                  |
+| [`backend/mcp-server.ts`](backend/mcp-server.ts)                 | `serveMcpTools()`: an MCP server over Streamable HTTP, as an Express handler                                           |
+| [`backend/editor-token.ts`](backend/editor-token.ts)             | The token of the editor in the browser, for real-time collaboration                                                    |
+| [`backend/conversations.ts`](backend/conversations.ts)           | `ConversationStore`: in-memory conversations, history for the model, and turn logging                                  |
+| [`backend/routes.ts`](backend/routes.ts)                         | `addRtcRoutes()` and `addConversationRoutes()`: standard `/config`, `/token`, and `/conversations` routes              |
+| [`backend/http.ts`](backend/http.ts)                             | The Express app, the check of a request body, and the error answers                                                    |
+| [`backend/steps.ts`](backend/steps.ts)                           | `StepStream`: sends the steps of a turn to the assistant panel over Server-Sent Events                                 |
+| [`backend/dev-server.ts`](backend/dev-server.ts)                 | `serveExample()`: serves the page of the sample with Vite, on the port of the backend                                  |
+| [`scripts/upload-bundle.ts`](scripts/upload-bundle.ts)           | `uploadEditorBundles()`: builds one or more editor bundles and uploads them to Cloud Services                          |
 
 ## Editor
 
@@ -59,21 +60,3 @@ Every sample has the same look: a made-up workspace with a sidebar, the document
 | [`frontend/radio-group.ts`](frontend/radio-group.ts)                 | A choice in the top bar, such as what happens with the agent's changes                                                     |
 | [`frontend/editor-errors.ts`](frontend/editor-errors.ts)             | Shows a problem with the editor or the license key above the editor                                                        |
 | [`frontend/request.ts`](frontend/request.ts)                         | `requestJson()` and `postSse()`: JSON and SSE calls to the backend of the sample                                           |
-
-## A sample on its own
-
-A sample in this repository finds the package through the npm workspace. To give a sample to someone as one folder, pack it:
-
-```sh
-npm run pack-sample -- coauthor-chat-snapshot
-```
-
-`dist/coauthor-chat-snapshot.zip` then holds the sample with only the files from `shared/` that it imports, linked as `file:./shared`,
-with pruned `peerDependencies` and a lockfile of its own. `.env` stays out.
-
-## Checks
-
-```sh
-npm run typecheck
-npm test
-```

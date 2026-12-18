@@ -22,7 +22,7 @@ const REQUIRED_SCRIPTS: Record<string, string> = {
   'upload-bundle': 'tsx scripts/upload-bundle.ts',
 };
 
-const REQUIRED_README_HEADINGS = ['## What you need', '## Run it', '## The files', '## Checks', '## Limits of the example'];
+const REQUIRED_README_HEADINGS = ['## What you need', '## Run it', '## How it works', '## Limits of the example'];
 
 const REQUIRED_STYLES = [
   'ckeditor5/ckeditor5.css',
@@ -134,7 +134,7 @@ function checkHtml(sample: string): string[] {
 
 function checkReadme(sample: string, rootReadme: string, node: string): string[] {
   const path = join(ROOT, sample, 'README.md');
-  const problems = rootReadme.includes(`](${sample})`)
+  const problems = rootReadme.includes(`](${sample}/README.md)`)
     ? []
     : [`README.md: the table of samples has no row for ${sample} (AGENTS.md: rule 13)`];
 
