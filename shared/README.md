@@ -30,7 +30,7 @@ The package has no build step. The samples run its TypeScript files as they are,
 | [`backend/section-store.ts`](backend/section-store.ts) | A stand-in for the database of an application that keeps a report as sections |
 | [`backend/section-routes.ts`](backend/section-routes.ts) | The routes that the page of the sections calls |
 | [`backend/html-sections.ts`](backend/html-sections.ts) | `HtmlSectionSplitter`: splits top-level HTML fragments into heading-delimited sections using `parse5` |
-| [`backend/mcp-server.ts`](backend/mcp-server.ts) | `serveMcpTools()`: an MCP server over Streamable HTTP, as an Express handler |
+| [`backend/mcp-server.ts`](backend/mcp-server.ts) | `serveMcpTools()`: an MCP server over Streamable HTTP, as an Express handler, with tools and optional resources such as an MCP Apps card |
 | [`backend/editor-token.ts`](backend/editor-token.ts) | The token of the editor in the browser, for real-time collaboration |
 | [`backend/conversations.ts`](backend/conversations.ts) | `ConversationStore`: in-memory conversations, history for the model, and turn logging |
 | [`backend/routes.ts`](backend/routes.ts) | `addRtcRoutes()` and `addConversationRoutes()`: standard `/config`, `/token`, and `/conversations` routes |

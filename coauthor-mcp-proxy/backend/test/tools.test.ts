@@ -19,11 +19,17 @@ const section: Section = {
   updatedBy: 'marta',
 };
 
+const SUGGESTIONS = [
+  'Open suggestions: 2',
+  '1. e6d7 by AI assistant (you), made in this session. Replacement: "three" → "two". In "Summary" [qftq], block [cypr].',
+  '2. a1b2 by Marta. Insertion: "draft". In "Summary" [qftq], block [cypr].',
+].join('\n');
+
 function setup(edited: EditorDocument | null = null, { openFails = false, expiresInMs = 60_000 } = {}) {
   const calls: string[] = [];
   const store = new SectionStore([section, { ...section, id: 'scope', title: '2. Scope of the report' }]);
   let nextSession = 0;
-  const sessions: Pick<CoauthorSessions, 'open' | 'apply' | 'close'> = {
+  const sessions: Pick<CoauthorSessions, 'open' | 'apply' | 'close' | 'callTool'> = {
     async open({ id }) {
       calls.push(`open ${id}`);
 
@@ -43,9 +49,18 @@ function setup(edited: EditorDocument | null = null, { openFails = false, expire
     async close(sessionId) {
       calls.push(`close ${sessionId}`);
     },
+    async callTool(sessionId, name) {
+      calls.push(`${name} ${sessionId}`);
+
+      return { content: [{ type: 'text', text: SUGGESTIONS }] };
+    },
   };
 
-  return { calls, store, tools: new SectionTools({ reportName: 'Report', store, sessions, agent }) };
+  return {
+    calls,
+    store,
+    tools: new SectionTools({ reportName: 'Report', store, sessions, agent, pageUrl: 'http://localhost:3000', cardHtml: '<p>card</p>' }),
+  };
 }
 
 const text = (result: CallToolResult) => result.content.map(part => 'text' in part ? part.text : '').join('\n');
@@ -104,7 +119,37 @@ test('save_section stores the document that Coauthor returns and closes the sess
   assert.equal(saved.isError, undefined);
   assert.equal(store.read('summary')?.html, '<p>New</p>');
   assert.equal(store.read('summary')?.updatedBy, agent.id);
-  assert.deepEqual(calls, ['open summary', 'apply session-summary-1', 'close session-summary-1']);
+  assert.deepEqual(calls, ['open summary', 'apply session-summary-1', 'readSuggestions session-summary-1', 'close session-summary-1']);
+});
+
+test('save_section answers with the data of the review card, from the suggestions of the session', async () => {
+  const { tools } = setup({ html: '<p>New</p>', commentThreads: [], suggestions: [] });
+
+  await tools.call('open_section', { sectionId: 'summary' });
+  const saved = await tools.call('save_section', { session: 'session-summary-1' });
+
+  assert.deepEqual(saved.structuredContent, {
+    reportName: 'Report',
+    title: '1. Executive summary',
+    url: 'http://localhost:3000/#summary',
+    actor: 'AI assistant',
+    total: 2,
+    mine: 1,
+    changes: [
+      { kind: 'Replacement', author: 'AI assistant', mine: true, removed: 'three', added: 'two' },
+      { kind: 'Insertion', author: 'Marta', mine: false, added: 'draft' },
+    ],
+  });
+});
+
+test('save_section shows the review card, which ReportMcp serves as a resource', () => {
+  const { tools } = setup();
+  const mcp = new ReportMcp(tools, { tools: [], call: async () => ({ content: [] }) });
+  const saveSection = mcp.tools.find(tool => tool.name === 'save_section');
+
+  assert.deepEqual(saveSection?._meta, { ui: { resourceUri: 'ui://report/review-card/v1' } });
+  assert.equal(mcp.resources?.[0].uri, 'ui://report/review-card/v1');
+  assert.equal(mcp.resources?.[0].text, '<p>card</p>');
 });
 
 test('save_section stores nothing when the agent made no edit', async () => {

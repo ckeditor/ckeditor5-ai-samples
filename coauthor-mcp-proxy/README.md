@@ -81,6 +81,9 @@ all the sections at once, each in its own editor.
    The agent lists the sections, opens the executive summary, and edits it. After `save_section`, the page shows the suggestions of
    "AI assistant (Sarah Bennett)".
 
+7. To see the review card under the answer, connect ChatGPT or Claude through a tunnel, as
+   [From a chat app in the cloud](#from-a-chat-app-in-the-cloud) says, and ask the same.
+
 ## Connect an MCP client
 
 The MCP server is at `http://localhost:3000/mcp`. It speaks Streamable HTTP and takes no token.
@@ -107,8 +110,8 @@ A client on the same computer connects to `localhost`, so you need no tunnel and
 
 ### From a chat app in the cloud
 
-Claude Cowork and the chat on claude.ai call a custom connector from the servers of Anthropic, not from your computer. They cannot
-reach `localhost`: the MCP server must have a public HTTPS address.
+Claude Cowork, the chat on claude.ai and ChatGPT call a custom connector from their own servers, not from your computer. They
+cannot reach `localhost`: the MCP server must have a public HTTPS address.
 
 1. Open a tunnel to port 3000. For example, with [`cloudflared`](https://github.com/cloudflare/cloudflared):
 
@@ -117,7 +120,12 @@ reach `localhost`: the MCP server must have a public HTTPS address.
    ```
 
    It prints an address such as `https://<random-words>.trycloudflare.com`. The address changes each time you start the tunnel.
-2. In Claude, open Settings → Connectors → Add custom connector. Give the address followed by `/mcp`, with no OAuth.
+2. In Claude, open Settings → Connectors → Add custom connector. Give the address followed by `/mcp`, with no OAuth. In ChatGPT,
+   turn on Developer mode in Settings → Apps & Connectors → Advanced, create a connector with the address followed by `/mcp`, and
+   choose No authentication. Both need a plan or a workspace that allows custom connectors.
+
+After `save_section`, a chat app that supports [MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps), such as ChatGPT or
+Claude, shows a review card under the answer: the section, its open suggestions, and a button that opens the section on the page.
 
 The MCP server has no sign-in. While the tunnel is open, anybody with its address can read and edit the report and open sessions
 in your Coauthor environment. Keep the address to yourself, and stop the tunnel after the test. If your company does not allow
@@ -148,6 +156,8 @@ The agent can hold several sections at once, each in its own session. A session 
 | [`backend/src/tools.ts`](backend/src/tools.ts)   | `list_sections`, `open_section`, `save_section` and `discard_section`                      |
 | [`backend/src/forward.ts`](backend/src/forward.ts) | The Coauthor tools that the application passes on, with `session` added to each schema     |
 | [`backend/src/coauthor.ts`](backend/src/coauthor.ts) | The session lifecycle: open, apply, close, tokens, and per-session MCP connections         |
+| [`backend/src/review-card.ts`](backend/src/review-card.ts) | The review card as an MCP resource, and its data from the suggestions of the session |
+| [`card/card.ts`](card/card.ts) | The review card that the chat app shows with MCP Apps. `card/build.ts` bundles it into one HTML file |
 | [`fixtures/report.ts`](fixtures/report.ts)       | The sections of the report, and the people                                                 |
 | [`editor/plugins.ts`](editor/plugins.ts)         | The plugins that the page and the editor bundle share                                      |
 | [`scripts/smoke.ts`](scripts/smoke.ts)           | The check of step 5                                                                        |

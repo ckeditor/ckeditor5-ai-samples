@@ -1,8 +1,9 @@
-import { toolError, type CallToolResult, type McpTools, type Tool } from 'ckeditor5-ai-samples-shared/backend/mcp-server';
+import { toolError, type CallToolResult, type McpResource, type McpTools, type Tool } from 'ckeditor5-ai-samples-shared/backend/mcp-server';
 
 export class ReportMcp implements McpTools {
   readonly instructions?: string;
   readonly tools: readonly Tool[];
+  readonly resources?: readonly McpResource[];
 
   private readonly sectionTools: McpTools;
   private readonly coauthorTools: McpTools;
@@ -16,6 +17,7 @@ export class ReportMcp implements McpTools {
     this.coauthorToolNames = new Set(coauthorTools.tools.map(tool => tool.name));
     this.instructions = coauthorTools.instructions;
     this.tools = [...sectionTools.tools, ...coauthorTools.tools];
+    this.resources = sectionTools.resources;
   }
 
   async call(name: string, args: Record<string, unknown> | undefined): Promise<CallToolResult> {

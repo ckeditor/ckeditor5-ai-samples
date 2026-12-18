@@ -1,6 +1,7 @@
-import { stringArgument, toolError, toolResult, type CallToolResult, type McpTools, type Tool } from 'ckeditor5-ai-samples-shared/backend/mcp-server';
+import { stringArgument, toolError, toolResult, type CallToolResult, type McpResource, type McpTools, type Tool } from 'ckeditor5-ai-samples-shared/backend/mcp-server';
 import type { Person, SectionStore } from 'ckeditor5-ai-samples-shared/backend/section-store';
 import type { CoauthorSessions } from './coauthor.js';
+import { REVIEW_CARD_URI, reviewCardData, reviewCardResource } from './review-card.js';
 
 const SESSION_INPUT: Tool['inputSchema'] = {
   type: 'object',
@@ -25,8 +26,9 @@ const TOOLS: readonly Tool[] = [
   },
   {
     name: 'save_section',
-    description: 'Applies your edits as tracked suggestions and saves the section.',
+    description: 'Applies your edits as tracked suggestions, saves the section, and shows the user a card to review them in the report.',
     inputSchema: SESSION_INPUT,
+    _meta: { ui: { resourceUri: REVIEW_CARD_URI } },
   },
   {
     name: 'discard_section',
@@ -43,24 +45,30 @@ type OpenSession = {
 export type SectionToolsConfig = {
   reportName: string;
   store: SectionStore;
-  sessions: Pick<CoauthorSessions, 'open' | 'apply' | 'close'>;
+  sessions: Pick<CoauthorSessions, 'open' | 'apply' | 'close' | 'callTool'>;
   agent: Person;
+  pageUrl: string;
+  cardHtml: string;
 };
 
 export class SectionTools implements McpTools {
   readonly tools = TOOLS;
+  readonly resources: readonly McpResource[];
 
   private readonly reportName: string;
   private readonly store: SectionStore;
-  private readonly sessions: Pick<CoauthorSessions, 'open' | 'apply' | 'close'>;
+  private readonly sessions: Pick<CoauthorSessions, 'open' | 'apply' | 'close' | 'callTool'>;
   private readonly agent: Person;
+  private readonly pageUrl: string;
   private readonly openSessions = new Map<string, OpenSession>();
 
-  constructor({ reportName, store, sessions, agent }: SectionToolsConfig) {
+  constructor({ reportName, store, sessions, agent, pageUrl, cardHtml }: SectionToolsConfig) {
     this.reportName = reportName;
     this.store = store;
     this.sessions = sessions;
     this.agent = agent;
+    this.pageUrl = pageUrl;
+    this.resources = [reviewCardResource(cardHtml)];
   }
 
   async call(name: string, args: Record<string, unknown> | undefined): Promise<CallToolResult> {
@@ -123,6 +131,7 @@ export class SectionTools implements McpTools {
     }
 
     const document = await this.sessions.apply(sessionId);
+    const suggestions = await this.sessions.callTool(sessionId, 'readSuggestions', {});
 
     if (document) {
       this.store.write(section.id, document, this.agent);
@@ -130,9 +139,17 @@ export class SectionTools implements McpTools {
 
     await this.closeSession(sessionId);
 
-    return toolResult(document
-      ? `Saved \`${section.id}\` (${section.title}) with tracked suggestions.`
-      : `\`${section.id}\` had no edits.`);
+    const card = reviewCardData(textOf(suggestions), {
+      reportName: this.reportName,
+      title: section.title,
+      url: `${this.pageUrl}/#${section.id}`,
+      actor: this.agent.name,
+    });
+
+    return toolResult(
+      document ? `Saved \`${section.id}\` (${section.title}) with tracked suggestions. The user reviews them in the report: ${card.url}` : `\`${section.id}\` had no edits.`,
+      card,
+    );
   }
 
   private async discardSection(sessionId: string): Promise<CallToolResult> {
@@ -151,4 +168,8 @@ export class SectionTools implements McpTools {
     this.openSessions.delete(sessionId);
     await this.sessions.close(sessionId).catch(() => {});
   }
+}
+
+function textOf(result: CallToolResult): string {
+  return result.content.map(part => ('text' in part ? part.text : '')).join('\n');
 }

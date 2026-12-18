@@ -7,6 +7,7 @@ import { createJsonApp, handleErrors } from 'ckeditor5-ai-samples-shared/backend
 import { serveMcpTools } from 'ckeditor5-ai-samples-shared/backend/mcp-server';
 import { addSectionRoutes } from 'ckeditor5-ai-samples-shared/backend/section-routes';
 import { SectionStore } from 'ckeditor5-ai-samples-shared/backend/section-store';
+import { buildReviewCard } from '../../card/build.js';
 import { BUNDLE_VERSION } from '../../editor/bundle-version.js';
 import { AGENT, PERSON, REPORT_NAME, SECTIONS, USERS } from '../../fixtures/report.js';
 import { CoauthorSessions } from './coauthor.js';
@@ -16,7 +17,8 @@ import { SectionTools } from './tools.js';
 
 const env = readEnv(['LICENSE_KEY', 'ENVIRONMENT_ID', 'WEBSOCKET_URL', 'ACCESS_KEY']);
 const exampleRoot = new URL('../..', import.meta.url);
-const mcpUrl = `http://localhost:${process.env.PORT ?? 3000}/mcp`;
+const pageUrl = `http://localhost:${process.env.PORT ?? 3000}`;
+const mcpUrl = `${pageUrl}/mcp`;
 
 const store = new SectionStore(SECTIONS);
 const sessions = new CoauthorSessions({
@@ -28,7 +30,14 @@ const sessions = new CoauthorSessions({
   users: USERS,
 });
 
-const sectionTools = new SectionTools({ reportName: REPORT_NAME, store, sessions, agent: AGENT });
+const sectionTools = new SectionTools({
+  reportName: REPORT_NAME,
+  store,
+  sessions,
+  agent: AGENT,
+  pageUrl,
+  cardHtml: await buildReviewCard(),
+});
 const documentTools = await ForwardedTools.create(sessions, SECTIONS[0]);
 const mcp = new ReportMcp(sectionTools, documentTools);
 
