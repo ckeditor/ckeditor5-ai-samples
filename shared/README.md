@@ -29,7 +29,7 @@ The package has no build step. The samples run its TypeScript files as they are,
 | [`backend/snapshot.ts`](backend/snapshot.ts)                     | For a session on a snapshot: the schema of the snapshot and its comments, and `toSnapshotTarget()`                     |
 | [`backend/html-sections.ts`](backend/html-sections.ts)           | `HtmlSectionSplitter`: splits top-level HTML fragments into heading-delimited sections using `parse5`                  |
 | [`backend/mcp-server.ts`](backend/mcp-server.ts)                 | `serveMcpTools()`: an MCP server over Streamable HTTP, as an Express handler                                           |
-| [`backend/editor-token.ts`](backend/editor-token.ts)             | The token of the editor in the browser, for real-time collaboration                                                    |
+| [`backend/editor-token.ts`](backend/editor-token.ts)             | The token of the editor in the browser, for real-time collaboration and CKEditor AI, and `signAiToken()`               |
 | [`backend/conversations.ts`](backend/conversations.ts)           | `ConversationStore`: in-memory conversations, history for the model, and turn logging                                  |
 | [`backend/routes.ts`](backend/routes.ts)                         | `addRtcRoutes()` and `addConversationRoutes()`: standard `/config`, `/token`, and `/conversations` routes              |
 | [`backend/http.ts`](backend/http.ts)                             | The Express app, the check of a request body, and the error answers                                                    |
